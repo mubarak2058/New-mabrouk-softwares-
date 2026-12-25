@@ -198,10 +198,18 @@ if(session&&!isLogin&&activeMembership&&["owner","manager","admin"].includes(act
   let duplicateAlertBusy=false;
   const shownDuplicateAlertIds=new Set();
   const escapeAlert=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  let duplicateAlarmAudio=null;
+  const unlockDuplicateAlarmAudio=()=>{
+    try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(AudioContextClass){duplicateAlarmAudio=duplicateAlarmAudio||new AudioContextClass();duplicateAlarmAudio.resume().catch(()=>{});}}catch(_){}
+    document.removeEventListener("pointerdown",unlockDuplicateAlarmAudio);
+    document.removeEventListener("keydown",unlockDuplicateAlarmAudio);
+  };
+  document.addEventListener("pointerdown",unlockDuplicateAlarmAudio,{once:true});
+  document.addEventListener("keydown",unlockDuplicateAlarmAudio,{once:true});
   const alarmSound=()=>{
     try{
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-      if(AudioContextClass){const audio=new AudioContextClass(),osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.value=.12;osc.connect(gain);gain.connect(audio.destination);osc.start();setTimeout(()=>{osc.stop();audio.close().catch(()=>{});},420);}
+      if(AudioContextClass){duplicateAlarmAudio=duplicateAlarmAudio||new AudioContextClass();duplicateAlarmAudio.resume().then(()=>{const osc=duplicateAlarmAudio.createOscillator(),gain=duplicateAlarmAudio.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.value=.12;osc.connect(gain);gain.connect(duplicateAlarmAudio.destination);osc.start();setTimeout(()=>{try{osc.stop();}catch(_){}},420);}).catch(()=>{});}
     }catch(_){}
     try{navigator.vibrate?.([180,90,180]);}catch(_){}
   };
