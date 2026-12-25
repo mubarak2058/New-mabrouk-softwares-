@@ -10,11 +10,11 @@ async function readPermission(key){
  posPermissions[key]=data===true;return posPermissions[key];
 }
 async function loadPosPermissions(){
- const keys=["pos.open","pos.sales.read","pos.sales.create","pos.prices.view","pos.prices.change","pos.discount.apply","pos.payment.cash","pos.payment.mpesa","pos.payment.card","pos.payment.bank","pos.payment.split","pos.payment.credit","pos.payment.other","pos.receipts.print"];
+ const keys=["pos.open","sales.write","products.read","customers.read","discounts.read","pos.sales.read","pos.sales.create","pos.prices.view","pos.prices.change","pos.discount.apply","pos.payment.cash","pos.payment.mpesa","pos.payment.card","pos.payment.bank","pos.payment.split","pos.payment.credit","pos.payment.other","pos.receipts.print"];
  const results=await Promise.all(keys.map(async key=>[key,await readPermission(key)]));
  posPermissions=Object.fromEntries(results);
  if(!posPermissions["pos.open"])throw new Error("POS access denied. Ask the Owner to allow POS access in Staff Management.");
- if(!posPermissions["pos.sales.create"]){$("complete").disabled=true;$("complete").title="The Owner has not allowed this account to complete sales."}
+ if(!posPermissions["pos.sales.create"]||!posPermissions["sales.write"]){$("complete").disabled=true;$("complete").title="The Owner has not allowed this account to complete sales."}
  $("print").hidden=!posPermissions["pos.receipts.print"];
  ["cash","mpesa","card","bank","split","credit"].forEach(method=>{
   const option=$("method").querySelector("option[value='"+method+"']");
@@ -79,7 +79,7 @@ $("addTender").onclick=()=>{splitLines.push({method:"cash",amount:0,reference:""
 $("splitLines").oninput=e=>{const m=e.target.closest("[data-tender-method]"),a=e.target.closest("[data-tender-amount]"),r=e.target.closest("[data-tender-reference]");if(m)splitLines[Number(m.dataset.tenderMethod)].method=m.value;if(a)splitLines[Number(a.dataset.tenderAmount)].amount=a.value;if(r)splitLines[Number(r.dataset.tenderReference)].reference=r.value;splitTouched=true;const sum=splitLines.reduce((x,y)=>x+Number(y.amount||0),0);$("splitTotal").textContent="Split entered: "+money(sum)+" · Sale total: "+money(total())+" · Remaining: "+money(total()-sum)};
 $("splitLines").onclick=e=>{const b=e.target.closest("[data-remove-tender]");if(!b)return;if(splitLines.length<=2)return showStatus("status","Split tender needs at least two payment lines.");splitLines.splice(Number(b.dataset.removeTender),1);renderSplit()};
 $("complete").onclick=async()=>{
- if(!(await readPermission("pos.sales.create")))return showStatus("status","The Owner has not allowed this account to complete sales.");
+ if(!(await readPermission("pos.sales.create"))||!(await readPermission("sales.write")))return showStatus("status","The Owner has not allowed this account to complete sales.");
  if(!cart.length)return showStatus("status","Add products before checkout.");
  const method=$("method").value,amount=Number($("paid").value||0),discount=Number($("discount").value||0);
  if(method==="split" && !(await readPermission("pos.payment.split")))return showStatus("status","Split payments are not allowed for this account.");
@@ -113,7 +113,7 @@ $("complete").onclick=async()=>{
   $("splitLines").innerHTML="";$("print").hidden=!posPermissions["pos.receipts.print"];const nextMethod=["cash","mpesa","card","bank","split","credit"].find(x=>posPermissions[x==="split"?"pos.payment.split":"pos.payment."+x]);if(nextMethod)$("method").value=nextMethod;renderCart();await load();
   showStatus("status",pendingMpesa>0?"Sale saved. M-Pesa amount is pending verification.":"Sale saved: "+invoice+" · Change "+money(lastReceipt.change),true);
  }catch(e){showStatus("status","Sale not saved: "+e.message)}
- finally{$("complete").disabled=!posPermissions["pos.sales.create"]}
+ finally{$("complete").disabled=!(posPermissions["pos.sales.create"]&&posPermissions["sales.write"])}
 };
 $("print").onclick=async()=>{if(!(await readPermission("pos.receipts.print")))return showStatus("status","Receipt printing is not allowed for this account.");if(!lastReceipt)return;const win=window.open("","_blank","width=420,height=650");if(!win)return showStatus("status","Allow pop-ups to print your receipt.");win.document.write("<!doctype html><html><head><title>Receipt</title><style>body{font:14px Arial;padding:16px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid #ddd}</style></head><body><h2>MABROUK TRADER'S</h2><p>"+esc(receiptHeader)+"</p><p>Invoice: "+esc(lastReceipt.invoice)+"<br>"+lastReceipt.date.toLocaleString("en-KE")+"<br>Customer: "+esc(lastReceipt.customer)+"</p><table>"+lastReceipt.items.map(x=>"<tr><td>"+esc(x.name)+" × "+x.qty+"</td><td>"+money(x.qty*x.price)+"</td></tr>").join("")+"</table><p>Subtotal: "+money(lastReceipt.subtotal)+"<br>Discount: "+money(lastReceipt.discount)+"</p><h3>Total: "+money(lastReceipt.total)+"</h3><p>Payment: "+esc(lastReceipt.method.toUpperCase())+"<br>Paid: "+money(lastReceipt.paid)+(lastReceipt.pending>0?"<br>M-Pesa pending verification: "+money(lastReceipt.pending):"")+"<br>Change: "+money(lastReceipt.change)+"</p><p>"+esc(receiptFooter||"Thank you for shopping with us.")+"</p></body></html>");win.document.close();win.focus();win.print()};
 try{w=await getWorkspace();if(!w.company)showStatus("status","Create a company from the Home dashboard first.");else{await loadPosPermissions();await load()}}catch(e){showStatus("status",e.message)}
