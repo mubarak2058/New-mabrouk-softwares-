@@ -8,7 +8,7 @@ This repository is the **new, separate Supabase edition** of MABROUK TRADER'S. I
 - Region: `ap-south-1`
 - Browser client in `supabase.js`: publishable key only
 - Authentication: Supabase Auth (email/password, password reset and invitation links)
-- Platform owner: the first account registered in this fresh project is assigned as platform owner by a database trigger; no old Firebase UID is reused
+- Platform owner: the first account registered in this fresh project is assigned as platform owner by a database trigger; only this owner can create company workspaces and manage their status; no old Firebase UID is reused
 - Database: PostgreSQL with Row Level Security on all 20 core tables
 
 ## Current screens
