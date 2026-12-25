@@ -194,49 +194,63 @@ if(session&&!isLogin&&activeMembership){
 
 /* Manager alarm: alert active managers when a duplicate M-Pesa code is reported. */
 if(session&&!isLogin&&activeMembership&&["owner","manager","admin"].includes(activeMembership.role)){
-  let duplicateAlertCursor=new Date(Date.now()-2000).toISOString();
+  let duplicateAlertCursor=new Date().toISOString();
   let duplicateAlertBusy=false;
+  const shownDuplicateAlertIds=new Set();
   const escapeAlert=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const alarmSound=()=>{
     try{
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-      if(!AudioContextClass)return;
-      const audio=new AudioContextClass(),osc=audio.createOscillator(),gain=audio.createGain();
-      osc.type="sine";osc.frequency.value=880;gain.gain.value=.12;
-      osc.connect(gain);gain.connect(audio.destination);osc.start();
-      setTimeout(()=>{osc.stop();audio.close().catch(()=>{});},420);
+      if(AudioContextClass){const audio=new AudioContextClass(),osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=880;gain.gain.value=.12;osc.connect(gain);gain.connect(audio.destination);osc.start();setTimeout(()=>{osc.stop();audio.close().catch(()=>{});},420);}
     }catch(_){}
     try{navigator.vibrate?.([180,90,180]);}catch(_){}
   };
-  const showManagerDuplicateAlarm=alert=>{
+  const showManagerDuplicateAlarm=(alert,ring=true)=>{
+    if(shownDuplicateAlertIds.has(alert.id))return;
+    shownDuplicateAlertIds.add(alert.id);
     let panel=document.getElementById("mtDuplicateMpesaAlarm");
     if(!panel){
-      panel=document.createElement("aside");panel.id="mtDuplicateMpesaAlarm";
-      panel.setAttribute("role","alert");panel.setAttribute("aria-live","assertive");
+      panel=document.createElement("aside");panel.id="mtDuplicateMpesaAlarm";panel.setAttribute("role","alert");panel.setAttribute("aria-live","assertive");
       const style=document.createElement("style");
-      style.textContent="#mtDuplicateMpesaAlarm{position:fixed;z-index:13000;right:14px;bottom:14px;width:min(390px,calc(100vw - 28px));background:#fff;border:2px solid #c90024;border-left:8px solid #c90024;border-radius:12px;box-shadow:0 10px 34px #30001240;padding:14px;color:#241619;font:14px Arial,sans-serif}#mtDuplicateMpesaAlarm strong{display:block;color:#b00020;font-size:15px;margin-bottom:6px}#mtDuplicateMpesaAlarm p{margin:5px 0;line-height:1.4}#mtDuplicateMpesaAlarm button{margin-top:8px;border:0;border-radius:7px;background:#c90024;color:white;padding:8px 12px;font-weight:800;cursor:pointer}";
+      style.textContent="#mtDuplicateMpesaAlarm{position:fixed;z-index:13000;right:14px;bottom:14px;width:min(390px,calc(100vw - 28px));background:#fff;border:2px solid #c90024;border-left:8px solid #c90024;border-radius:12px;box-shadow:0 10px 34px #30001240;padding:14px;color:#241619;font:14px Arial,sans-serif}#mtDuplicateMpesaAlarm strong{display:block;color:#b00020;font-size:15px;margin-bottom:6px}#mtDuplicateMpesaAlarm p{margin:5px 0;line-height:1.4}#mtDuplicateMpesaAlarm button{margin:8px 6px 0 0;border:0;border-radius:7px;background:#c90024;color:white;padding:8px 12px;font-weight:800;cursor:pointer}";
       document.head.append(style);document.body.append(panel);
     }
-    panel.innerHTML="<strong>⚠ DUPLICATE M-PESA CODE ALERT</strong><p>Code <b>"+escapeAlert(alert.transaction_code)+"</b> was attempted again.</p><p>Another payment already uses this code. The new sale/payment was blocked.</p><p><small>"+new Date(alert.created_at).toLocaleString()+" · "+escapeAlert(alert.source||"POS")+"</small></p><button type='button'>Dismiss</button>";
-    panel.querySelector("button").onclick=()=>panel.remove();
-    alarmSound();
+    panel.innerHTML="<strong>⚠ DUPLICATE M-PESA CODE ALERT</strong><p>Code <b>"+escapeAlert(alert.transaction_code)+"</b> was attempted again.</p><p>Another payment already uses this code. The new sale/payment was blocked.</p><p><small>"+new Date(alert.created_at).toLocaleString()+" · "+escapeAlert(alert.source||"POS")+"</small></p><button type='button' data-ack> Acknowledge </button><button type='button' data-dismiss>Dismiss</button>";
+    panel.querySelector("[data-dismiss]").onclick=()=>panel.remove();
+    panel.querySelector("[data-ack]").onclick=async()=>{
+      const button=panel.querySelector("[data-ack]");button.disabled=true;
+      const {error}=await supabase.from("mpesa_duplicate_alerts").update({acknowledged_at:new Date().toISOString(),acknowledged_by:session.user.id}).eq("id",alert.id);
+      if(error){button.disabled=false;button.textContent="Could not acknowledge";console.warn("Could not acknowledge M-Pesa alert:",error.message);return;}
+      panel.remove();
+    };
+    if(ring)alarmSound();
   };
   const checkManagerDuplicateAlerts=async()=>{
     if(duplicateAlertBusy||!document.body)return;
     duplicateAlertBusy=true;
-    const cursor=duplicateAlertCursor;
-    duplicateAlertCursor=new Date().toISOString();
+    const cursor=duplicateAlertCursor;duplicateAlertCursor=new Date().toISOString();
     try{
       const {data,error}=await supabase.from("mpesa_duplicate_alerts")
-        .select("id,transaction_code,source,created_at")
-        .eq("company_id",activeMembership.company_id)
+        .select("id,transaction_code,source,created_at,acknowledged_at")
+        .eq("company_id",activeMembership.company_id).is("acknowledged_at",null)
         .gt("created_at",cursor).order("created_at",{ascending:true}).limit(10);
       if(error)throw error;
-      (data||[]).forEach(showManagerDuplicateAlarm);
+      (data||[]).forEach(alert=>showManagerDuplicateAlarm(alert,true));
     }catch(error){console.warn("Manager M-Pesa alerts unavailable:",error.message);}
     finally{duplicateAlertBusy=false;}
   };
-  setTimeout(checkManagerDuplicateAlerts,2500);
+  const loadUnacknowledgedDuplicateAlerts=async()=>{
+    try{
+      const {data,error}=await supabase.from("mpesa_duplicate_alerts")
+        .select("id,transaction_code,source,created_at,acknowledged_at")
+        .eq("company_id",activeMembership.company_id).is("acknowledged_at",null)
+        .order("created_at",{ascending:false}).limit(5);
+      if(error)throw error;
+      if(data?.length)showManagerDuplicateAlarm(data[0],false);
+    }catch(error){console.warn("Unacknowledged M-Pesa alerts unavailable:",error.message);}
+  };
+  loadUnacknowledgedDuplicateAlerts();
+  setTimeout(checkManagerDuplicateAlerts,3000);
   setInterval(checkManagerDuplicateAlerts,10000);
 }
 
