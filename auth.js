@@ -16,7 +16,7 @@ document.documentElement.classList.add("mt-auth-ready");
 if(!session&&!isLogin) redirectLogin();
 
 const pagePermission={
-  "dashboard.html":"reports.read","pos.html":"pos.open","inventory.html":"products.read",
+  "dashboard.html":"reports.read","holidays.html":"reports.read","pos.html":"pos.open","inventory.html":"products.read",
   "stock-adjustments.html":"stock.write","purchases.html":"purchases.read","customers.html":"customers.read",
   "sales.html":"sales.read","debts.html":"credit.read","expenses.html":"expenses.read",
   "discounts.html":"discounts.read","payments.html":"payments.read","transaction-verification.html":"pos.mpesa.verify",
@@ -65,7 +65,7 @@ supabase.auth.onAuthStateChange((event,next)=>{
 if(session && !isLogin && !document.getElementById("mtSideMenu")){
   const isPOS=page==="pos.html";
   const links=[
-    ["index.html","Home"],["dashboard.html","Dashboard"],["pos.html","POS"],
+    ["index.html","Home"],["dashboard.html","Dashboard"],["holidays.html","National Holidays"],["pos.html","POS"],
     ["inventory.html","Inventory"],["stock-adjustments.html","Stock Adjustments"],
     ["purchases.html","Purchases"],["customers.html","Customers"],["sales.html","Sales"],
     ["debts.html","Debts"],["expenses.html","Expenses"],["discounts.html","Discounts"],
