@@ -84,6 +84,7 @@ img,video,canvas,svg{max-width:100%;height:auto}
 input,select,textarea,button{max-width:100%;min-width:0;font:inherit;touch-action:manipulation}
 input,select,textarea{width:auto}
 main,.main,.page,.content,.wrap,.container,.layout,.work{min-width:0;max-width:100%}
+.layout{grid-template-columns:minmax(0,1fr)!important}
 table{max-width:100%;border-collapse:collapse}
 .table-wrap,.tableWrap,.tablewrap,.table-box,.table-container,[style*="overflow:auto"],[style*="overflow: auto"]{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
 .cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
