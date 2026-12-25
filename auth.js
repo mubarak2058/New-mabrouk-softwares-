@@ -192,6 +192,25 @@ if(session&&!isLogin&&activeMembership){
   })();
 }
 
+/* Keep infrastructure details out of ordinary staff screens.
+   Owner diagnostics remain available; data loading and permission checks still run normally. */
+if(session&&!isLogin&&activeMembership?.role!=="owner"){
+  const cleanStatusText=()=>{
+    const candidates=document.querySelectorAll('[role="status"],[aria-live],.status,.status-text,.connection-status,.supabase-status,.loading-status,[id*="status" i],[class*="status" i],[id*="connect" i],[class*="connect" i],[id*="load" i],[class*="load" i]');
+    candidates.forEach(el=>{
+      if(el.children.length) return;
+      const value=(el.textContent||"").trim();
+      if(!value)return;
+      if(/supabase|communicat(?:e|ing|ion)|checking\s+(?:network|connection)|connect(?:ing|ed)?\s+(?:to\s+)?(?:database|server|supabase)|database\s+connection|loading\.{0,3}/i.test(value)){
+        el.textContent="Please wait…";
+        el.setAttribute("aria-label","Please wait");
+      }
+    });
+  };
+  cleanStatusText();
+  const statusObserver=new MutationObserver(cleanStatusText);
+  statusObserver.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+}
 document.addEventListener("click",async event=>{
   const link=event.target.closest("[data-logout]");
   if(!link)return;
