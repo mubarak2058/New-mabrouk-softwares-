@@ -24,35 +24,79 @@
 <script type="module">
 import{getWorkspace,supabase,money,esc,nav}from"./workspace.js";
 const $=id=>document.getElementById(id);$("nav").innerHTML=nav("customers.html");
-let w=null,customers=[],sales=[],payments=[],editing=null,channel=null,refreshTimer=null;
+let w=null,customers=[],customerSummaries=new Map(),profileSales=[],profilePayments=[],editing=null,channel=null,refreshTimer=null;
 const n=v=>Number(v||0),fmtDate=v=>v?new Date(v).toLocaleDateString("en-KE"):"—";
+const PAGE_SIZE=500;
 function notice(t,ok=false){$("status").textContent=t;$("status").className="notice"+(ok?" ok":"");$("cloudStatus").textContent=ok?"☁ Supabase connected":"Customer status"}
-function paymentsFor(saleId){return payments.filter(p=>p.sale_id===saleId)}
-function pendingFor(saleId){return paymentsFor(saleId).filter(p=>p.status==="pending").reduce((a,p)=>a+n(p.amount),0)}
+function summaryFor(customerId){return customerSummaries.get(customerId)||{}}
+function pendingFor(saleId){return profilePayments.filter(p=>p.sale_id===saleId&&p.status==="pending").reduce((a,p)=>a+n(p.amount),0)}
 function balanceFor(s){return Math.max(0,n(s.total)-n(s.amount_paid)-pendingFor(s.id))}
-function salesFor(c){return sales.filter(s=>s.customer_id===c.id)}
+function isCompletedSale(s){return !["void","refunded","cancelled"].includes(String(s.sale_status||"").toLowerCase())}
+async function fetchAllPages(queryFactory){
+ const rows=[];
+ for(let offset=0;;offset+=PAGE_SIZE){
+  const{data,error}=await queryFactory().range(offset,offset+PAGE_SIZE-1);
+  if(error)throw error;
+  const page=data||[];rows.push(...page);
+  if(page.length<PAGE_SIZE)break;
+ }
+ return rows;
+}
 function render(){
  const q=$("search").value.trim().toLowerCase(),list=customers.filter(c=>[c.name,c.phone,c.email,c.address].join(" ").toLowerCase().includes(q));
- const completed=sales.filter(s=>!["void","refunded","cancelled"].includes(String(s.sale_status||"").toLowerCase()));
- const customerSales=completed.filter(s=>s.customer_id);const totalSales=customerSales.reduce((a,s)=>a+n(s.total),0),creditSales=customerSales.filter(s=>balanceFor(s)>0),outstanding=creditSales.reduce((a,s)=>a+balanceFor(s),0);
- $("count").textContent=customers.length;$("sales").textContent=money(totalSales);$("credit").textContent=money(outstanding);$("accounts").textContent=new Set(creditSales.map(s=>s.customer_id)).size;$("listCount").textContent=list.length+" of "+customers.length+" customers";
- $("rows").innerHTML=list.map(c=>{const ss=salesFor(c).filter(s=>!["void","refunded","cancelled"].includes(String(s.sale_status||"").toLowerCase()));const spent=ss.reduce((a,s)=>a+n(s.total),0),balance=ss.reduce((a,s)=>a+balanceFor(s),0),last=ss.slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at))[0];return"<tr><td><b>"+esc(c.name)+"</b><br><span class='muted'>"+esc(c.email||c.address||"")+"</span></td><td>"+esc(c.phone||"—")+"</td><td>"+ss.length+"</td><td>"+money(spent)+"</td><td><span class='badge "+(balance>0?"warn":"good")+"'>"+money(balance)+"</span></td><td>"+fmtDate(last?.sold_at)+"</td><td><div class='actions'><button class='btn alt' data-profile='"+c.id+"'>Open profile</button><button class='btn alt' data-edit='"+c.id+"'>Edit</button></div></td></tr>"}).join("")||"<tr><td colspan='7' style='text-align:center;padding:25px'>No customers found.</td></tr>";
+ const allSummaries=customers.map(c=>summaryFor(c.id));
+ const totalSales=allSummaries.reduce((a,x)=>a+n(x.total_spent),0);
+ const outstanding=allSummaries.reduce((a,x)=>a+n(x.outstanding_balance),0);
+ const activeAccounts=allSummaries.filter(x=>n(x.outstanding_balance)>0).length;
+ $("count").textContent=customers.length;$("sales").textContent=money(totalSales);$("credit").textContent=money(outstanding);$("accounts").textContent=activeAccounts;$("listCount").textContent=list.length+" of "+customers.length+" customers";
+ $("rows").innerHTML=list.map(c=>{const x=summaryFor(c.id),balance=n(x.outstanding_balance);return"<tr><td><b>"+esc(c.name)+"</b><br><span class='muted'>"+esc(c.email||c.address||"")+"</span></td><td>"+esc(c.phone||"—")+"</td><td>"+n(x.purchase_count)+"</td><td>"+money(x.total_spent)+"</td><td><span class='badge "+(balance>0?"warn":"good")+"'>"+money(balance)+"</span></td><td>"+fmtDate(x.last_purchase)+"</td><td><div class='actions'><button class='btn alt' data-profile='"+c.id+"'>Open profile</button><button class='btn alt' data-edit='"+c.id+"'>Edit</button></div></td></tr>"}).join("")||"<tr><td colspan='7' style='text-align:center;padding:25px'>No customers found.</td></tr>";
 }
 function reset(){ $("form").reset();$("creditLimit").value="0";editing=null;$("formTitle").textContent="Add customer";$("saveBtn").textContent="Save customer";$("cancelBtn").hidden=true}
 $("form").onsubmit=async e=>{e.preventDefault();const payload={company_id:w.company.id,name:$("name").value.trim(),phone:$("phone").value.trim()||null,email:$("email").value.trim()||null,address:$("address").value.trim()||null,notes:$("notes").value.trim()||null,credit_limit:Number($("creditLimit").value||0),updated_at:new Date().toISOString()};if(!payload.name||!Number.isFinite(payload.credit_limit)||payload.credit_limit<0){notice("Enter a customer name and a valid non-negative credit limit.");return}
  const duplicate=customers.find(c=>c.id!==editing&&payload.phone&&String(c.phone||"").replace(/\s/g,"")===payload.phone.replace(/\s/g,""));if(duplicate&&!confirm("A customer with this phone number already exists. Save anyway?"))return;
  const btn=$("saveBtn");btn.disabled=true;try{const r=editing?await supabase.from("customers").update(payload).eq("id",editing).eq("company_id",w.company.id):await supabase.from("customers").insert({...payload,created_at:new Date().toISOString()});if(r.error)throw r.error;reset();await load();notice("Customer saved successfully.",true)}catch(err){notice("Customer not saved: "+err.message)}finally{btn.disabled=false}};
 $("rows").onclick=e=>{const p=e.target.closest("[data-profile]");if(p)openProfile(p.dataset.profile);const b=e.target.closest("[data-edit]");if(b){const c=customers.find(x=>x.id===b.dataset.edit);if(!c)return;editing=c.id;$("name").value=c.name;$("phone").value=c.phone||"";$("email").value=c.email||"";$("address").value=c.address||"";$("notes").value=c.notes||"";$("creditLimit").value=c.credit_limit||0;$("formTitle").textContent="Edit customer";$("saveBtn").textContent="Update customer";$("cancelBtn").hidden=false;$("formPanel").scrollIntoView({behavior:"smooth"})}};
-function openProfile(id){const c=customers.find(x=>x.id===id);if(!c)return;const ss=salesFor(c).filter(s=>!["void","refunded","cancelled"].includes(String(s.sale_status||"").toLowerCase())).sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at));const spent=ss.reduce((a,s)=>a+n(s.total),0),paid=ss.reduce((a,s)=>a+n(s.amount_paid),0),pending=ss.reduce((a,s)=>a+pendingFor(s.id),0),balance=ss.reduce((a,s)=>a+balanceFor(s),0);
- $("profileTitle").textContent=c.name+" · Customer profile";$("profileDetail").innerHTML=[["Phone",c.phone||"—"],["Email",c.email||"—"],["Total spent",money(spent)],["Paid",money(paid)],["Pending M-Pesa",money(pending)],["Outstanding credit",money(balance)],["Credit limit",money(c.credit_limit)],["Address",c.address||"—"]].map(x=>"<div class='detail-box'><small>"+esc(x[0])+"</small><b>"+esc(x[1])+"</b></div>").join("");
+async function openProfile(id){
+ const c=customers.find(x=>x.id===id);if(!c)return;
+ profileSales=[];profilePayments=[];
+ $("profileTitle").textContent=c.name+" · Customer profile";
+ $("profileDetail").innerHTML="<div class='detail-box'><small>History</small><b>Loading all records…</b></div>";
+ $("purchaseRows").innerHTML="<tr><td colspan='5'>Loading purchase history…</td></tr>";
+ $("paymentRows").innerHTML="<tr><td colspan='5'>Loading payment history…</td></tr>";
+ $("creditRows").innerHTML="<tr><td colspan='6'>Loading credit history…</td></tr>";
+ $("profileModal").style.display="flex";
+ try{
+  profileSales=await fetchAllPages(()=>supabase.from("sales").select("id,customer_id,customer_name,invoice_number,total,amount_paid,payment_status,sale_status,sold_at").eq("company_id",w.company.id).eq("customer_id",c.id).order("sold_at",{ascending:false}).order("id",{ascending:false}));
+  const ids=profileSales.map(s=>s.id);
+  for(let i=0;i<ids.length;i+=100){
+   const batch=ids.slice(i,i+100);
+   const rows=await fetchAllPages(()=>supabase.from("payments").select("id,sale_id,amount,method,reference,status,paid_at").eq("company_id",w.company.id).in("sale_id",batch).order("paid_at",{ascending:false}).order("id",{ascending:false}));
+   profilePayments.push(...rows);
+  }
+  renderProfile(c);
+ }catch(error){
+  $("purchaseRows").innerHTML="<tr><td colspan='5'>Could not load purchase history: "+esc(error.message)+"</td></tr>";
+  $("paymentRows").innerHTML="<tr><td colspan='5'>Payment history could not be loaded.</td></tr>";
+  $("creditRows").innerHTML="<tr><td colspan='6'>Credit history could not be loaded.</td></tr>";
+ }
+}
+function renderProfile(c){
+ const x=summaryFor(c.id),ss=profileSales.filter(isCompletedSale);
+ const spent=n(x.total_spent),paid=n(x.amount_paid),pending=n(x.pending_amount),balance=n(x.outstanding_balance);
+ $("profileTitle").textContent=c.name+" · Customer profile";
+ $("profileDetail").innerHTML=[["Phone",c.phone||"—"],["Email",c.email||"—"],["Purchases",n(x.purchase_count)],["Total spent",money(spent)],["Paid",money(paid)],["Pending payments",money(pending)],["Outstanding credit",money(balance)],["Credit limit",money(c.credit_limit)],["Address",c.address||"—"]].map(v=>"<div class='detail-box'><small>"+esc(v[0])+"</small><b>"+esc(v[1])+"</b></div>").join("");
  $("purchaseRows").innerHTML=ss.length?ss.map(s=>"<tr><td>"+esc(s.invoice_number)+"</td><td>"+fmtDate(s.sold_at)+"</td><td>"+money(s.total)+"</td><td>"+money(s.amount_paid)+"</td><td>"+esc(s.payment_status)+"</td></tr>").join(""):"<tr><td colspan='5'>No purchases recorded.</td></tr>";
- const pp=payments.filter(p=>ss.some(s=>s.id===p.sale_id)).sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at));$("paymentRows").innerHTML=pp.length?pp.map(p=>"<tr><td>"+fmtDate(p.paid_at)+"</td><td>"+money(p.amount)+"</td><td>"+esc(p.method)+"</td><td>"+esc(p.reference||"—")+"</td><td><span class='badge "+(p.status==="completed"?"good":"warn")+"'>"+esc(p.status)+"</span></td></tr>").join(""):"<tr><td colspan='5'>No payments recorded.</td></tr>";
- const owing=ss.filter(s=>balanceFor(s)>0);$("creditRows").innerHTML=owing.length?owing.map(s=>"<tr><td>"+esc(s.invoice_number)+"</td><td>"+money(s.total)+"</td><td>"+money(s.amount_paid)+"</td><td>"+money(pendingFor(s.id))+"</td><td><b>"+money(balanceFor(s))+"</b></td><td>"+esc(s.payment_status)+"</td></tr>").join(""):"<tr><td colspan='6'>No outstanding credit.</td></tr>";
- document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab==="profilePurchases"));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("show",x.id==="profilePurchases"));$("profileModal").style.display="flex"}
+ const pp=profilePayments.slice().sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at));
+ $("paymentRows").innerHTML=pp.length?pp.map(p=>"<tr><td>"+fmtDate(p.paid_at)+"</td><td>"+money(p.amount)+"</td><td>"+esc(p.method)+"</td><td>"+esc(p.reference||"—")+"</td><td><span class='badge "+(p.status==="completed"?"good":"warn")+"'>"+esc(p.status)+"</span></td></tr>").join(""):"<tr><td colspan='5'>No payments recorded.</td></tr>";
+ const owing=ss.filter(s=>balanceFor(s)>0);
+ $("creditRows").innerHTML=owing.length?owing.map(s=>"<tr><td>"+esc(s.invoice_number)+"</td><td>"+money(s.total)+"</td><td>"+money(s.amount_paid)+"</td><td>"+money(pendingFor(s.id))+"</td><td><b>"+money(balanceFor(s))+"</b></td><td>"+esc(s.payment_status)+"</td></tr>").join(""):"<tr><td colspan='6'>No outstanding credit.</td></tr>";
+ document.querySelectorAll(".tab").forEach(v=>v.classList.toggle("active",v.dataset.tab==="profilePurchases"));document.querySelectorAll(".section").forEach(v=>v.classList.toggle("show",v.id==="profilePurchases"));
+}
+document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab==="profilePurchases"));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("show",x.id==="profilePurchases"));$("profileModal").style.display="flex"}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("show",x.id===b.dataset.tab))});
 $("closeProfile").onclick=()=>$("profileModal").style.display="none";$("newBtn").onclick=()=>{reset();$("formPanel").scrollIntoView({behavior:"smooth"})};$("cancelBtn").onclick=reset;$("search").oninput=render;
-$("exportBtn").onclick=()=>{const headers=["Customer","Phone","Email","Address","Credit Limit","Purchase Count","Total Spent","Outstanding Credit","Last Purchase"];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=customers.map(c=>{const ss=salesFor(c).filter(s=>!["void","refunded","cancelled"].includes(String(s.sale_status||"").toLowerCase()));return[c.name,c.phone,c.email,c.address,c.credit_limit,ss.length,ss.reduce((a,s)=>a+n(s.total),0),ss.reduce((a,s)=>a+balanceFor(s),0),ss.slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at))[0]?.sold_at||""]});const csv="\uFEFF"+[headers,...rows].map(x=>x.map(cell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="MABROUK-TRADERS-customers-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url)};
-async function load(){const [c,s]=await Promise.all([supabase.from("customers").select("*").eq("company_id",w.company.id).order("name"),supabase.from("sales").select("id,customer_id,customer_name,invoice_number,total,amount_paid,payment_status,sale_status,sold_at").eq("company_id",w.company.id).order("sold_at",{ascending:false}).limit(2000)]);if(c.error)throw c.error;if(s.error)throw s.error;customers=c.data||[];sales=s.data||[];const ids=sales.map(x=>x.id);if(ids.length){const p=await supabase.from("payments").select("id,sale_id,amount,method,reference,status,paid_at").eq("company_id",w.company.id).in("sale_id",ids);if(p.error)throw p.error;payments=p.data||[]}else payments=[];render()}
+$("exportBtn").onclick=()=>{const headers=["Customer","Phone","Email","Address","Credit Limit","Purchase Count","Total Spent","Outstanding Credit","Last Purchase"];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=customers.map(c=>{const x=summaryFor(c.id);return[c.name,c.phone,c.email,c.address,c.credit_limit,n(x.purchase_count),n(x.total_spent),n(x.outstanding_balance),x.last_purchase||""]});const csv="\uFEFF"+[headers,...rows].map(x=>x.map(cell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="MABROUK-TRADERS-customers-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url)};
+async function load(){const[cRows,sRows]=await Promise.all([fetchAllPages(()=>supabase.from("customers").select("*").eq("company_id",w.company.id).order("name").order("id")),fetchAllPages(()=>supabase.rpc("customer_sales_summary",{p_company_id:w.company.id}))]);customers=cRows;customerSummaries=new Map(sRows.map(x=>[x.customer_id,x]));render()}
 function subscribe(){if(channel)supabase.removeChannel(channel);channel=supabase.channel("customers-live-"+w.company.id).on("postgres_changes",{event:"*",schema:"public",table:"customers",filter:"company_id=eq."+w.company.id},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"sales",filter:"company_id=eq."+w.company.id},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"payments",filter:"company_id=eq."+w.company.id},()=>refresh()).subscribe()}
 function refresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>load().catch(e=>notice("Live customer refresh failed: "+e.message)),400)}
 try{w=await getWorkspace();if(!w.company){notice("No company workspace yet. Create your company from Home before adding customers.");$("rows").innerHTML="<tr><td colspan='7'>No company selected.</td></tr>"}else{await load();subscribe();notice("Customer records synced for "+w.company.name,true)}}catch(e){notice("Customers could not load: "+e.message)}
