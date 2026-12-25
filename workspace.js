@@ -20,7 +20,7 @@ export async function getWorkspace() {
     const ids=memberships.map(m=>m.company_id);
     if(!ids.length)return {user,memberships:[],companies:[],company:null,member:null};
     const {data:companies,error:companyError}=await supabase.from("companies")
-      .select("id,name,currency,phone,email,status").in("id",ids).eq("status","active").order("name");
+      .select("id,name,currency,phone,email,country,timezone,status").in("id",ids).eq("status","active").order("name");
     if(companyError)throw companyError;
     const saved=localStorage.getItem("mt_supabase_company");
     const company=(companies||[]).find(c=>c.id===saved)||(companies||[])[0]||null;
@@ -37,6 +37,6 @@ export function showStatus(id, message, good=false) {
   el.style.color = good ? "#16733b" : "#a20c2c";
 }
 export function nav(active="") {
-  const links = [["index.html","Home"],["dashboard.html","Dashboard"],["pos.html","POS"],["inventory.html","Inventory"],["stock-adjustments.html","Stock Adjustments"],["purchases.html","Purchases"],["customers.html","Customers"],["sales.html","Sales"],["debts.html","Debts"],["expenses.html","Expenses"],["discounts.html","Discounts"],["payments.html","Payments"],["transaction-verification.html","Verify M-Pesa"],["returns.html","Returns"],["savings.html","Savings"],["reports.html","Reports"],["users.html","Users"],["settings.html","Settings"],["control-room.html","Control Room"],["messaging.html","Messaging"],["records-vault.html","Records Backup"],["sync-center.html","Sync Status"]];
+  const links = [["index.html","Home"],["dashboard.html","Dashboard"],["holidays.html","National Holidays"],["pos.html","POS"],["inventory.html","Inventory"],["stock-adjustments.html","Stock Adjustments"],["purchases.html","Purchases"],["customers.html","Customers"],["sales.html","Sales"],["debts.html","Debts"],["expenses.html","Expenses"],["discounts.html","Discounts"],["payments.html","Payments"],["transaction-verification.html","Verify M-Pesa"],["returns.html","Returns"],["savings.html","Savings"],["reports.html","Reports"],["users.html","Users"],["settings.html","Settings"],["control-room.html","Control Room"],["messaging.html","Messaging"],["records-vault.html","Records Backup"],["sync-center.html","Sync Status"]];
   return links.map(([href,label]) => '<a '+(active===href?'aria-current="page" ':'')+'href="'+href+'">'+label+'</a>').join("");
 }
