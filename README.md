@@ -38,7 +38,7 @@ The POS includes manual sale discounts; the database checks the caller has disco
 - SMS/email are composed in the phone/email app. No automatic bulk messaging or delivery tracking provider is connected.
 - Offline transaction queue and conflict-resolution sync are not implemented. Do not process sales while the device is offline.
 - Branch-specific stock/till segregation is not implemented yet; workspaces and permissions are company-scoped.
-- The records export is manual, not a scheduled backup or a tested restore system.
+- The records export is manual, not a scheduled backup or a tested restore system. Supabase Realtime publication is enabled for products, stock movements, sales, payments, purchases, customers, savings, expenses and discounts; POS and Inventory refresh from company-filtered product change events.
 
 ## Staff invitations and secrets
 The `create-staff-account` Supabase Edge Function sends invitation emails server-side. Never put a Supabase secret/service-role key in GitHub or browser JavaScript. In Supabase Auth settings, configure the Site URL and allowed redirect URLs to include the deployed GitHub Pages address so invitation and password-reset links return to this website.
