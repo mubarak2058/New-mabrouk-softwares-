@@ -1,0 +1,14 @@
+# Do not publish repository metadata, backend-only files, or developer documentation.
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+.assetsignore
+wrangler.jsonc
+package.json
+server.js
+README*
+FIRST-RUN-CHECKLIST.md
+MULTI_COMPANY_ROLLOUT.md
+scripts/
