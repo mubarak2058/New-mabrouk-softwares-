@@ -1,0 +1,494 @@
+/* MABROUK TRADER'S POS Pro — Bold Red / White / Black visual system
+   Presentation-only layer: preserves existing page logic and Firebase integrations. */
+:root{
+ --mt-blue:#c90024;--mt-blue-dark:#780018;--mt-blue-soft:#ffe5e9;
+ --mt-red:#e32636;--mt-red-dark:#b91c2c;--mt-red-soft:#fff0f1;
+ --mt-white:#ffffff;--mt-bg:#fff7f8;--mt-surface:#ffffff;
+ --mt-line:#e6b8c0;--mt-muted:#4b3035;--mt-ink:#201316;
+ --mt-radius:16px;--mt-shadow:0 12px 32px rgba(100,0,20,.12);
+}
+*{scrollbar-color:#d88a96 #fff7f8}
+html,body{background:var(--mt-bg)!important;color:var(--mt-ink)!important}
+button,a,input,select,textarea{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+button{font-weight:700}
+button:hover{filter:brightness(1.04)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--mt-blue)!important;box-shadow:0 0 0 3px rgba(201,0,36,.20)!important}
+.topbar,.top,header{background:linear-gradient(110deg,var(--mt-blue-dark),var(--mt-blue))!important;color:var(--mt-white)!important;box-shadow:0 5px 20px rgba(160,0,30,.22)!important}
+.brand{letter-spacing:.2px}
+.brand span{color:var(--mt-red)!important}
+.sidebar{background:var(--mt-white)!important;border-right:1px solid var(--mt-line)!important;box-shadow:5px 0 24px rgba(100,0,20,.05)}
+.nav a,nav a{border-radius:10px!important;transition:all .18s ease}
+.nav a:hover,.nav a.active{background:var(--mt-blue-soft)!important;color:var(--mt-blue-dark)!important}
+.main,.page,.content,.container{color:var(--mt-ink)}
+.card,.panel,.mini,.stat,.summary-card,.form-box,.table-box,.filters,.customers,.title,.customer{
+ background:var(--mt-surface)!important;border:1px solid var(--mt-line)!important;
+ border-radius:var(--mt-radius)!important;box-shadow:var(--mt-shadow)!important;
+}
+.card,.panel,.mini,.stat{overflow:hidden}
+h1,h2,h3{letter-spacing:-.35px;color:var(--mt-ink)}
+h1{font-weight:850!important}
+.sub,.subtitle,.page-head p,.head p{color:var(--mt-muted)!important}
+.btn,.green,.primary,.save-btn,.login-btn,button.green,button[type=submit]{
+ background:var(--mt-blue)!important;color:var(--mt-white)!important;
+ border:1px solid var(--mt-blue)!important;border-radius:10px!important;
+ box-shadow:0 5px 12px rgba(201,0,36,.22)
+}
+.btn.secondary,.btn.light,.secondary,.gray{background:var(--mt-white)!important;color:var(--mt-blue-dark)!important;border:1px solid var(--mt-line)!important;border-radius:10px!important}
+.danger,.delete,.logout,.logout-btn,.btn-danger{color:var(--mt-red)!important}
+button.danger,button.delete,button.btn-danger{background:var(--mt-red)!important;color:var(--mt-white)!important;border-color:var(--mt-red)!important}
+input,select,textarea{border-radius:10px!important;border-color:var(--mt-line)!important;background:var(--mt-white)!important;color:var(--mt-ink)!important}
+table{border-collapse:separate!important;border-spacing:0}
+th{background:var(--mt-blue-soft)!important;color:var(--mt-blue-dark)!important}
+td,th{border-bottom:1px solid var(--mt-line)!important}
+tr:hover td{background:#fff4f5}
+.value,.stat b,.balance,.card-value{color:var(--mt-blue)!important}
+.footer-card,.notice{border:1px solid var(--mt-line)!important;background:var(--mt-blue-soft)!important;color:var(--mt-blue-dark)!important;border-radius:12px!important}
+.badge-danger,.status-danger,.out-of-stock{background:var(--mt-red-soft)!important;color:var(--mt-red-dark)!important}
+.badge-success,.status-success,.in-stock{background:var(--mt-blue-soft)!important;color:var(--mt-blue-dark)!important}
+[style*="#087a0b"],[style*="#0b9635"],[style*="#0b9a38"],[style*="green"]{color:var(--mt-blue)!important}
+@media(max-width:900px){
+ .sidebar{width:205px!important}
+ .main{margin-left:205px!important}
+ .content,.main,.page{padding-left:15px!important;padding-right:15px!important}
+ .cards,.stats,.summaryStrip{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:640px){
+ .topbar,.top{padding-left:12px!important;padding-right:12px!important}
+ .brand{font-size:17px!important}
+ .store{display:none!important}
+ .sidebar{position:relative!important;top:auto!important;bottom:auto!important;width:100%!important;height:auto!important;padding:8px!important;display:block}
+ .nav{display:flex!important;overflow-x:auto!important;gap:5px!important}
+ .nav a,nav a{white-space:nowrap!important;flex:0 0 auto}
+ .main{margin-left:0!important;padding-top:0!important}
+ .content,.main,.page{padding:14px!important}
+ .cards,.stats,.summaryStrip,.customers,.grid,.form-grid{grid-template-columns:1fr!important}
+ .page-head{align-items:flex-start!important;flex-direction:column!important}
+ .toolbar{display:flex!important;flex-wrap:wrap!important}
+ .toolbar>*{min-width:0!important;flex:1 1 145px!important}
+ .login-card{border-radius:22px!important;box-shadow:0 18px 48px rgba(100,0,20,.20)!important}
+}
+@media print{
+ body{background:var(--mt-white)!important}
+ .top,.topbar,.sidebar,nav,.actions,.toolbar,button{display:none!important}
+ .main{margin:0!important;padding:0!important}
+ .card,.panel{box-shadow:none!important;break-inside:avoid}
+}
+/* Keep POS cart column headings in their original grid layout on small screens. */
+@media(max-width:640px){.pos-page .head{flex-direction:initial!important}}
+
+
+/* Final cross-page brand normalization: red, blue and white only. */
+:root{color-scheme:light;--bg:#fff7f8;--panel:#fff;--line:#e6b8c0;--gold:#c90024;--green:#c90024;--red:#e32636}
+body{background:#fff7f8!important;color:#201316!important}
+header,header.top,.top, .topbar{background:linear-gradient(110deg,#780018,#c90024)!important;color:#fff!important}
+nav:not(.nav){background:#c90024!important;color:#fff!important}
+nav:not(.nav) a,nav:not(.nav) button{color:#780018!important;background:#fff!important}
+nav:not(.nav) a:hover,nav:not(.nav) button:hover{background:#ffe5e9!important;color:#c90024!important}
+h1,h2,h3,.brand,.value,.stat b,.card-value{color:#c90024!important}
+.brand span,.eyebrow{color:#e32636!important}
+button,.btn,.primary,.save-btn,.login-btn{background:#c90024!important;color:#fff!important;border-color:#c90024!important}
+button.secondary,.btn.secondary,.btn.light,.gray{background:#fff!important;color:#780018!important;border:1px solid #e6b8c0!important}
+button.danger,.delete,.logoutBtn,.btn-danger{background:#e32636!important;color:#fff!important;border-color:#e32636!important}
+input,select,textarea{background:#fff!important;color:#201316!important;border-color:#e6b8c0!important}
+th{background:#ffe5e9!important;color:#780018!important}
+.card,.panel,.stat,.intro,.filters,.form-box,.table-box{background:#fff!important;border-color:#e6b8c0!important}
+.sidebar{background:#fff!important}
+.nav a.active,.nav a:hover{background:#ffe5e9!important;color:#c90024!important}
+footer,.footer-card,.notice{background:#ffe5e9!important;color:#780018!important}
+@media(max-width:640px){nav:not(.nav){background:#c90024!important}}
+
+
+/* RESPONSIVE FIT — phones, tablets, laptops and wide desktop screens.
+   Layout-only overrides; no application logic or stored data is changed. */
+html{width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+img,video,canvas,svg{max-width:100%;height:auto}
+input,select,textarea,button{max-width:100%;font:inherit}
+input,select,textarea{min-width:0}
+.page,.content,.main,.wrap,main,.container{width:auto;max-width:100%;min-width:0}
+.table-wrap,.tableWrap,.table-wrap,.table,.wrap,.scroll,.body,.items{max-width:100%}
+.table-wrap,.tableWrap,.table-wrap,.table,.scroll,.items{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{max-width:100%}
+.cards,.stats,.summaryStrip,.grid,.layout,.work,.customers,.saleTools,.form-grid,.formgrid,.permissions,.perms,.detail,.detailGrid,.launch-grid,.tiles,.summary{min-width:0}
+.cards,.stats,.summaryStrip,.grid,.layout,.work,.customers,.saleTools,.form-grid,.formgrid,.permissions,.perms,.detail,.detailGrid,.launch-grid,.tiles,.summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.toolbar,.actions,.buttons,.row-actions,.modalActions,.top-actions,.head-actions{min-width:0;flex-wrap:wrap}
+.toolbar>*{min-width:0;max-width:100%}
+.card,.panel,.stat,.mini,.intro,.form-box,.table-box{min-width:0;overflow-wrap:anywhere}
+.modal{padding:clamp(8px,2vw,20px)}
+.modalCard,.modal-card,.modal-content{width:min(100%,900px);max-width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+button,a{touch-action:manipulation}
+@media(min-width:1400px){
+ .page,.content,.wrap{max-width:1600px;margin-left:auto;margin-right:auto}
+}
+@media(max-width:900px){
+ .work{grid-template-columns:minmax(0,1fr)}
+ .side{max-height:360px}
+ .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .main{min-width:0}
+}
+@media(max-width:640px){
+ html,body{width:100%;overflow-x:hidden}
+ .top,.topbar,header{max-width:100%;gap:8px}
+ .top{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 10px}
+ .top .searchWrap{flex:1 1 180px;max-width:none;min-width:0}
+ .top .search{min-width:0;width:100%}
+ .topBtns{flex:0 0 auto}
+ .topbar{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 10px}
+ .top-actions{gap:6px;flex-wrap:wrap}
+ .sidebar{width:100%!important;max-width:100%;height:auto;max-height:none;overflow:visible}
+ .nav{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch}
+ .nav a{flex:0 0 auto}
+ .main{width:100%;max-width:100%;margin:0!important;padding-top:0!important}
+ .content,.page,.wrap,main{padding:12px!important}
+ .page-head{flex-wrap:wrap;gap:10px}
+ .page-head>*{max-width:100%}
+ .cards,.stats,.summaryStrip,.customers,.grid,.form-grid,.formgrid,.permissions,.perms,.detail,.detailGrid,.launch-grid,.tiles,.summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .saleTools,.layout{grid-template-columns:minmax(0,1fr)!important}
+ .toolbar{display:flex;flex-wrap:wrap}
+ .toolbar>*{flex:1 1 145px;min-width:0}
+ .field,.field input,.field select,.field textarea{width:100%;min-width:0}
+ .table-wrap,.tableWrap,.scroll,.items{max-width:100%;overflow-x:auto}
+ .modalCard,.modal-card,.modal-content{width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:14px}
+ .form .full,.field.full{grid-column:1/-1}
+}
+@media(max-width:380px){
+ .cards,.stats,.summaryStrip,.customers,.grid,.form-grid,.formgrid,.permissions,.perms,.detail,.detailGrid,.launch-grid,.tiles,.summary{grid-template-columns:minmax(0,1fr)!important}
+ .brand{font-size:14px!important}
+ .topBtns{gap:4px}
+ .topBtn{width:38px;height:38px}
+ .head,.row{font-size:10px}
+ .content,.page,.wrap,main{padding:9px!important}
+}
+/* POS cart stays usable on narrow screens without shrinking its columns to unreadable sizes. */
+@media(max-width:640px){
+ .pos-page .work,.work{grid-template-columns:minmax(0,1fr)!important}
+ .cart{min-width:0;min-height:420px}
+ .cart .body{overflow-x:auto}
+ .cart .head,.cart .row{min-width:590px}
+ .side{display:block;max-height:330px;overflow:auto}
+ .actions{gap:6px}
+ .actions .act{flex:1 1 105px}
+ .totalBox{margin-left:0;flex:1 1 100%;text-align:left}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .modalCard,.modal-card,.modal-content{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}
+ .sidebar{max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px)}
+}
+
+
+/* HIGH-CONTRAST MABROUK BRAND THEME — vivid red, white and black only. */
+:root{
+ color-scheme:light;
+ --mt-red:#c90024;--mt-red-dark:#780018;--mt-red-soft:#ffe5e9;
+ --mt-white:#fff;--mt-bg:#fff;--mt-surface:#fff;
+ --mt-line:#d7a0aa;--mt-muted:#4b3035;--mt-ink:#171014;
+ --mt-shadow:0 8px 24px rgba(70,0,15,.12);
+}
+html,body{background:#fff!important;color:#171014!important}
+.topbar,.top,header{background:#c90024!important;color:#fff!important;box-shadow:0 4px 18px rgba(100,0,20,.2)!important}
+.sidebar{background:#fff!important;border-right:2px solid #e6b8c0!important}
+.nav a{color:#171014!important;font-weight:650!important}
+.nav a:hover,.nav a.active{background:#c90024!important;color:#fff!important;font-weight:850!important}
+button,.btn,.primary,.save-btn,.login-btn,button[type=submit]{
+ background:#c90024!important;color:#fff!important;border:2px solid #c90024!important;
+ font-weight:800!important;box-shadow:0 4px 12px rgba(201,0,36,.22)!important
+}
+button:hover,.btn:hover{background:#780018!important;border-color:#780018!important;color:#fff!important}
+.btn.secondary,.btn.light,.secondary,.gray,button.secondary{
+ background:#fff!important;color:#780018!important;border:2px solid #c90024!important
+}
+h1,h2,h3,.value,.stat b,.card-value{color:#171014!important;font-weight:850!important}
+.brand span,.eyebrow{color:#fff!important}
+.card,.panel,.mini,.stat,.summary-card,.form-box,.table-box,.filters,.customers,.title,.customer{
+ background:#fff!important;border:1px solid #d7a0aa!important;box-shadow:0 5px 18px rgba(70,0,15,.09)!important
+}
+input:focus,select:focus,textarea:focus{border-color:#c90024!important;box-shadow:0 0 0 3px rgba(201,0,36,.2)!important}
+th{background:#ffe5e9!important;color:#780018!important;font-weight:800!important}
+tr:hover td{background:#fff4f5!important}
+.footer-card,.notice{background:#ffe5e9!important;color:#780018!important;border:1px solid #c90024!important}
+.badge-success,.status-success,.in-stock{background:#171014!important;color:#fff!important}
+.badge-danger,.status-danger,.out-of-stock{background:#c90024!important;color:#fff!important}
+.danger,.delete,.logout,.logout-btn,.btn-danger{color:#c90024!important}
+button.danger,button.delete,button.btn-danger{background:#c90024!important;color:#fff!important}
+input,select,textarea{border:1.5px solid #b9858e!important;color:#171014!important}
+@media(max-width:640px){
+ .nav a:hover,.nav a.active{background:#c90024!important;color:#fff!important}
+ .login-card{box-shadow:0 14px 36px rgba(100,0,20,.2)!important}
+}
+
+
+/* MABROUK POS — true viewport-fit workstation layout.
+   Only POS presentation is changed; controls, IDs, Firebase and sale logic stay intact. */
+html:has(body .cart), body:has(.cart){
+  height:100%;
+  min-height:0;
+  overflow:hidden!important;
+}
+body:has(.cart){
+  height:100vh;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden!important;
+}
+body:has(.cart) .top{
+  position:relative!important;
+  top:auto!important;
+  flex:0 0 54px;
+  height:54px!important;
+  min-height:54px!important;
+  padding:4px 12px!important;
+  gap:10px;
+}
+body:has(.cart) #inventoryStatus{
+  flex:0 0 auto;
+  margin:3px 10px 0!important;
+  padding:4px 9px!important;
+  min-height:22px;
+  line-height:1.2;
+}
+body:has(.cart) .page{
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
+  max-width:none!important;
+  margin:0!important;
+  padding:6px 9px!important;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  overflow:hidden!important;
+}
+body:has(.cart) .summaryStrip{
+  flex:0 0 auto;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px;
+  margin:0!important;
+}
+body:has(.cart) .summaryStrip .mini{
+  padding:5px 9px!important;
+  border-radius:8px!important;
+  font-size:11px;
+  line-height:1.15;
+}
+body:has(.cart) .summaryStrip .mini b{font-size:14px;margin-top:2px}
+body:has(.cart) .customers{
+  flex:0 0 auto;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:5px 8px;
+  margin:0!important;
+  padding:6px 8px!important;
+  border-radius:8px!important;
+}
+body:has(.cart) .customersTitle{font-size:11px;line-height:1.1}
+body:has(.cart) .saleTools{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px;
+}
+body:has(.cart) .field label{font-size:10px;margin:0 0 3px 2px}
+body:has(.cart) .control{height:32px!important;min-height:32px;padding:0 8px;font-size:12px;border-radius:6px!important}
+body:has(.cart) #newCustomerBtn{height:32px!important;padding:0 8px!important}
+body:has(.cart) .work{
+  flex:1 1 auto;
+  min-height:0;
+  grid-template-columns:minmax(0,1fr) 185px!important;
+  gap:7px;
+  overflow:hidden;
+}
+body:has(.cart) .work>div:first-child{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+body:has(.cart) .cart{
+  flex:1 1 auto;
+  min-height:0!important;
+  height:auto;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border-radius:8px!important;
+}
+body:has(.cart) .cart .head{
+  flex:0 0 36px;
+  min-height:36px!important;
+  padding:0 9px;
+  font-size:11px;
+}
+body:has(.cart) .cart .body{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+}
+body:has(.cart) .cart .empty{min-height:100%;padding:12px;font-size:12px}
+body:has(.cart) .cart .row{padding:5px 9px;gap:5px;font-size:12px}
+body:has(.cart) .cart .info{
+  flex:0 0 auto;
+  padding:5px 10px;
+  gap:3px 8px;
+  font-size:11px;
+}
+body:has(.cart) .actions{
+  flex:0 0 auto;
+  min-height:0!important;
+  margin-top:5px;
+  padding:6px!important;
+  gap:5px;
+  border-radius:8px!important;
+}
+body:has(.cart) .actions .act{height:34px;padding:0 9px;font-size:11px}
+body:has(.cart) .actions .totalBox{font-size:11px}
+body:has(.cart) .actions .totalBox strong{font-size:16px}
+body:has(.cart) .side{
+  min-height:0;
+  max-height:none!important;
+  overflow:auto;
+  padding:6px!important;
+  border-radius:8px!important;
+}
+body:has(.cart) .quick{min-height:58px;padding:6px;margin-bottom:5px}
+body:has(.cart) .quick .icon{width:34px;height:34px;font-size:16px}
+body:has(.cart) footer{display:none!important}
+body:has(.cart) .toast{z-index:1200}
+@media(max-width:900px){
+  body:has(.cart) .work{grid-template-columns:minmax(0,1fr)!important}
+  body:has(.cart) .side{display:none!important}
+}
+@media(max-width:640px){
+  body:has(.cart) .top{
+    flex:0 0 48px;height:48px!important;min-height:48px!important;
+    flex-wrap:nowrap!important;padding:3px 7px!important;gap:5px;
+  }
+  body:has(.cart) .brand{display:none!important}
+  body:has(.cart) .menu{font-size:21px;flex:0 0 28px}
+  body:has(.cart) .top .searchWrap{flex:1 1 auto;max-width:none;margin:0}
+  body:has(.cart) .top .search{height:36px;padding-left:9px;font-size:12px}
+  body:has(.cart) .top .plus{top:3px;right:3px;width:30px;height:30px}
+  body:has(.cart) .topBtns{gap:4px}
+  body:has(.cart) .topBtn{width:34px;height:34px;font-size:16px}
+  body:has(.cart) #inventoryStatus{font-size:10px;margin:2px 6px 0!important;padding:3px 6px!important}
+  body:has(.cart) .page{padding:4px 6px!important;gap:4px}
+  body:has(.cart) .summaryStrip{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px}
+  body:has(.cart) .summaryStrip .mini{padding:4px 5px!important;font-size:9px;white-space:nowrap}
+  body:has(.cart) .summaryStrip .mini b{font-size:10px;white-space:normal}
+  body:has(.cart) .customers{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:4px 6px;padding:5px!important;
+  }
+  body:has(.cart) .customersTitle{grid-column:1/-1;font-size:10px}
+  body:has(.cart) .saleTools{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px}
+  body:has(.cart) .field label{font-size:9px}
+  body:has(.cart) .control{height:29px!important;min-height:29px;padding:0 6px;font-size:11px}
+  body:has(.cart) #newCustomerBtn{height:29px!important}
+  body:has(.cart) .work{min-height:0;grid-template-columns:minmax(0,1fr)!important}
+  body:has(.cart) .cart .head,body:has(.cart) .cart .row{min-width:520px}
+  body:has(.cart) .cart .head{flex-basis:30px;min-height:30px!important;font-size:10px}
+  body:has(.cart) .cart .row{padding:4px 7px;font-size:10px}
+  body:has(.cart) .cart .info{grid-template-columns:repeat(2,minmax(0,1fr));font-size:10px;padding:4px 7px}
+  body:has(.cart) .actions{padding:4px!important;gap:4px}
+  body:has(.cart) .actions .act{height:30px;flex:1 1 26%;padding:0 5px;font-size:10px}
+  body:has(.cart) .actions .totalBox{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between}
+  body:has(.cart) .actions .totalBox strong{font-size:14px}
+}
+@media(max-height:650px){
+  body:has(.cart) .summaryStrip{display:none}
+  body:has(.cart) .customers{gap:3px 6px;padding:4px!important}
+  body:has(.cart) .control{height:27px!important;min-height:27px}
+  body:has(.cart) #newCustomerBtn{height:27px!important}
+  body:has(.cart) .customersTitle{font-size:9px}
+  body:has(.cart) .actions .act{height:28px}
+}
+
+
+/* MABROUK TRADER'S — neutral black/white UI with green payment actions
+   and red reserved for destructive/high-risk actions. Presentation only. */
+:root{
+  color-scheme:light;
+  --mt-green:#16833b;
+  --mt-green-dark:#10652e;
+  --mt-green-soft:#eaf7ee;
+  --mt-danger:#c62828;
+  --mt-danger-dark:#981b1b;
+  --mt-ink:#171717;
+  --mt-paper:#fff;
+  --mt-line:#dedede;
+}
+html,body{background:#fff!important;color:#171717!important}
+.topbar,.top,header{
+  background:#171717!important;color:#fff!important;
+  box-shadow:0 3px 14px #0002!important;border-color:#171717!important
+}
+.brand,.brand span,.topbar .brand span{color:#fff!important}
+.sidebar{background:#fff!important;border-color:#e2e2e2!important}
+.nav a{color:#171717!important}
+.nav a:hover,.nav a.active{background:#171717!important;color:#fff!important}
+.main,.page,.content{background:#fff!important;color:#171717!important}
+.card,.panel,.mini,.stat,.customers,.cart,.actions,.side,.form-box,.table-box{
+  background:#fff!important;border-color:#dedede!important;color:#171717!important;
+  box-shadow:0 3px 12px #0000000a!important
+}
+h1,h2,h3,.card-title,.card-value,.value,.stat b,.customersTitle,.mini b{
+  color:#171717!important
+}
+.field label,.sub,.subtitle,.page-head p{color:#555!important}
+input,select,textarea,.control{
+  background:#fff!important;color:#171717!important;border-color:#cfcfcf!important
+}
+input:focus,select:focus,textarea:focus,.control:focus{
+  border-color:var(--mt-green)!important;box-shadow:0 0 0 3px #16833b20!important
+}
+/* Ordinary controls stay neutral. */
+button,.btn,.primary,.secondary,.gray,.act,.payopt{
+  background:#fff!important;color:#171717!important;border:1px solid #bdbdbd!important;
+  box-shadow:none!important
+}
+button:hover,.btn:hover{filter:brightness(.96)}
+/* Payment and safe commit/confirmation actions are green. */
+#paymentBtn,.payopt,.final,.printBtn,.save-btn,.login-btn,
+button.green,.btn.green,.act.green,.green,
+button[type="submit"],#newCustomerBtn,
+[data-action="save"],[data-action="confirm"],[data-action="complete"],
+[data-action="payment"],[data-action="pay"]{
+  background:var(--mt-green)!important;color:#fff!important;
+  border:1px solid var(--mt-green)!important;
+  box-shadow:0 3px 9px #16833b25!important
+}
+#paymentBtn:hover,.payopt:hover,.final:hover,.printBtn:hover,
+.save-btn:hover,button.green:hover,.act.green:hover,.green:hover,
+button[type="submit"]:hover{
+  background:var(--mt-green-dark)!important;border-color:var(--mt-green-dark)!important;color:#fff!important
+}
+.payopt[aria-pressed="true"],.payopt.active,.payopt.selected{
+  background:var(--mt-green-dark)!important;color:#fff!important;border-color:var(--mt-green-dark)!important
+}
+/* Red is reserved for actions that can remove, reverse or reset records. */
+.danger,.delete,.del,.logout,.logout-btn,.btn-danger,.red,
+button.danger,button.delete,button.del,button.btn-danger,button.red,
+#clearCartBtn,#clearAllBtn,#deleteBtn,#deleteSaleBtn,#voidBtn,#refundBtn,
+#resetBtn,#removeBtn,[data-action="delete"],[data-action="remove"],
+[data-action="void"],[data-action="refund"],[data-action="reset"]{
+  background:var(--mt-danger)!important;color:#fff!important;
+  border:1px solid var(--mt-danger)!important
+}
+.danger:hover,.delete:hover,.del:hover,.btn-danger:hover,.red:hover,
+button.danger:hover,button.delete:hover,button.red:hover,
+#clearCartBtn:hover,#clearAllBtn:hover,#deleteBtn:hover,#voidBtn:hover,
+#refundBtn:hover,#resetBtn:hover{
+  background:var(--mt-danger-dark)!important;border-color:var(--mt-danger-dark)!important
+}
+.badge-success,.status-success,.in-stock{
+  background:var(--mt-green-soft)!important;color:var(--mt-green-dark)!important
+}
+.badge-danger,.status-danger,.out-of-stock{
+  background:#fdecec!important;color:var(--mt-danger-dark)!important
+}
+.notice,.footer-card{background:#f5f5f5!important;color:#333!important;border-color:#ddd!important}
+th{background:#f2f2f2!important;color:#222!important}
+tr:hover td{background:#f8f8f8!important}
+.icon{background:var(--mt-green-soft)!important;color:var(--mt-green-dark)!important}
+@media(max-width:640px){
+  .nav a:hover,.nav a.active{background:#171717!important;color:#fff!important}
+}
