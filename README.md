@@ -8,7 +8,8 @@ This repository is the **new, separate Supabase edition** of MABROUK TRADER'S. I
 - Region: `ap-south-1`
 - Browser client in `supabase.js`: publishable key only
 - Authentication: Supabase Auth (email/password, password reset and invitation links)
-- Database: PostgreSQL with Row Level Security on all 19 core tables
+- Platform owner: the first account registered in this fresh project is assigned as platform owner by a database trigger; no old Firebase UID is reused
+- Database: PostgreSQL with Row Level Security on all 20 core tables
 
 ## Current screens
 - Home dashboard and company selection
@@ -22,7 +23,8 @@ This repository is the **new, separate Supabase edition** of MABROUK TRADER'S. I
 - Business expenses and discount-rule management
 - Sales/profit/expense reports and CSV export
 - Staff invitations, company roles and staff suspension
-- Company profile, receipt header/footer, audit log and Control Room
+- Company profile, receipt header/footer, audit log and company-scoped Control Room
+- Platform Control Room for the company registry, aggregate company/member/product/sales counts, and company activation/suspension
 - Customer SMS/email compose screen (opens the device's SMS/email app)
 - Manual company records JSON export and connection/sync diagnostics
 
@@ -34,22 +36,22 @@ Pending M-Pesa amounts are not counted as collected money. They reserve the corr
 The POS includes manual sale discounts; the database checks the caller has discount permission. Credit sales require a selected customer. Pending M-Pesa amounts are separated from collectible debt balances to prevent duplicate collection.
 
 ## Integrations not yet configured
-- Automated Safaricom Daraja STK Push and callback verification are not connected. Current M-Pesa handling is manual code verification.
+- Automated Safaricom Daraja STK Push and callback verification are not connected. Current M-Pesa handling is manual code verification. The included Node backend scaffold is sandbox-only and blocks production mode until durable callback validation is implemented.
 - SMS/email are composed in the phone/email app. No automatic bulk messaging or delivery tracking provider is connected.
 - Offline transaction queue and conflict-resolution sync are not implemented. Do not process sales while the device is offline.
 - Branch-specific stock/till segregation is not implemented yet; workspaces and permissions are company-scoped.
 - The records export is manual, not a scheduled backup or a tested restore system. Supabase Realtime publication is enabled for products, stock movements, sales, payments, purchases, customers, savings, expenses and discounts; POS and Inventory refresh from company-filtered product change events.
 
 ## Staff invitations and secrets
-The `create-staff-account` Supabase Edge Function sends invitation emails server-side. Never put a Supabase secret/service-role key in GitHub or browser JavaScript. In Supabase Auth settings, configure the Site URL and allowed redirect URLs to include the deployed GitHub Pages address so invitation and password-reset links return to this website.
+The `create-staff-account` Supabase Edge Function sends invitation emails server-side. Never put a Supabase secret/service-role key in GitHub or browser JavaScript. In Supabase Auth settings, configure the Site URL and allowed redirect URLs to include the final Cloudflare Pages domain so confirmation, invitation and password-reset links return to this website.
 
-## GitHub Pages deployment
-The repository contains `.github/workflows/deploy-pages.yml`. In GitHub repository settings, set **Settings → Pages → Build and deployment → Source = GitHub Actions**. Then rerun the failed deployment workflow in Actions. The latest attempt could not deploy because this repository's Pages site was not yet enabled/configured for Actions; this has not been represented as a live website.
+## Deployment
+The GitHub repository remains private. Cloudflare Pages is the planned hosting route because GitHub Pages on the current account plan does not support this private-repository deployment path. Cloudflare connection and deployment are intentionally deferred until the Supabase application setup is complete. Do not make the repository public.
 
 ## Data separation
 This is a fresh Supabase database. Existing Goldbizna Firebase users, products, sales, receipts and other history have **not** been copied here. The original Goldbizna project remains separate and untouched.
 
 ## Before live trading
-The database currently has zero company/business records. Source-level JavaScript parsing and unauthenticated-access smoke tests have passed, but signed-in end-to-end acceptance tests, two-device concurrency, printer testing, actual staff invitation and actual sale/purchase/refund runs remain necessary. Do not use this as the only live till until those tests pass.
+The database currently has zero Auth users and zero company/business records. All 20 public tables have RLS enabled, anonymous table access is revoked, and the latest security scan has no critical findings. Signed-in end-to-end acceptance tests, two-device concurrency, printer testing, actual staff invitation and actual sale/purchase/refund runs remain necessary. Do not use this as the only live till until those tests pass.
 
-The Supabase linter currently reports 14 warnings for authenticated access to `SECURITY DEFINER` RPC endpoints. These are intentional business transaction/permission functions with fixed search paths, explicit authentication and company permission checks, and execution revoked from public/anonymous roles. Review them again during production security review.
+The Supabase linter reports 14 warnings for authenticated access to protected `SECURITY DEFINER` RPC endpoints. Their search paths are fixed, each business function enforces authentication and company permissions, and execution is revoked from public/anonymous roles. The performance advisor currently reports no warnings after foreign-key indexing. Review the RPC warnings again during production security review.
