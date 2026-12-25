@@ -23,6 +23,22 @@ async function loadPosPermissions(){
  const firstAllowed=["cash","mpesa","card","bank","split","credit"].find(method=>!$("method").querySelector("option[value='"+method+"']")?.disabled);
  if(firstAllowed)$("method").value=firstAllowed;
 }
+async function checkDuplicateMpesaCode(raw){
+ const code=String(raw||"").trim().toUpperCase();
+ if(!code)return false;
+ const {data,error}=await supabase.from("payments").select("id").eq("company_id",w.company.id).eq("method","mpesa").ilike("reference",code).limit(1);
+ if(error){console.warn("M-Pesa duplicate pre-check unavailable; database uniqueness protection remains active.");return false}
+ return Boolean(data?.length);
+}
+async function alertDuplicateMpesaCode(raw){
+ const code=String(raw||"").trim().toUpperCase();
+ if(!code)return;
+ if(await checkDuplicateMpesaCode(code)){
+  showStatus("status","⚠ DUPLICATE M-PESA CODE: "+code+" has already been recorded. Do not use it again.");
+  return true;
+ }
+ return false;
+}
 const subtotal=()=>cart.reduce((a,x)=>a+x.qty*x.price,0);
 const total=()=>Math.max(0,subtotal()-Number($("discount").value||0));
 let splitLines=[{method:"cash",amount:0,reference:""},{method:"mpesa",amount:0,reference:""}],splitTouched=false,discountRules=[],appliedRule=null;
@@ -74,6 +90,7 @@ $("scanBarcode").onclick=startScanner;$("stopScanner").onclick=stopScanner;windo
 $("search").oninput=renderProducts;$("paid").oninput=renderCart;
 $("discountRule").onchange=()=>{appliedRule=discountRules.find(x=>x.id===$("discountRule").value)||null;$("discount").readOnly=Boolean(appliedRule);if(!appliedRule)$("discount").value="0";renderCart()};
 $("discount").oninput=()=>{if(appliedRule){appliedRule=null;$("discountRule").value="";$("discount").readOnly=false}renderCart()};
+$("mpesaReference").addEventListener("change",()=>alertDuplicateMpesaCode($("mpesaReference").value));
 $("method").onchange=()=>{const method=$("method").value;$("mpesaBox").hidden=method!=="mpesa";$("splitBox").hidden=method!=="split";$("paidLabel").textContent=method==="mpesa"?"Amount sent via M-Pesa (pending verification)":method==="credit"?"Amount received (normally zero for credit)":"Amount received (KSh)";if(method==="credit")$("paid").value="0";else if(method==="split"){splitLines=[{method:"cash",amount:(total()/2).toFixed(2),reference:""},{method:"mpesa",amount:(total()-Number((total()/2).toFixed(2))).toFixed(2),reference:""}];splitTouched=false;renderSplit()}else if(Number($("paid").value)===0)$("paid").value=total().toFixed(2);renderCart()};
 $("addTender").onclick=()=>{splitLines.push({method:"cash",amount:0,reference:""});renderSplit()};
 $("splitLines").oninput=e=>{const m=e.target.closest("[data-tender-method]"),a=e.target.closest("[data-tender-amount]"),r=e.target.closest("[data-tender-reference]");if(m)splitLines[Number(m.dataset.tenderMethod)].method=m.value;if(a)splitLines[Number(a.dataset.tenderAmount)].amount=a.value;if(r)splitLines[Number(r.dataset.tenderReference)].reference=r.value;splitTouched=true;const sum=splitLines.reduce((x,y)=>x+Number(y.amount||0),0);$("splitTotal").textContent="Split entered: "+money(sum)+" · Sale total: "+money(total())+" · Remaining: "+money(total()-sum)};
@@ -90,6 +107,8 @@ $("complete").onclick=async()=>{
  if(method!=="split"&&method!=="credit"&&(!Number.isFinite(amount)||amount<=0))return showStatus("status","Enter a valid amount received.");
  const splitSum=splitLines.reduce((a,x)=>a+Number(x.amount||0),0);
  if(method==="split"&&(splitLines.length<2||splitLines.some(x=>!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)||Math.round(splitSum*100)!==Math.round(total()*100)))return showStatus("status","Split payment lines must add up exactly to the discounted sale total.");
+ const mpesaCodes=method==="split"?splitLines.filter(x=>x.method==="mpesa").map(x=>x.reference):method==="mpesa"?[$("mpesaReference").value]:[];
+ for(const code of mpesaCodes){if(await alertDuplicateMpesaCode(code))return;}
  const customer=customers.find(c=>c.id===$("customer").value),invoice="MT-"+Date.now()+"-"+Math.floor(Math.random()*90+10);
  const saleTotal=total(),saleSubtotal=subtotal();
  $("complete").disabled=true;
@@ -112,7 +131,7 @@ $("complete").onclick=async()=>{
   $("method").value="cash";$("splitBox").hidden=true;$("mpesaBox").hidden=true;
   $("splitLines").innerHTML="";$("print").hidden=!posPermissions["pos.receipts.print"];const nextMethod=["cash","mpesa","card","bank","split","credit"].find(x=>posPermissions[x==="split"?"pos.payment.split":"pos.payment."+x]);if(nextMethod)$("method").value=nextMethod;renderCart();await load();
   showStatus("status",pendingMpesa>0?"Sale saved. M-Pesa amount is pending verification.":"Sale saved: "+invoice+" · Change "+money(lastReceipt.change),true);
- }catch(e){showStatus("status","Sale not saved: "+e.message)}
+ }catch(e){const msg=String(e.message||e);if(/payments_company_mpesa_reference_unique|duplicate key value violates unique constraint|unique constraint.*mpesa/i.test(msg))showStatus("status","⚠ DUPLICATE M-PESA CODE: this confirmation code has already been recorded. The sale was not completed.");else showStatus("status","Sale not saved: "+msg)}
  finally{$("complete").disabled=!(posPermissions["pos.sales.create"]&&posPermissions["sales.write"])}
 };
 $("print").onclick=async()=>{if(!(await readPermission("pos.receipts.print")))return showStatus("status","Receipt printing is not allowed for this account.");if(!lastReceipt)return;const win=window.open("","_blank","width=420,height=650");if(!win)return showStatus("status","Allow pop-ups to print your receipt.");win.document.write("<!doctype html><html><head><title>Receipt</title><style>body{font:14px Arial;padding:16px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid #ddd}</style></head><body><h2>MABROUK TRADER'S</h2><p>"+esc(receiptHeader)+"</p><p>Invoice: "+esc(lastReceipt.invoice)+"<br>"+lastReceipt.date.toLocaleString("en-KE")+"<br>Customer: "+esc(lastReceipt.customer)+"</p><table>"+lastReceipt.items.map(x=>"<tr><td>"+esc(x.name)+" × "+x.qty+"</td><td>"+money(x.qty*x.price)+"</td></tr>").join("")+"</table><p>Subtotal: "+money(lastReceipt.subtotal)+"<br>Discount: "+money(lastReceipt.discount)+"</p><h3>Total: "+money(lastReceipt.total)+"</h3><p>Payment: "+esc(lastReceipt.method.toUpperCase())+"<br>Paid: "+money(lastReceipt.paid)+(lastReceipt.pending>0?"<br>M-Pesa pending verification: "+money(lastReceipt.pending):"")+"<br>Change: "+money(lastReceipt.change)+"</p><p>"+esc(receiptFooter||"Thank you for shopping with us.")+"</p></body></html>");win.document.close();win.focus();win.print()};
