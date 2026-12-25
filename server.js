@@ -5,7 +5,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const app = express();
-app.use(cors());
+app.use(cors({ origin: process.env.APP_ORIGIN || false }));
 app.use(express.json());
 
 const {
@@ -18,10 +18,10 @@ const {
   PORT = 3000,
 } = process.env;
 
-const baseUrl =
-  MPESA_ENV === "production"
-    ? "https://api.safaricom.co.ke"
-    : "https://sandbox.safaricom.co.ke";
+if (MPESA_ENV !== "sandbox") {
+  throw new Error("Live M-Pesa mode is disabled in this scaffold. Use the verified Supabase payment workflow until durable callback validation is deployed.");
+}
+const baseUrl = "https://sandbox.safaricom.co.ke";
 
 // Simple in-memory payment store for checking callback results
 const payments = new Map();
@@ -83,7 +83,7 @@ app.get("/health", (_, res) => {
 
 app.post("/api/mpesa/stkpush", async (req, res) => {
   try {
-    const { phone, amount, accountReference = "Goldbizna", description = "POS Payment" } = req.body || {};
+    const { phone, amount, accountReference = "MABROUK", description = "POS Payment" } = req.body || {};
 
     if (!MPESA_PASSKEY) {
       return res.status(400).json({
@@ -233,5 +233,5 @@ app.get("/api/mpesa/status/:checkoutRequestID", (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Goldbizna M-Pesa backend running on port ${PORT}`);
+  console.log(`MABROUK TRADERS M-Pesa sandbox backend running on port ${PORT}`);
 });
