@@ -153,6 +153,45 @@ table{max-width:100%;border-collapse:collapse}
   });
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 }
+
+/* Automatic company-country holiday notice on every authenticated page. */
+if(session&&!isLogin&&activeMembership){
+  (async()=>{
+    try{
+      const cacheKey="mt_holiday_notice_"+activeMembership.company_id;
+      const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+      const fresh=cached&&cached.savedAt>Date.now()-6*60*60*1000&&cached.day===new Date().toISOString().slice(0,10);
+      let holidayData=fresh?cached:null;
+      if(!holidayData){
+        const {data:company,error}=await supabase.from("companies").select("name,country,timezone").eq("id",activeMembership.company_id).maybeSingle();
+        if(error)throw error;
+        if(!company?.country)return;
+        const countries=await fetch("https://date.nager.at/api/v3/AvailableCountries").then(r=>{if(!r.ok)throw Error("Calendar unavailable");return r.json()});
+        const countryName=String(company.country).trim();
+        const country=countries.find(x=>x.countryCode.toLowerCase()===countryName.toLowerCase())||countries.find(x=>x.name.toLowerCase()===countryName.toLowerCase());
+        if(!country)return;
+        const year=new Date().getFullYear();
+        const dates=await fetch("https://date.nager.at/api/v3/PublicHolidays/"+year+"/"+country.countryCode).then(r=>{if(!r.ok)throw Error("Holiday dates unavailable");return r.json()});
+        holidayData={savedAt:Date.now(),day:new Date().toISOString().slice(0,10),country:country.name,timezone:company.timezone||"UTC",dates};
+        localStorage.setItem(cacheKey,JSON.stringify(holidayData));
+      }
+      const now=new Date();
+      const today=new Intl.DateTimeFormat("en-CA",{timeZone:holidayData.timezone}).format(now);
+      const upcoming=(holidayData.dates||[]).filter(h=>h.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+      if(!upcoming.length)return;
+      const next=upcoming[0],isToday=next.date===today;
+      const dateText=new Intl.DateTimeFormat(undefined,{timeZone:holidayData.timezone,weekday:"long",day:"numeric",month:"long"}).format(new Date(next.date+"T12:00:00Z"));
+      const notice=document.createElement("aside");
+      notice.id="mtHolidayNotice";
+      notice.setAttribute("role","status");
+      notice.innerHTML='<span class="mth-icon">★</span><span class="mth-copy"><strong>'+(isToday?"Today is a public holiday: ":"Upcoming public holiday: ")+'</strong>'+String(next.localName||next.name).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+' · '+dateText+' <small>'+holidayData.country+'</small></span><button type="button" aria-label="Dismiss holiday notice">×</button>';
+      const style=document.createElement("style");style.textContent="#mtHolidayNotice{position:fixed;z-index:11990;left:12px;right:12px;bottom:12px;max-width:720px;margin:auto;display:flex;align-items:center;gap:11px;padding:12px 14px;background:#c90024;color:#fff;border-radius:12px;box-shadow:0 8px 30px #30001240;font:14px Arial,sans-serif}#mtHolidayNotice .mth-icon{font-size:21px}#mtHolidayNotice .mth-copy{flex:1;line-height:1.45}#mtHolidayNotice small{display:block;opacity:.85}#mtHolidayNotice button{border:0;background:#fff2;color:#fff;border-radius:7px;font-size:22px;padding:2px 9px;cursor:pointer}@media(max-width:480px){#mtHolidayNotice{left:7px;right:7px;bottom:7px;font-size:12px;padding:10px}}";
+      document.head.append(style);document.body.append(notice);
+      notice.querySelector("button").addEventListener("click",()=>notice.remove());
+    }catch(error){console.warn("Holiday notice could not load:",error);}
+  })();
+}
+
 document.addEventListener("click",async event=>{
   const link=event.target.closest("[data-logout]");
   if(!link)return;
