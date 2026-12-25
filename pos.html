@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MABROUK TRADER'S POS Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f7f5;color:#202520}button,input,select{font:inherit}button{cursor:pointer}
+.top{height:72px;background:#fff;border-bottom:1px solid #e0e5e0;display:flex;align-items:center;gap:14px;padding:0 18px;position:sticky;top:0;z-index:30}
+.menu{border:0;background:none;font-size:26px}.brand{font-size:21px;font-weight:800;color:#087a0b;white-space:nowrap}
+.searchWrap{position:relative;flex:1;max-width:650px;margin:auto}.search{width:100%;height:48px;border:1px solid #ccd4cc;border-radius:9px;padding:0 48px 0 15px;outline:0}.search:focus{border-color:#087a0b;box-shadow:0 0 0 3px #087a0b16}.plus{position:absolute;right:7px;top:6px;width:36px;height:36px;border:0;border-radius:50%;background:#1688e8;color:#fff;font-size:23px}
+.topBtns{display:flex;gap:8px}.topBtn{width:48px;height:44px;border:0;border-radius:8px;color:#fff;font-size:20px}.bag{background:#321a9d}.usr{background:#087a0b}
+.page{max-width:1500px;margin:auto;padding:15px}.summaryStrip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}.mini{background:#fff;border:1px solid #e0e5e0;border-radius:9px;padding:12px}.mini b{display:block;font-size:17px;color:#087a0b;margin-top:3px}.customers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px;background:#fff;border:1px solid #e0e5e0;border-radius:9px;padding:14px}.customersTitle{grid-column:1/-1;font-size:14px;font-weight:900;color:#087a0b}.saleTools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;grid-column:1/-1}.field label{display:block;font-size:13px;font-weight:700;margin:0 0 7px 3px;color:#465046}.control{height:46px;width:100%;border:1px solid #d0d7d0;background:#fff;border-radius:8px;padding:0 12px;outline:0}.work{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:15px}.cart{background:#fff;border:1px solid #e0e5e0;border-radius:9px;min-height:650px;display:flex;flex-direction:column}.head,.row{display:grid;grid-template-columns:2.4fr 1.15fr 1.2fr 1.2fr 1.25fr 34px;align-items:center}.head{min-height:58px;border-bottom:1px solid #e6eae6;padding:0 17px;font-weight:800;font-size:13px}.body{flex:1;overflow:auto}.empty{min-height:380px;height:100%;display:flex;align-items:center;justify-content:center;color:#909990;text-align:center;padding:20px}.row{padding:11px 17px;border-bottom:1px solid #edf0ed;gap:7px}.pname{font-weight:800}.meta{font-size:10px;color:#7d857d;margin-top:3px}.qty{display:flex;align-items:center;gap:3px}.qbtn{width:29px;height:32px;border:1px solid #cdd4cd;background:#fff;border-radius:5px;font-weight:bold;font-size:17px}.qin{width:56px;height:32px;border:1px solid #cdd4cd;border-radius:5px;text-align:center}.del{border:0;background:none;font-size:23px}.uomIn{width:100%;height:32px;border:1px solid #cdd4cd;border-radius:5px;text-align:center;padding:0 5px}.info{border-top:1px solid #e5e9e5;padding:15px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}.actions{background:#fff;border:1px solid #e0e5e0;border-radius:9px;margin-top:12px;padding:13px;display:flex;align-items:center;gap:8px;min-height:76px;flex-wrap:wrap}.act{height:42px;padding:0 13px;border:1px solid #ccd4cc;background:#fff;border-radius:7px;font-weight:700}.dark{background:#273444;color:#fff;border-color:#273444}.blue{background:#1688e8;color:#fff;border-color:#1688e8}.red{background:#e52d32;color:#fff;border-color:#e52d32}.green{background:#087a0b;color:#fff;border-color:#087a0b}.totalBox{margin-left:auto;text-align:right}.totalBox strong{font-size:20px}.side{background:#f7f9f7;border:1px solid #e0e5e0;border-radius:9px;padding:9px;max-height:760px;overflow:auto}.sideTitle{font-size:11px;font-weight:800;color:#687168;padding:6px}.quick{background:#fff;border:1px solid #e2e7e2;border-radius:8px;padding:10px;margin-bottom:9px;display:flex;gap:9px;cursor:pointer;min-height:90px}.icon{width:44px;height:44px;background:#edf7ed;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#087a0b;font-size:20px;flex:none}.qname{font-weight:800;font-size:13px;line-height:1.3}.qprice{font-size:13px;margin-top:5px}.tax{font-size:10px;color:#7b837c;margin-top:4px}.customerWrap{position:relative}.customerResults{display:none;position:absolute;left:0;right:0;top:73px;background:#fff;border:1px solid #d9dfd9;border-radius:8px;box-shadow:0 8px 22px #0002;z-index:70;max-height:220px;overflow:auto}.customerResult{padding:10px 12px;border-bottom:1px solid #edf0ed;cursor:pointer}.customerResult b{display:block}.customerResult small{color:#777}.creditNote{margin-top:8px;padding:9px;background:#fff3d9;border:1px solid #f0d79a;border-radius:7px;font-size:11px;color:#795700}.results{display:none;position:absolute;left:0;right:0;top:55px;background:#fff;border:1px solid #d9dfd9;border-radius:9px;box-shadow:0 8px 24px #0002;max-height:320px;overflow:auto;z-index:60}.result{padding:11px 14px;border-bottom:1px solid #edf0ed;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.rname{font-weight:800}.rmeta{font-size:10px;color:#788078;margin-top:3px}.rprice{font-weight:800;color:#087a0b}.modal{display:none;position:fixed;inset:0;background:#0009;z-index:100;align-items:center;justify-content:center;padding:14px}.card{background:#fff;width:min(520px,100%);border-radius:13px;padding:20px;max-height:92vh;overflow:auto}.close{float:right;border:0;background:none;font-size:26px}.paygrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.payopt{padding:14px;border:1px solid #ccd3cc;background:#fff;border-radius:8px;font-weight:800}.payform{display:none;margin-top:13px}.payform input{width:100%;height:43px;margin:5px 0;border:1px solid #ccd3cc;border-radius:7px;padding:0 10px}.final{width:100%;height:44px;background:#087a0b;color:#fff;border:0;border-radius:7px;margin-top:6px;font-weight:800}.toast{display:none;position:fixed;right:16px;bottom:16px;background:#222;color:#fff;padding:11px 15px;border-radius:8px;z-index:500}
+#receiptOverlay{display:none;position:fixed;inset:0;z-index:1000;background:#07110bd9;backdrop-filter:blur(4px);overflow:auto;padding:20px 10px}.receiptCard{width:min(480px,100%);margin:auto;background:#fff;color:#000;border-radius:4px;overflow:hidden;box-shadow:0 15px 55px #0005}.receiptPaper{padding:22px 25px 18px}.receiptTop{text-align:center}.receiptLogo{font-size:25px;font-weight:900;letter-spacing:.7px}.receiptType{font-size:19px;font-weight:900;margin-top:5px}.receiptSub{font-size:12px;font-weight:800;margin-top:4px}.receiptContact{font-size:11px;font-weight:700;margin-top:5px}.receiptStamp{display:inline-block;border:2px solid #000;font-size:12px;font-weight:900;padding:3px 13px;margin:7px 0}.receiptRule{border:0;border-top:2px solid #000;margin:9px 0}.receiptInfo{font-size:13px;line-height:1.75;font-weight:600}.infoLine{display:grid;grid-template-columns:120px 1fr;gap:6px}.infoLine span{font-weight:700;overflow-wrap:anywhere}.receiptItems{margin-top:18px}.receiptItemsHead,.receiptItem{display:grid;grid-template-columns:minmax(0,1fr) 48px 72px 82px;gap:5px;align-items:end}.receiptItemsHead{font-size:12px;font-weight:900;padding-bottom:6px;border-bottom:2px solid #000}.receiptItem{font-size:13px;font-weight:700;padding:9px 0 8px;border-bottom:1px dotted #333}.itemName{font-weight:900;line-height:1.3}.itemUom{font-size:11px;margin-top:2px}.center{text-align:center;font-weight:900}.right{text-align:right;font-weight:900}.receiptTotals{margin-top:14px;font-size:13px}.totalLine{display:flex;justify-content:space-between;padding:4px 0}.totalLine.grand{font-size:20px;font-weight:900;border-top:3px solid #000;margin-top:6px;padding-top:9px}.receiptPayment{margin-top:13px;border-top:2px solid #000;padding-top:9px;font-size:12px}.receiptThanks{text-align:center;margin-top:19px;font-size:13px;font-weight:900}.receiptFoot{text-align:center;margin-top:6px;font-size:11px}.receiptCelebration{margin:10px 0 2px;padding:8px 9px;border:1px solid #b5121b;border-radius:6px;background:#fff5f5;color:#7e1019;text-align:center;font-size:12px;line-height:1.45;font-weight:800}.receiptActions{display:flex;gap:8px;padding:14px 20px;background:#f4f6f4;border-top:1px solid #ddd}.printBtn{flex:1;height:43px;border:0;border-radius:7px;background:#087a0b;color:#fff;font-weight:900}.closeBtn{height:43px;padding:0 18px;border:1px solid #ccd4cc;border-radius:7px;background:#fff;font-weight:800}@media(max-width:900px){.customers{grid-template-columns:1fr 1fr}.saleTools{grid-template-columns:1fr}.work{grid-template-columns:1fr}.side{display:none}.summaryStrip{grid-template-columns:1fr 1fr}}@media(max-width:560px){.top{padding:0 9px;gap:7px}.brand{display:none}.customers{grid-template-columns:1fr}.summaryStrip{grid-template-columns:1fr 1fr}.head,.row{grid-template-columns:1.6fr .8fr 1.4fr 1fr 1.1fr 25px;padding-left:8px;padding-right:8px}.head{font-size:10px}.row{font-size:11px}.qin{width:43px}.qbtn{width:24px}.receiptPaper{padding:16px 12px}}@media print{body *{visibility:hidden!important}#receiptOverlay,#receiptOverlay *{visibility:visible!important}#receiptOverlay{position:absolute!important;inset:0!important;background:#fff!important;padding:0!important;display:block!important}.receiptCard{width:100%!important;max-width:480px!important;box-shadow:none!important}.receiptActions{display:none!important}.receiptPaper{padding:12px 15px!important}}
+/* RED & WHITE POS THEME */
+body{background:#b5121b;color:#242424}
+.top{background:#b5121b;border-bottom:3px solid #fff;box-shadow:0 3px 12px #65070c55}
+.brand{color:#fff}
+.menu{color:#fff}
+.search{border:2px solid #fff}
+.search:focus{border-color:#ffd9dc;box-shadow:0 0 0 3px #ffffff45}
+.plus{background:#fff;color:#b5121b}
+.page{background:#b5121b}
+.mini,.customers,.cart,.actions,.side{background:#fff;border-color:#f0c5c8}
+.mini b,.customersTitle,.rprice{color:#b5121b}
+.field label{color:#6b2025}
+.control:focus{border-color:#b5121b;box-shadow:0 0 0 2px #b5121b18}
+.head{background:#fff1f2;color:#8e1018;border-bottom-color:#e9b9bd}
+.row{border-bottom-color:#f3dfe1}
+.act.green,.final,.printBtn{background:#b5121b;border-color:#b5121b;color:#fff}
+.act.green:hover,.final:hover,.printBtn:hover{background:#8e1018}
+.icon{background:#fff0f1;color:#b5121b}
+.qprice{color:#b5121b;font-weight:800}
+.side{background:#fff}
+.sideTitle{color:#8e1018}
+footer{background:#fff!important;color:#b5121b!important}
+@media print{body{background:#fff!important}}
+
+/* Compact POS defaults: show customer details, company PIN and served-by only. */
+body:has(.cart) .summaryStrip{display:none!important}
+body:has(.cart) .customers{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px 8px!important;padding:7px 9px!important;margin:0 0 6px!important;
+}
+body:has(.cart) .customersTitle{font-size:11px!important}
+body:has(.cart) .customers .saleTools,
+body:has(.cart) .customers #tillNo,
+body:has(.cart) .customers #orderRef,
+body:has(.cart) .customers #discount,
+body:has(.cart) .customers #saleNote{display:none!important}
+body:has(.cart) .customers .field:has(#tillNo),
+body:has(.cart) .customers .field:has(#orderRef),
+body:has(.cart) .customers .field:has(#discount),
+body:has(.cart) .customers .field:has(#saleNote){display:none!important}
+body:has(.cart) .customers .control{height:32px!important;min-height:32px!important;font-size:12px!important}
+body:has(.cart) .customers .field label{font-size:10px!important;margin-bottom:3px!important}
+body:has(.cart) .customers #newCustomerBtn{height:32px!important}
+body:has(.cart) .customers .saleTools{display:none!important}
+body:has(.cart) .actions{margin-top:5px!important;padding:5px!important;min-height:0!important}
+body:has(.cart) .actions #clearAllBtn,
+body:has(.cart) .actions #suspendBtn,
+body:has(.cart) .actions #quoteBtn,
+body:has(.cart) .actions #clearCartBtn,
+body:has(.cart) .actions #reprintBtn{display:none!important}
+body:has(.cart) .actions #moreBtn{height:32px!important;padding:0 10px!important;font-size:11px!important}
+body:has(.cart) .actions #paymentBtn{height:36px!important;padding:0 16px!important}
+body:has(.cart).pos-more .customers .field:has(#tillNo),
+body:has(.cart).pos-more .customers .field:has(#orderRef),
+body:has(.cart).pos-more .customers .field:has(#discount),
+body:has(.cart).pos-more .customers .field:has(#saleNote){display:block!important}
+body:has(.cart).pos-more .customers .saleTools{display:grid!important}
+body:has(.cart).pos-more .actions #clearAllBtn,
+body:has(.cart).pos-more .actions #suspendBtn,
+body:has(.cart).pos-more .actions #quoteBtn,
+body:has(.cart).pos-more .actions #clearCartBtn,
+body:has(.cart).pos-more .actions #reprintBtn{display:inline-flex!important;align-items:center}
+@media(max-width:640px){
+ body:has(.cart) .customers{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 6px!important}
+ body:has(.cart) .customersTitle{grid-column:1/-1}
+ body:has(.cart) .customers .field{min-width:0}
+ body:has(.cart) .customers .control{height:29px!important;min-height:29px!important;padding:0 6px!important;font-size:11px!important}
+ body:has(.cart) .customers #newCustomerBtn{height:29px!important}
+ body:has(.cart) .actions{gap:4px!important}
+}
+
+</style>  <link rel="stylesheet" href="premium.css?v=2026-11-24-fit22-fit">
+<style id="mt-auth-lock">html:not(.mt-auth-ready) body{visibility:hidden!important}</style><script type="module" src="./auth.js"></script></head>
+<body>
+<header class="top"><button class="menu" id="menuBtn">☰</button><div class="brand">🛒 MABROUK TRADER'S POS</div><div class="searchWrap"><input id="search" class="search" placeholder="Scan barcode or search product" autocomplete="off"><button class="plus" id="focusBtn">+</button><div id="results" class="results"></div></div><div class="topBtns"><button class="topBtn bag" id="bagBtn">🛍</button><button class="topBtn usr" id="userBtn">👤</button></div></header>
+<div id="inventoryStatus" role="status" style="margin:8px 15px 0;padding:8px 12px;border-radius:7px;background:#fff8df;color:#765400;font-size:12px;font-weight:700">Connecting to Firebase inventory…</div>
+<main class="page"><section class="summaryStrip"><div class="mini">Today's Sales<b id="todaySales">KSh 0.00</b></div><div class="mini">Today's Profit<b id="todayProfit">KSh 0.00</b></div><div class="mini">Transactions<b id="todayTx">0</b></div><div class="mini">Credit Outstanding<b id="creditOutstanding">KSh 0.00</b></div></section>
+<section class="customers"><div class="customersTitle">SALE & CUSTOMER DETAILS</div><div class="field"><label>Customer Name</label><input id="customerName" class="control" placeholder="Customer Name"></div><div class="field"><label>Customer PIN</label><input id="customerPin" class="control" placeholder="e.g. P051403892L"></div><div class="field"><label>Mobile</label><input id="customerMobile" class="control" type="tel" placeholder="07XXXXXXXX"></div><div class="field"><label>Customer Type</label><select id="customerType" class="control"><option value="WALK-IN">WALK-IN</option><option value="CUSTOMER">CUSTOMER</option><option value="WHOLESALE">WHOLESALE</option><option value="RETAIL">RETAIL</option></select></div><div class="field customerWrap"><label>Select Customer (optional)</label><div style="display:flex;gap:6px"><input id="customerSelect" class="control" style="flex:1" placeholder="Search customer" autocomplete="off"><button type="button" id="newCustomerBtn" style="height:46px;padding:0 11px;border:1px solid #087a0b;background:#087a0b;color:#fff;border-radius:8px;font-weight:800">＋</button></div><div id="customerResults" class="customerResults"></div><div id="customerStatus" style="font-size:10px;color:#087a0b;margin-top:4px"></div></div><div class="field"><label>Approved By / Salesperson</label><select id="salesperson" class="control"></select></div><div class="field"><label>Till / Counter</label><input id="tillNo" class="control" value="TILL 1" placeholder="e.g. TILL 2"></div><div class="field"><label>Company PIN</label><input id="companyPin" class="control" placeholder="Company PIN"></div><div class="saleTools"><div class="field"><label>Order / Reference No.</label><input id="orderRef" class="control" placeholder="Optional reference"></div><div class="field"><label>Discount (KSh)</label><input id="discount" class="control" type="number" min="0" value="0"></div><div class="field"><label>Sale Note</label><input id="saleNote" class="control" placeholder="Optional note"></div></div></section>
+<section class="work"><div><div class="cart"><div class="head"><div>PRODUCT</div><div>UOM</div><div>QUANTITY</div><div>PRICE</div><div>AMOUNT</div><div>✕</div></div><div class="body"><div id="empty" class="empty">Search an inventory product above and tap it to add it directly to the cart.</div><div id="list"></div></div><div class="info"><div>Items: <strong id="items">0</strong></div><div>Total: <strong>KSh <span id="infoTotal">0.00</span></strong></div><div>Order Tax (−): 0</div><div>Shipping (+): 0</div><div>Discount (−): <strong>KSh <span id="infoDiscount">0.00</span></strong></div></div></div><div class="actions"><button class="act" id="clearAllBtn">↩ Clear All</button><button class="act" id="moreBtn">More Options ⌃</button><button class="act dark" id="suspendBtn">🔒 Suspend Cart</button><button class="act blue" id="quoteBtn">＋ Sale Quotation</button><button class="act red" id="clearCartBtn">♜ Clear Cart</button><div class="totalBox">Total<br><strong>Payable: KSh <span id="payable">0.00</span></strong></div><button class="act" id="reprintBtn">🖨 Reprint Last Receipt</button><button class="act green" id="paymentBtn">💳 Payment</button></div></div><aside class="side"><div class="sideTitle">QUICK PRODUCTS</div><div id="quick"></div></aside></section></main>
+<footer style="margin:15px;background:#eef8eb;color:#39733e;text-align:center;padding:12px;border-radius:8px">MABROUK TRADER'S POS Pro • Digital • Fast • Organized</footer>
+<div id="payment" class="modal"><div class="card"><button class="close" id="payClose">×</button><h2>Complete Payment</h2><p style="margin-top:7px">Total payable: <strong>KSh <span id="payTotal">0.00</span></strong></p><div class="paygrid"><button class="payopt" data-pay="M-Pesa">📱 M-Pesa</button><button class="payopt" data-pay="Cash">💵 Cash</button><button class="payopt" data-pay="Card">💳 Card</button><button class="payopt" data-pay="Bank">🏦 Bank</button><button class="payopt" data-pay="Split" style="grid-column:1/-1">🔀 Split Payment</button><button class="payopt" data-pay="Credit" style="grid-column:1/-1;background:#fff8e8">📝 Credit / Customer Debt</button></div><div id="payform" class="payform"></div></div></div><div id="toast" class="toast"></div>
+<div id="receiptOverlay"><div class="receiptCard"><div class="receiptPaper"><div class="receiptTop"><div class="receiptLogo">MABROUK TRADER'S</div><div class="receiptType">CASH SALE</div><div class="receiptSub">MABROUK TRADER'S POS PRO</div><div class="receiptContact">Professional Digital Sales Receipt</div><div class="receiptStamp">PAID</div></div><hr class="receiptRule"><div class="receiptInfo"><div class="infoLine"><b>Invoice No.:</b><span id="rNo">—</span></div><div class="infoLine"><b>Customer PIN:</b><span id="rCustomerPin">—</span></div><div class="infoLine"><b>Customer Name:</b><span id="rCustomer">Walk-in Customer</span></div><div class="infoLine"><b>Date:</b><span id="rDate">—</span></div><div class="infoLine"><b>Approved by:</b><span id="rServed">User</span></div><div class="infoLine"><b>Customer:</b><span id="rCustomerType">WALK-IN</span></div><div class="infoLine"><b>Mobile:</b><span id="rMobile">—</span></div><div class="infoLine"><b>Till:</b><span id="rTillNo">TILL 1</span></div><div class="infoLine"><b>Company PIN:</b><span id="rCompanyPin">—</span></div></div><div class="receiptItems"><div class="receiptItemsHead"><div>UOM</div><div class="center">Qty</div><div class="right">Price</div><div class="right">Amount</div></div><div id="rItems"></div></div><div class="receiptTotals"><div class="totalLine"><span>Total Items</span><strong id="rCount">0</strong></div><div class="totalLine"><span>Payment Method</span><strong id="rMethod">—</strong></div><div class="totalLine"><span>Subtotal</span><strong id="rSubtotal">KSh 0.00</strong></div><div class="totalLine"><span>Discount</span><strong id="rDiscount">KSh 0.00</strong></div><div class="totalLine"><span>Amount Received</span><strong id="rReceived">KSh 0.00</strong></div><div class="totalLine" id="changeLine"><span>Change Returned</span><strong id="rChange">KSh 0.00</strong></div><div class="totalLine"><span>Net Amount Collected</span><strong id="rRetained">KSh 0.00</strong></div><div class="totalLine"><span>Gross Profit</span><strong id="rProfit">KSh 0.00</strong></div><div class="totalLine" id="dueLine" style="display:none"><span>Balance Due</span><strong id="rDue">KSh 0.00</strong></div><div class="totalLine grand"><span>TOTAL</span><span>KSh <span id="rTotal">0.00</span></span></div></div><div class="receiptPayment"><div><b>Payment Details:</b> <span id="rMethod2">—</span></div><div id="mpesaRow" style="display:none;margin-top:3px"><b>M-Pesa:</b> <span id="rMpesa">—</span></div></div><div class="receiptThanks">Thank you for shopping with MABROUK TRADER'S!</div><div id="receiptCelebration" class="receiptCelebration" style="display:none"></div><div class="receiptFoot">We appreciate your business.</div></div><div class="receiptActions"><button class="printBtn" id="printReceipt">🖨 PRINT RECEIPT</button><button class="closeBtn" id="closeReceipt">✕ Close</button></div></div></div>
+<script type="module">
+import { db, auth } from "./firebase.js";
+import { getFirestore, collection, onSnapshot, query, where, orderBy, doc, getDoc, setDoc, runTransaction, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js";
+const inventoryRef=collection(db,"inventory");
+const companyId=new URLSearchParams(location.search).get("companyId")||"";
+const inventorySource=companyId?query(inventoryRef,where("companyId","==",companyId)):inventoryRef;
+let activeCompanyBranding={name:"MABROUK TRADER'S",displayName:"MABROUK TRADER'S",phone:"",address:"",logoUrl:""};
+async function loadCompanyBranding(){
+ if(!companyId)return;
+ try{
+  const snap=await getDoc(doc(db,"companies",companyId));
+  if(!snap.exists()){console.warn("Company branding not found for link companyId:",companyId);return;}
+  const company=snap.data()||{},branding=company.branding||{};
+  activeCompanyBranding={name:company.name||"MABROUK TRADER'S",displayName:branding.displayName||company.name||"MABROUK TRADER'S",phone:company.phone||"",address:company.address||company.location||"",logoUrl:branding.logoUrl||""};
+  document.querySelector(".receiptLogo").textContent=activeCompanyBranding.displayName;
+  document.querySelector(".receiptSub").textContent=(branding.receiptTitle||activeCompanyBranding.displayName+" POS").toUpperCase();
+  document.querySelector(".receiptThanks").textContent="Thank you for shopping with "+activeCompanyBranding.displayName+"!";
+  const contact=document.querySelector(".receiptContact");
+  if(contact&&(activeCompanyBranding.phone||activeCompanyBranding.address))contact.textContent=[activeCompanyBranding.phone,activeCompanyBranding.address].filter(Boolean).join(" · ");
+ }catch(error){console.warn("Could not load company receipt branding:",error);}
+}
+loadCompanyBranding();
+const functions=getFunctions(undefined,"us-central1");
+const callPresence=httpsCallable(functions,"updateStaffPresence"),endPresence=httpsCallable(functions,"endStaffPresence");
+const registerMpesaCode=httpsCallable(functions,"registerMpesaCode"),releaseMpesaCode=httpsCallable(functions,"releaseMpesaCode");
+const presenceSessionId=(sessionStorage.getItem("mabrouk_presence_session")||("pos_"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2)))).replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,100);
+sessionStorage.setItem("mabrouk_presence_session",presenceSessionId);
+let presenceTimer=null;
+onAuthStateChanged(auth,user=>{
+ if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null}
+ if(!user)return;
+ const beat=()=>callPresence({sessionId:presenceSessionId,page:"POS",device:(navigator.userAgent||"Browser").slice(0,75),displayName:user.displayName||localStorage.getItem(UK)||user.email||"Staff"}).catch(e=>console.warn("Staff presence heartbeat failed",e));
+ beat();presenceTimer=setInterval(beat,30000);
+});
+window.addEventListener("pagehide",()=>{if(auth.currentUser)endPresence({sessionId:presenceSessionId}).catch(()=>{});});
+const SK='goldbizna_sales',UK='goldbizna_username';let inventory=[],cart=[],paymentMethod='',paymentExtra={},selectedCustomerId='',inventoryReady=false;
+let cloudSales=[],cloudDebts=[],salesSummaryReady=false,debtSummaryReady=false,salesSummaryError=false,debtSummaryError=false;
+const $=id=>document.getElementById(id),money=n=>Number(n||0).toFixed(2),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const pname=p=>p?.name||p?.productName||p?.title||'Unnamed Product',pprice=p=>Number(p?.price??p?.sellingPrice??p?.salePrice??0),pcost=p=>Number(p?.costPrice??p?.cost??p?.buyingPrice??p?.purchasePrice??0),pstock=p=>Number(p?.stock??p?.quantity??p?.qty??0),pcode=p=>p?.sku||p?.barcode||p?.code||'',puom=p=>p?.uom||p?.unit||p?.unitOfMeasure||'PC';
+const productForCart=x=>inventory.find(p=>p.id&&p.id===x.productId)||inventory[x.index]||null;
+const subtotal=()=>cart.reduce((s,x)=>s+x.qty*pprice(productForCart(x)),0),discount=()=>Math.max(0,Math.min(Number($('discount').value||0),subtotal())),total=()=>subtotal()-discount();
+function toast(x){$('toast').textContent=x;$('toast').style.display='block';clearTimeout(window.gbT);window.gbT=setTimeout(()=>$('toast').style.display='none',1800)}
+function renderSalesperson(){$('salesperson').innerHTML='<option>'+esc(localStorage.getItem(UK)||'User')+'</option>'}
+function searchProducts(){const box=$('results');if(!inventoryReady){box.innerHTML='<div class="result">Connecting to cloud inventory...</div>';box.style.display='block';return}const q=$('search').value.trim().toLowerCase();if(!q){box.style.display='none';return}const f=inventory.filter(p=>pname(p).toLowerCase().includes(q)||String(pcode(p)).toLowerCase().includes(q)).slice(0,15);box.innerHTML=f.length?f.map(p=>{const i=inventory.indexOf(p);return `<div class="result" data-add="${i}"><div><div class="rname">${esc(pname(p))}</div><div class="rmeta">${esc(pcode(p))} · Stock: ${pstock(p)}</div></div><div class="rprice">KSh ${money(pprice(p))}</div></div>`}).join(''):'<div class="result">No matching product found in inventory.</div>';box.style.display='block'}
+function add(i,scanned=false){const p=inventory[i];if(!p||pstock(p)<=0)return toast('Product is out of stock');const x=cart.find(a=>a.productId&&a.productId===p.id);if(x){const q=x.qty+(scanned?1:.5);if(q>pstock(p))return toast('Not enough stock');x.qty=+q.toFixed(2)}else cart.push({productId:p.id||'',index:i,qty:1,costPrice:pcost(p),unitPrice:pprice(p),uom:puom(p)});$('search').value='';$('results').style.display='none';render();$('search').focus()}
+function normalizeBarcode(v){return String(v??'').trim().replace(/[\\s-]/g,'').toLowerCase()}
+function scanBarcode(){const raw=$('search').value.trim();if(!raw)return; if(!inventoryReady)return toast('Wait for inventory to connect');const code=normalizeBarcode(raw);const i=inventory.findIndex(p=>[p.sku,p.barcode,p.code,p.barCode,p.ean,p.upc].some(v=>normalizeBarcode(v)===code));if(i<0){searchProducts();toast('Barcode not found in inventory');return}add(i,true);toast(pname(inventory[i])+' added to cart')}
+function changeQty(i,d){const x=cart[i];if(!x)return;const p=productForCart(x),q=+(x.qty+d).toFixed(2);if(q<=0)cart=cart.filter((a,j)=>j!==i);else if(p&&q<=pstock(p))x.qty=q;else return toast('Not enough stock');render()}
+function setQty(i,v){const x=cart[i];if(!x)return;const p=productForCart(x),q=Number(v);if(!Number.isFinite(q)||q<=0)cart=cart.filter((a,j)=>j!==i);else if(!p||q>pstock(p))return toast('Not enough stock');else x.qty=+q.toFixed(2);render()}
+function removeItem(i){cart=cart.filter((a,j)=>j!==i);render()}
+function render(){$('empty').style.display=cart.length?'none':'flex';$('list').innerHTML=cart.map((x,i)=>{const p=productForCart(x),pr=pprice(p),cost=Number(x.costPrice??pcost(p)),sub=x.qty*pr,profit=x.qty*(pr-cost);return `<div class="row"><div><div class="pname">${esc(pname(p))}</div><div class="meta">${esc(pcode(p))}</div></div><div><input class="uomIn" value="${esc(x.uom||puom(p))}" data-uom="${i}"></div><div class="qty"><button class="qbtn" data-q="${i}" data-d="-0.5">−</button><input class="qin" type="number" min=".5" step=".5" value="${x.qty}" data-input="${i}"><button class="qbtn" data-q="${i}" data-d="0.5">+</button></div><div>KSh ${money(pr)}</div><div>KSh ${money(sub)}<div class="meta">Profit: KSh ${money(profit)}</div></div><button class="del" data-del="${i}">×</button></div>`}).join('');$('items').textContent=String(cart.reduce((s,x)=>s+x.qty,0)).replace(/\.0$/,'');$('infoTotal').textContent=money(total());$('infoDiscount').textContent=money(discount());$('payable').textContent=money(total())}
+function quick(){$('quick').innerHTML=inventory.filter(p=>pstock(p)>0).slice(0,12).map(p=>{const i=inventory.indexOf(p);return `<div class="quick" data-quick="${i}"><div class="icon">▣</div><div><div class="qname">${esc(pname(p))}</div><div class="qprice">KSh ${money(pprice(p))}</div><div class="tax">Stock: ${pstock(p)}</div></div></div>`}).join('')||'<div style="padding:12px;color:#777">No inventory products found.</div>'}
+function heldCarts(){try{const x=JSON.parse(localStorage.getItem('mabrouk_held_carts')||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}function holdCurrentCart(){if(!cart.length)return toast('Cart is empty');const h=heldCarts();h.push({date:new Date().toISOString(),customerName:$('customerName').value,customerPin:$('customerPin').value,customerMobile:$('customerMobile').value,customerId:selectedCustomerId,items:cart,discount:Number($('discount').value||0),orderRef:$('orderRef').value,saleNote:$('saleNote').value});localStorage.setItem('mabrouk_held_carts',JSON.stringify(h));clearAll();toast('Cart held successfully')}function restoreLastHeld(){const h=heldCarts();if(!h.length)return toast('No held carts');const x=h.pop();localStorage.setItem('mabrouk_held_carts',JSON.stringify(h));cart=(x.items||[]).map(item=>({...item,productId:item.productId||inventory[item.index]?.id||''}));$('customerName').value=x.customerName||'';$('customerPin').value=x.customerPin||'';$('customerMobile').value=x.customerMobile||'';selectedCustomerId=x.customerId||'';$('discount').value=x.discount||0;$('orderRef').value=x.orderRef||'';$('saleNote').value=x.saleNote||'';render();toast('Held cart restored')}
+function clearCart(){cart=[];render();toast('Cart cleared')}function clearAll(){cart=[];selectedCustomerId='';['customerName','customerPin','customerMobile','customerSelect','companyPin','orderRef','saleNote','search'].forEach(id=>$(id).value='');$('customerType').value='WALK-IN';$('tillNo').value='TILL 1';$('discount').value=0;$('results').style.display='none';$('customerStatus').textContent='';render()}
+function openPay(){if(!cart.length)return toast('Cart is empty');$('payTotal').textContent=money(total());$('payment').style.display='flex'}function closePay(){$('payment').style.display='none';$('payform').style.display='none';paymentExtra={}}
+function payForm(m){paymentMethod=m;const f=$('payform');f.style.display='block';if(m==='M-Pesa')f.innerHTML='<input id="mpesaPhone" type="tel" placeholder="M-Pesa phone number"><input id="mpesaCode" placeholder="M-Pesa transaction code (optional)"><button class="final" id="finishBtn">Confirm M-Pesa Payment</button>';else if(m==='Cash')f.innerHTML='<input id="cash" type="number" min="0" placeholder="Amount received"><div>Change: KSh <strong id="change">0.00</strong></div><button class="final" id="finishBtn">Finalize Cash Sale</button>';else if(m==='Bank')f.innerHTML='<input id="bankRef" placeholder="Bank transaction/reference"><button class="final" id="finishBtn">Payment Received — Finalize Sale</button>';else if(m==='Split')f.innerHTML='<input id="sm" type="number" min="0" placeholder="M-Pesa amount"><input id="sc" type="number" min="0" placeholder="Cash amount"><input id="sd" type="number" min="0" placeholder="Card amount"><input id="sb" type="number" min="0" placeholder="Bank amount"><div>Entered: KSh <strong id="se">0.00</strong> · Remaining: KSh <strong id="sr">0.00</strong></div><button class="final" id="finishBtn">Finalize Split Sale</button>';else if(m==='Credit')f.innerHTML='<div class="creditNote">This sale will be recorded as customer credit. Make sure the customer details above are filled in.</div><input id="dueDate" type="date"><button class="final" id="finishBtn">Record Credit Sale</button>';else f.innerHTML='<p style="margin:8px 0">Confirm that the Card payment has been received.</p><button class="final" id="finishBtn">Payment Received — Finalize Sale</button>';if(m==='Cash')$('cash').oninput=()=>{$('change').textContent=money(Math.max(0,Number($('cash').value||0)-total()))};if(m==='M-Pesa')f.insertAdjacentHTML('afterbegin','<div style="padding:10px;background:#fff5f5;border:1px solid #f2caca;border-radius:7px;margin:8px 0">M-Pesa received: <b>KSh '+money(total())+'</b><br><small>Exact sale amount. No change is given.</small></div>');if(m==='Split')['sm','sc','sd','sb'].forEach(id=>$(id).oninput=updateSplit);if(m==='Credit'){const d=new Date();d.setDate(d.getDate()+7);$('dueDate').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};$('finishBtn').onclick=finish}function updateSplit(){const e=['sm','sc','sd','sb'].reduce((s,id)=>s+Number($(id)?.value||0),0);$('se').textContent=money(e);$('sr').textContent=money(total()-e)}
+async function finish(){if(!inventoryReady)return toast('Please wait: POS is still connecting to Firebase inventory');const t=total();if(paymentMethod==='M-Pesa'&&!$('mpesaPhone')?.value.trim())return toast('Enter M-Pesa phone number');if(paymentMethod==='M-Pesa'&&!$('mpesaCode')?.value.trim())return toast('Enter the M-Pesa transaction code to verify it');if(paymentMethod==='M-Pesa'&&!auth.currentUser)return toast('Sign in with your Firebase staff account before accepting an M-Pesa code');if(paymentMethod==='Bank'&&!$('bankRef')?.value.trim())return toast('Enter bank reference');if(paymentMethod==='Cash'&&(!Number.isFinite(Number($('cash').value))||Number($('cash').value)<t))return toast('Amount received is less than total');if(paymentMethod==='Split'){const e=['sm','sc','sd','sb'].reduce((s,id)=>s+Number($(id)?.value||0),0);if(Math.abs(e-t)>.009)return toast('Split payment must equal total')}if(paymentMethod==='Credit'&&!($('customerName').value.trim()||$('customerSelect').value.trim()))return toast('Enter a customer name for credit sales');const sales=JSON.parse(localStorage.getItem(SK)||'[]');let invoiceNo;do{const now=new Date();invoiceNo='MT-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0')+String(now.getSeconds()).padStart(2,'0')+'-'+Math.floor(1000+Math.random()*9000)}while(sales.some(s=>s.id===invoiceNo));const saleSubtotal=subtotal(),saleDiscount=discount();const items=cart.map(x=>{const p=productForCart(x);if(!p)throw new Error('A cart product is no longer available. Remove it and add it again.');const price=pprice(p),cost=Number(x.costPrice??pcost(p)),lineAmount=x.qty*price,lineDiscount=saleSubtotal>0?saleDiscount*(lineAmount/saleSubtotal):0;return{name:pname(p),sku:pcode(p),qty:x.qty,price,costPrice:cost,uom:x.uom||puom(p),amount:lineAmount,discountShare:lineDiscount,profit:lineAmount-lineDiscount-x.qty*cost,productId:p.id||''}});let received=t,change=0,due=0;if(paymentMethod==='Cash'){received=Number($('cash').value||0);change=Math.max(0,received-t)}if(paymentMethod==='Credit'){received=0;due=t}if(paymentMethod==='M-Pesa'){received=t;change=0}if(paymentMethod==='Split')received=['sm','sc','sd','sb'].reduce((s,id)=>s+Number($(id)?.value||0),0);const paymentBreakdown=paymentMethod==='Split'?{ 'M-Pesa':Number($('sm')?.value||0),Cash:Number($('sc')?.value||0),Card:Number($('sd')?.value||0),Bank:Number($('sb')?.value||0)}:{[paymentMethod]:paymentMethod==='Credit'?0:t};const sale={id:invoiceNo,...(companyId?{companyId}:{}),date:new Date().toISOString(),customerName:$('customerName').value.trim()||$('customerSelect').value.trim()||'Walk-in Customer',customerPin:$('customerPin').value.trim(),customerType:$('customerType').value,mobile:$('customerMobile').value.trim(),tillNo:$('tillNo').value.trim()||'TILL 1',companyPin:$('companyPin').value.trim(),servedBy:localStorage.getItem(UK)||$('salesperson').value||'User',orderRef:$('orderRef').value.trim(),saleNote:$('saleNote').value.trim(),subtotal:saleSubtotal,discount:saleDiscount,paymentMethod,paymentBreakdown,total:t,received,change,cashRetained:Math.max(0,received-change),due,dueDate:$('dueDate')?.value||'',status:paymentMethod==='Credit'?'CREDIT':'PAID',totalCost:items.reduce((a,x)=>a+x.qty*x.costPrice,0),grossProfit:items.reduce((a,x)=>a+x.profit,0),items,mpesaPhone:$('mpesaPhone')?.value.trim()||'',mpesaCode:$('mpesaCode')?.value.trim()||'',bankRef:$('bankRef')?.value.trim()||''};let mpesaClaimed=false;
+if(paymentMethod==='M-Pesa'){
+ try{
+  const check=await registerMpesaCode({code:sale.mpesaCode,saleId:sale.id,phone:sale.mpesaPhone,amount:sale.total});
+  if(check.data?.duplicate){toast('🚨 DUPLICATE M-PESA CODE! Sale blocked. Manager has been alerted.');return}
+  mpesaClaimed=true;
+ }catch(e){console.error('M-Pesa verification failed:',e);return toast('M-Pesa code could not be verified. Sale blocked: '+(e.message||e.code||'server unavailable'))}
+}
+try{const saleRef=doc(db,'sales',sale.id),debtRef=paymentMethod==='Credit'?doc(db,'debts',sale.id):null,productRefs=cart.map(x=>{const p=productForCart(x);if(!p?.id)throw new Error('Inventory product has no Firebase document ID');return doc(db,'inventory',p.id)}),movementRefs=cart.map(()=>doc(collection(db,'stockMovements')));await runTransaction(db,async tx=>{const productSnaps=await Promise.all(productRefs.map(ref=>tx.get(ref)));const freshItems=cart.map((x,i)=>{const snap=productSnaps[i];if(!snap.exists())throw new Error('A product no longer exists. Refresh the POS.');const p=snap.data(),available=pstock(p),qty=Number(x.qty||0);if(!Number.isFinite(qty)||qty<=0)throw new Error('Invalid quantity in cart.');if(available<qty)throw new Error('Not enough stock for '+pname(p)+'. Available: '+available+', requested: '+qty);const price=pprice(p),cost=pcost(p),amount=qty*price,share=saleSubtotal>0?saleDiscount*(amount/saleSubtotal):0;return{p,qty,price,cost,item:{name:pname(p),sku:pcode(p),qty,price,costPrice:cost,uom:x.uom||puom(p),amount,discountShare:share,profit:amount-share-qty*cost,productId:productRefs[i].id}}});sale.items=freshItems.map(x=>x.item);sale.totalCost=sale.items.reduce((n,x)=>n+x.qty*x.costPrice,0);sale.grossProfit=sale.items.reduce((n,x)=>n+x.profit,0);freshItems.forEach((x,i)=>{const after=x.p? pstock(x.p)-x.qty:0;tx.update(productRefs[i],{stock:after,updatedAt:serverTimestamp(),lastSaleAt:serverTimestamp()});tx.set(movementRefs[i],{...(companyId?{companyId}:{}),type:'SALE',productId:productRefs[i].id,productName:x.item.name,quantity:-x.qty,quantityBefore:pstock(x.p),quantityAfter:after,unitCost:x.cost,totalCost:x.qty*x.cost,saleId:sale.id,invoiceNo:sale.id,createdAt:serverTimestamp(),movementDate:(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')})()});});tx.set(saleRef,sale);if(debtRef)tx.set(debtRef,{...(companyId?{companyId}:{}),id:sale.id,saleId:sale.id,customerName:sale.customerName,mobile:sale.mobile||'',date:sale.date,amount:sale.total,paid:0,balance:sale.total,dueDate:sale.dueDate||'',status:'OPEN',createdAt:serverTimestamp()})});}catch(e){console.error('Atomic sale transaction failed:',e);if(mpesaClaimed)releaseMpesaCode({code:sale.mpesaCode,saleId:sale.id}).catch(()=>{});return toast('Sale not completed: '+(e.message||'Stock or Firebase error'))}sales.push(sale);localStorage.setItem(SK,JSON.stringify(sales));closePay();showReceipt(sale);printReceiptForSale(sale,false);cart=[];render();quick();updateSummary();toast('Sale completed • Stock and sale saved together')}
+async function syncExistingSalesToCloud(){
+ if(localStorage.getItem('mabrouk_sales_cloud_migrated')==='yes')return;
+ let old=[];try{old=JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){}
+ if(!Array.isArray(old)||!old.length){localStorage.setItem('mabrouk_sales_cloud_migrated','yes');return}
+ const valid=old.filter(sale=>sale&&sale.id);
+ let failed=0;
+ // Upload up to 400 existing sales per Firestore batch instead of one network
+ // request per sale. This keeps older tills from generating a long sync queue.
+ for(let i=0;i<valid.length;i+=400){
+  const batch=writeBatch(db);
+  const chunk=valid.slice(i,i+400);
+  for(const sale of chunk)batch.set(doc(db,'sales',sale.id),sale,{merge:true});
+  try{await batch.commit()}catch(e){failed+=chunk.length;console.warn('Existing sales batch migration failed:',e)}
+ }
+ if(!failed)localStorage.setItem('mabrouk_sales_cloud_migrated','yes');
+}
+function updateSummary(){
+ if(!salesSummaryReady){$('todaySales').textContent=salesSummaryError?'Unavailable':'Loading…';$('todayProfit').textContent=salesSummaryError?'Unavailable':'Loading…';$('todayTx').textContent=salesSummaryError?'—':'…';}
+ else if(salesSummaryError){$('todaySales').textContent='Unavailable';$('todayProfit').textContent='Unavailable';$('todayTx').textContent='—';}
+ else{const now=new Date(),day=cloudSales.filter(s=>{const d=s.date?.toDate?s.date.toDate():new Date(s.date);return !Number.isNaN(d.getTime())&&d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate()&&String(s.status||'').toUpperCase()!=='CREDIT'&&String(s.paymentMethod||'').toLowerCase()!=='credit'});$('todaySales').textContent='KSh '+money(day.reduce((a,s)=>a+Math.max(0,Number(s.total||0)-Number(s.refundedAmount||0)),0));$('todayProfit').textContent='KSh '+money(day.reduce((a,s)=>a+Number(s.grossProfit||0)-Number(s.refundedProfit||0),0));$('todayTx').textContent=day.length;}
+ if(!debtSummaryReady)$('creditOutstanding').textContent=debtSummaryError?'Unavailable':'Loading…';
+ else if(debtSummaryError)$('creditOutstanding').textContent='Unavailable';
+ else $('creditOutstanding').textContent='KSh '+money(cloudDebts.reduce((a,d)=>a+Math.max(0,Number(d.balance??(Number(d.amount||0)-Number(d.paid||0)))),0));
+}
+function upcomingIslamicOccasion(baseDate=new Date()){
+ const occasions={
+  '1-1':'Islamic New Year',
+  '10-1':'Day of Ashura',
+  '12-3':'Mawlid an-Nabi',
+  '27-7':'Isra and Mi\'raj',
+  '15-8':'Mid-Sha\'ban',
+  '1-9':'First day of Ramadan',
+  '1-10':'Eid al-Fitr',
+  '9-12':'Day of Arafah',
+  '10-12':'Eid al-Adha'
+ };
+ try{
+  const start=new Date(baseDate);start.setHours(12,0,0,0);
+  for(let offset=0;offset<=370;offset++){
+   const day=new Date(start);day.setDate(start.getDate()+offset);
+   const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(day);
+   const month=Number(parts.find(p=>p.type==='month')?.value);
+   const hijriDay=Number(parts.find(p=>p.type==='day')?.value);
+   const event=occasions[hijriDay+'-'+month];
+   if(event)return {name:event,date:day,daysAway:offset};
+  }
+ }catch(error){console.warn('Islamic calendar is not available in this browser:',error)}
+ return null;
+}
+function updateReceiptCelebration(s){
+ const el=$('receiptCelebration');if(!el)return;
+ const event=upcomingIslamicOccasion(s?.date?new Date(s.date):new Date());
+ if(!event){el.style.display='none';el.textContent='';return}
+ const when=event.daysAway===0?'Today':event.daysAway===1?'Tomorrow':'In '+event.daysAway+' days';
+ const dateText=new Intl.DateTimeFormat('en-KE',{day:'numeric',month:'short',year:'numeric'}).format(event.date);
+ const lines=[];
+ lines.push(event.daysAway===0?'🌙 Today: '+event.name+' — '+dateText:'🌙 Upcoming: '+event.name+' — '+when+' ('+dateText+')');
+ // Ramadan heads-up: show on every receipt during the 60 days before its expected start.
+ try{
+  const base=new Date(s?.date?new Date(s.date):new Date());base.setHours(12,0,0,0);
+  for(let offset=0;offset<=370;offset++){
+   const d=new Date(base);d.setDate(base.getDate()+offset);
+   const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'}).formatToParts(d);
+   if(Number(parts.find(p=>p.type==='day')?.value)===1&&Number(parts.find(p=>p.type==='month')?.value)===9){
+    if(offset<=60){
+     const ramadanDate=new Intl.DateTimeFormat('en-KE',{day:'numeric',month:'short',year:'numeric'}).format(d);
+     lines.push(offset===0?'🌙 Ramadan Mubarak! Ramadan is expected to begin today.':'🌙 Ramadan is approaching! Expected in '+offset+' days, around '+ramadanDate+'.');
+    }
+    break;
+   }
+  }
+ }catch(error){console.warn('Could not calculate Ramadan date:',error)}
+ lines.push('Hijri dates are estimates and may vary with local moon sighting.');
+ el.textContent=lines.join(' • ');
+ el.style.display='block';
+}
+function showReceipt(s){document.querySelector(".receiptLogo").textContent=activeCompanyBranding.displayName;document.querySelector(".receiptSub").textContent=(activeCompanyBranding.displayName+" POS").toUpperCase();document.querySelector(".receiptThanks").textContent="Thank you for shopping with "+activeCompanyBranding.displayName+"!";updateReceiptCelebration(s);$('rNo').textContent=s.id;document.querySelector('.receiptStamp').textContent=s.status==='CREDIT'?'CREDIT':'PAID';$('rCustomer').textContent=s.customerName;$('rServed').textContent=s.servedBy;$('rDate').textContent=new Date(s.date).toLocaleString();$('rCustomerPin').textContent=s.customerPin||'—';$('rMobile').textContent=s.mobile||s.mpesaPhone||'—';$('rCustomerType').textContent=s.customerType||'WALK-IN';$('rTillNo').textContent=s.tillNo||'TILL 1';$('rCompanyPin').textContent=s.companyPin||'—';$('rMethod').textContent=s.paymentMethod;$('rMethod2').textContent=s.paymentMethod;$('rTotal').textContent=money(s.total);$('rSubtotal').textContent='KSh '+money(s.subtotal);$('rDiscount').textContent='KSh '+money(s.discount);$('rReceived').textContent='KSh '+money(s.received??s.total);$('rChange').textContent='KSh '+money(s.change||0);$('rRetained').textContent='KSh '+money(s.cashRetained??Math.max(0,Number(s.received??s.total)-Number(s.change||0)));$('changeLine').style.display=Number(s.change||0)>0?'flex':'none';$('rProfit').textContent='KSh '+money(s.grossProfit);$('dueLine').style.display=s.status==='CREDIT'?'flex':'none';$('rDue').textContent='KSh '+money(s.due);$('rCount').textContent=s.items.reduce((a,x)=>a+Number(x.qty||0),0);$('rItems').innerHTML=s.items.map(x=>`<div class="receiptItem"><div><div class="itemName">${esc(x.name)}</div><div class="itemUom">${esc(x.uom||'PC')}</div></div><div class="center">${x.qty}</div><div class="right">${money(x.price)}</div><div class="right">${money(x.qty*x.price)}</div></div>`).join('');$('mpesaRow').style.display=s.paymentMethod==='M-Pesa'?'block':'none';$('rMpesa').textContent=s.mpesaCode?(s.mpesaCode+' · '+(s.mpesaPhone||'')):s.mpesaPhone||'Payment confirmed';$('receiptOverlay').style.display='none';document.body.style.overflow=''}
+
+function printedInvoiceIds(){try{const x=JSON.parse(localStorage.getItem('mabrouk_printed_invoice_ids')||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}
+function printReceiptForSale(s,managerAuthorized=false){
+  if(!s)return toast('No sale receipt available');
+  const printed=printedInvoiceIds();
+  if(printed.includes(s.id)&&!managerAuthorized)return toast('This invoice has already been printed. Manager authorization is required.');
+  if(!printed.includes(s.id)){printed.push(s.id);localStorage.setItem('mabrouk_printed_invoice_ids',JSON.stringify(printed))}
+  const frame=document.createElement('iframe');
+  frame.setAttribute('aria-hidden','true');
+  frame.style.cssText='position:fixed;left:-10000px;bottom:0;width:1px;height:1px;border:0';
+  document.body.appendChild(frame);
+  const paper=$('receiptOverlay').querySelector('.receiptPaper').outerHTML;
+  const style=`*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;color:#000;background:#fff}.receiptPaper{padding:12px 15px;width:100%;max-width:480px;margin:0 auto}.receiptTop{text-align:center}.receiptLogo{font-size:25px;font-weight:900;letter-spacing:.7px}.receiptType{font-size:19px;font-weight:900;margin-top:5px}.receiptSub{font-size:12px;font-weight:800;margin-top:4px}.receiptContact{font-size:11px;font-weight:700;margin-top:5px}.receiptStamp{display:inline-block;border:2px solid #000;font-size:12px;font-weight:900;padding:3px 13px;margin:7px 0}.receiptRule{border:0;border-top:2px solid #000;margin:9px 0}.receiptInfo{font-size:13px;line-height:1.75;font-weight:600}.infoLine{display:grid;grid-template-columns:120px 1fr;gap:6px}.infoLine span{font-weight:700;overflow-wrap:anywhere}.receiptItems{margin-top:18px}.receiptItemsHead,.receiptItem{display:grid;grid-template-columns:minmax(0,1fr) 48px 72px 82px;gap:5px;align-items:end}.receiptItemsHead{font-size:12px;font-weight:900;padding-bottom:6px;border-bottom:2px solid #000}.receiptItem{font-size:13px;font-weight:700;padding:9px 0 8px;border-bottom:1px dotted #333}.itemName{font-weight:900;line-height:1.3}.itemUom{font-size:11px;margin-top:2px}.center{text-align:center;font-weight:900}.right{text-align:right;font-weight:900}.receiptTotals{margin-top:14px;font-size:13px}.totalLine{display:flex;justify-content:space-between;padding:4px 0}.totalLine.grand{font-size:20px;font-weight:900;border-top:3px solid #000;margin-top:6px;padding-top:9px}.receiptPayment{margin-top:13px;border-top:2px solid #000;padding-top:9px;font-size:12px}.receiptThanks{text-align:center;margin-top:19px;font-size:13px;font-weight:900}.receiptFoot{text-align:center;margin-top:6px;font-size:11px}.receiptCelebration{margin:10px 0 2px;padding:8px 9px;border:1px solid #b5121b;border-radius:6px;background:#fff5f5;color:#7e1019;text-align:center;font-size:12px;line-height:1.45;font-weight:800}@page{margin:8mm} `;
+  const docu=frame.contentWindow.document;
+  docu.open();
+  // Keep the receipt document self-contained. Avoid a closing script tag in module comments,
+  // because the HTML parser can end this module before the browser executes the remaining code.
+  const receiptHtml='<!doctype html><html><head><meta charset="utf-8"><title>Receipt '+esc(s.id)+'</title><style>'+style+'</style></head><body>'+paper+'</body></html>';
+  docu.write(receiptHtml);
+  docu.close();
+  let hasPrintedFrame=false;const doPrint=()=>{if(hasPrintedFrame)return;hasPrintedFrame=true;try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){toast('Could not open print dialog')}setTimeout(()=>frame.remove(),1200)};
+  frame.onload=doPrint;
+  setTimeout(()=>{if(document.body.contains(frame)&&frame.contentWindow.document.readyState==='complete')doPrint()},250);
+}
+function managerAuthorizeReprint(){
+  const sales=(()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return[]}})();
+  const last=sales[sales.length-1];if(!last)return toast('No completed sale to reprint');
+  let pin=localStorage.getItem('mabrouk_manager_print_pin');
+  if(!pin){const first=prompt('Manager setup: create a PIN for authorizing duplicate receipt prints (4+ characters).');if(first===null)return;if(first.trim().length<4)return toast('Manager PIN must be at least 4 characters');localStorage.setItem('mabrouk_manager_print_pin',first.trim());pin=first.trim();toast('Manager PIN saved. Enter it again to authorize this reprint.')}
+  const entered=prompt('Manager PIN required to reprint invoice '+last.id+':');
+  if(entered===null)return;
+  if(entered!==pin)return toast('Manager PIN incorrect. Receipt not reprinted.');
+  showReceipt(last);printReceiptForSale(last,true);toast('Manager-authorized receipt reprint');
+}
+function closeReceipt(){$('receiptOverlay').style.display='none';document.body.style.overflow=''}
+$('discount').addEventListener('input',render);$('customerSelect').addEventListener('input',()=>{$('customerResults').style.display='none'});$('search').addEventListener('input',searchProducts);$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();scanBarcode()}});$('focusBtn').onclick=()=>$('search').focus();$('results').addEventListener('click',e=>{const el=e.target.closest('[data-add]');if(el)add(Number(el.dataset.add))});$('quick').addEventListener('click',e=>{const el=e.target.closest('[data-quick]');if(el)add(Number(el.dataset.quick))});$('list').addEventListener('click',e=>{const q=e.target.closest('[data-q]'),d=e.target.closest('[data-del]');if(q)changeQty(Number(q.dataset.q),Number(q.dataset.d));if(d)removeItem(Number(d.dataset.del))});$('list').addEventListener('change',e=>{const el=e.target.closest('[data-input]'),u=e.target.closest('[data-uom]');if(el)setQty(Number(el.dataset.input),el.value);if(u){const x=cart[Number(u.dataset.uom)];if(x)x.uom=u.value.trim()||'PC'}});$('clearCartBtn').onclick=clearCart;$('clearAllBtn').onclick=clearAll;$('suspendBtn').onclick=holdCurrentCart;$('bagBtn').onclick=restoreLastHeld;$('paymentBtn').onclick=openPay;$('payClose').onclick=closePay;document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>payForm(b.dataset.pay));$('printReceipt').onclick=()=>managerAuthorizeReprint();$('closeReceipt').onclick=closeReceipt;$('reprintBtn').onclick=managerAuthorizeReprint;$('quoteBtn').onclick=()=>toast('Quotation feature ready');$('moreBtn').onclick=()=>{document.body.classList.toggle('pos-more');$('moreBtn').textContent=document.body.classList.contains('pos-more')?'Hide Options ⌃':'More Options ⌄'};$('menuBtn').onclick=()=>toast("MABROUK TRADER'S POS menu");$('userBtn').onclick=()=>toast('Current user: '+(localStorage.getItem(UK)||'User'));document.addEventListener('keydown',e=>{if($('receiptOverlay').style.display==='block'&&e.key==='Escape')closeReceipt()});renderSalesperson();render();updateSummary();syncExistingSalesToCloud().catch(e=>console.warn('Existing sales cloud sync will retry on the next POS load:',e));
+const salesSummaryRef=collection(db,'sales'),debtSummaryRef=collection(db,'debts');
+const salesSummarySource=companyId?query(salesSummaryRef,where('companyId','==',companyId)):salesSummaryRef;
+const debtSummarySource=companyId?query(debtSummaryRef,where('companyId','==',companyId)):debtSummaryRef;
+onSnapshot(salesSummarySource,snap=>{cloudSales=snap.docs.map(d=>({id:d.id,...d.data()}));salesSummaryReady=true;salesSummaryError=false;updateSummary()},err=>{console.error('POS live sales summary failed:',err);salesSummaryReady=true;salesSummaryError=true;updateSummary()});
+onSnapshot(debtSummarySource,snap=>{cloudDebts=snap.docs.map(d=>({id:d.id,...d.data()}));debtSummaryReady=true;debtSummaryError=false;updateSummary()},err=>{console.error('POS live credit summary failed:',err);debtSummaryReady=true;debtSummaryError=true;updateSummary()});
+let posInventoryUnsubscribe=null,posInventoryTimeout=null;
+function setPosInventoryStatus(message,state='wait',showRetry=false){
+ const el=$('inventoryStatus');el.textContent=message;
+ el.style.background=state==='ok'?'#eaf6ed':state==='error'?'#ffe8e8':'#fff8df';
+ el.style.color=state==='ok'?'#087a0b':state==='error'?'#b52323':'#765400';
+ if(showRetry){
+  const btn=document.createElement('button');btn.type='button';btn.textContent='Retry';btn.style.cssText='margin-left:10px;padding:5px 11px;border:0;border-radius:6px;background:#b5121b;color:#fff;font-weight:800;cursor:pointer';
+  btn.onclick=()=>startPosInventoryListener();el.appendChild(btn);
+ }
+}
+function startPosInventoryListener(){
+ if(posInventoryTimeout){clearTimeout(posInventoryTimeout);posInventoryTimeout=null}
+ if(posInventoryUnsubscribe){posInventoryUnsubscribe();posInventoryUnsubscribe=null}
+ inventoryReady=false;
+ setPosInventoryStatus('Connecting to Firebase inventory…','wait');
+ if(!navigator.onLine){
+  setPosInventoryStatus('Your device is offline. Connect to the internet, then tap Retry.','error',true);
+  return;
+ }
+ posInventoryTimeout=setTimeout(()=>{
+  if(!inventoryReady)setPosInventoryStatus('Firebase is taking too long to respond. Check internet or Firestore access, then tap Retry.','error',true);
+ },15000);
+ try{
+  posInventoryUnsubscribe=onSnapshot(inventorySource,snap=>{
+   if(posInventoryTimeout){clearTimeout(posInventoryTimeout);posInventoryTimeout=null}
+   inventory=snap.docs.map(d=>({id:d.id,...d.data()}));
+   inventory.sort((a,b)=>pname(a).localeCompare(pname(b)));
+   inventoryReady=true;
+   setPosInventoryStatus((companyId?'☁ Company inventory connected • ':'☁ Connected to shared Firebase inventory • ')+inventory.length+' products loaded','ok');
+   render();quick();if($('search').value.trim())searchProducts();
+  },err=>{
+   if(posInventoryTimeout){clearTimeout(posInventoryTimeout);posInventoryTimeout=null}
+   console.error('Firebase inventory error:',err);
+   inventoryReady=false;inventory=[];render();quick();
+   const code=err?.code||'unknown';
+   let message='Firebase inventory connection failed ('+code+'): '+(err?.message||'Unknown error');
+   if(code==='permission-denied')message='Firebase blocked inventory access. Check that you are signed in and that the active account can read /inventory.';
+   else if(code==='unauthenticated')message='Your Firebase session has expired. Sign in again, then reopen the POS.';
+   else if(code==='unavailable'||code==='deadline-exceeded')message='Firebase is unreachable right now. Check your internet connection, then tap Retry.';
+   setPosInventoryStatus(message,'error',true);
+   toast('POS cannot load inventory: '+(err?.message||code));
+  });
+ }catch(err){
+  if(posInventoryTimeout){clearTimeout(posInventoryTimeout);posInventoryTimeout=null}
+  console.error('Could not start Firebase inventory listener:',err);
+  setPosInventoryStatus('POS could not start its Firebase inventory listener: '+(err?.message||err),'error',true);
+ }
+}
+window.addEventListener('online',()=>{if(!inventoryReady&&auth.currentUser)startPosInventoryListener()});
+window.addEventListener('offline',()=>{if(!inventoryReady)setPosInventoryStatus('Internet connection lost. Reconnect, then tap Retry.','error',true)});
+function startPosInventoryAfterAuth(){
+ if(!auth.currentUser){
+  setPosInventoryStatus('Waiting for secure Firebase sign-in…','wait');
+  return;
+ }
+ startPosInventoryListener();
+}
+if(document.documentElement.classList.contains('mt-auth-ready')){
+ startPosInventoryAfterAuth();
+}else{
+ setPosInventoryStatus('Waiting for secure Firebase sign-in…','wait');
+ document.addEventListener('mabrouk-auth-ready',startPosInventoryAfterAuth,{once:true});
+}
+</script></body></html>
