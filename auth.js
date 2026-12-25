@@ -26,10 +26,10 @@ const pagePermission={
 };
 if(session&&!isLogin){
   try{
-    const{data,error}=await supabase.from("company_memberships").select("company_id,role,permissions").eq("user_id",session.user.id).eq("status","active");
+    const{data,error}=await supabase.from("company_memberships").select("id,company_id,role,status,permissions").eq("user_id",session.user.id).eq("status","active");
     if(error)throw error;
     const savedCompany=localStorage.getItem("mt_supabase_company");
-    activeMembership=(data||[]).find(m=>m.company_id===savedCompany)||(data||[])[0]||null;
+    window.__mtMemberships=data||[];\n    activeMembership=(data||[]).find(m=>m.company_id===savedCompany)||(data||[])[0]||null;
     const required=pagePermission[page];
     const allowed=!required||activeMembership?.role==="owner"||activeMembership?.permissions?.[required]===true;
     if(!allowed)location.replace("./index.html?access=denied");
