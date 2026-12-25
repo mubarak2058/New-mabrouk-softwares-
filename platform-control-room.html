@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c90024">
+<title>Platform Control Room | MABROUK TRADER'S</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f8;color:#25181b;font:14px Arial,sans-serif}
+.top{background:#c90024;color:#fff;padding:16px 20px;font-weight:900;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wrap{max-width:1350px;margin:auto;padding:18px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav a{color:#ad0020;text-decoration:none;font-weight:700;padding:9px 11px;border-radius:7px}nav a:hover{background:#ffe9ed}
+h1{margin:8px 0}.muted{color:#776d6f;line-height:1.5}
+.status{padding:12px;border-radius:8px;background:#fff0f2;color:#8f112b;margin:14px 0}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.card,.panel{background:#fff;border:1px solid #eadfe1;border-radius:11px;padding:15px}
+.card label{color:#776d6f;font-size:12px}.card b{display:block;color:#c90024;font-size:24px;margin-top:7px}
+.panel{margin-top:15px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:780px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #eee;font-size:13px}th{color:#776d6f;background:#fffafa}
+button,.btn{border:0;border-radius:7px;background:#c90024;color:#fff;padding:9px 12px;font-weight:700;cursor:pointer;text-decoration:none}
+button.alt{background:#fff;color:#a40020;border:1px solid #e6bdc5}button:disabled{opacity:.5;cursor:wait}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f5f1f2;color:#53464a;font-size:11px;font-weight:700}
+.pill.active{background:#e8f7ed;color:#176b38}.pill.suspended{background:#fff0e7;color:#9a4613}.pill.pending{background:#fff6d9;color:#805d00}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.wrap{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script type="module" src="./auth.js"></script>
+</head>
+<body>
+<header class="top"><span>MABROUK TRADER'S · PLATFORM CONTROL ROOM</span><a class="btn" href="index.html">Back to Home</a></header>
+<main class="wrap">
+<nav><a href="index.html">Home</a><a href="control-room.html">Company Control Room</a><a href="users.html">Staff</a></nav>
+<h1>All company workspaces</h1>
+<p class="muted">Platform-level overview. This page shows company totals and workspace status, not customer or transaction details.</p>
+<div id="status" class="status">Checking platform owner access…</div>
+<section class="cards">
+<div class="card"><label>Companies</label><b id="companies">—</b></div>
+<div class="card"><label>Active</label><b id="active">—</b></div>
+<div class="card"><label>Pending</label><b id="pending">—</b></div>
+<div class="card"><label>Suspended</label><b id="suspended">—</b></div>
+<div class="card"><label>Team members</label><b id="members">—</b></div>
+<div class="card"><label>Products</label><b id="products">—</b></div>
+<div class="card"><label>Sales records</label><b id="sales">—</b></div>
+</section>
+<section class="panel">
+<h2>Company registry</h2>
+<p class="muted">Suspending a company blocks its members from accessing company data. Reactivating it restores access according to each member's role.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Company</th><th>Status</th><th>Country / Currency</th><th>Members</th><th>Products</th><th>Sales</th><th>Created</th><th>Actions</th></tr></thead>
+<tbody id="rows"><tr><td colspan="8">Loading companies…</td></tr></tbody>
+</table></div>
+</section>
+</main>
+<script type="module">
+import{supabase}from"./supabase.js";
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+let companies=[];
+const say=(message,good=false)=>{$("status").textContent=message;$("status").style.color=good?"#176b38":"#8f112b"};
+const moneyCount=value=>Number(value||0).toLocaleString("en-KE");
+async function load(){
+ const{data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError||!user){location.replace("./login.html");return}
+ const{data:isAdmin,error:adminError}=await supabase.rpc("is_platform_admin");
+ if(adminError)throw adminError;
+ if(!isAdmin){say("Access denied. This account is not the platform owner.");$("rows").innerHTML="<tr><td colspan='8'>Platform owner access is required.</td></tr>";return}
+ const{data,error}=await supabase.rpc("platform_company_overview");
+ if(error)throw error;
+ companies=data||[];
+ const sum=key=>companies.reduce((n,c)=>n+Number(c[key]||0),0);
+ $("companies").textContent=moneyCount(companies.length);
+ $("active").textContent=moneyCount(companies.filter(c=>c.company_status==="active").length);
+ $("pending").textContent=moneyCount(companies.filter(c=>c.company_status==="pending").length);
+ $("suspended").textContent=moneyCount(companies.filter(c=>c.company_status==="suspended").length);
+ $("members").textContent=moneyCount(sum("member_count"));
+ $("products").textContent=moneyCount(sum("product_count"));
+ $("sales").textContent=moneyCount(sum("sales_count"));
+ $("rows").innerHTML=companies.map(c=>{
+  const status=esc(c.company_status);
+  const action=c.company_status==="active"
+   ? "<button class='alt' data-id='"+c.company_id+"' data-status='suspended'>Suspend</button>"
+   : "<button data-id='"+c.company_id+"' data-status='active'>Activate</button>";
+  return "<tr><td><b>"+esc(c.company_name)+"</b><br><span class='muted'>"+esc(c.company_id)+"</span></td><td><span class='pill "+status+"'>"+status.toUpperCase()+"</span></td><td>"+esc(c.country)+" / "+esc(c.currency)+"</td><td>"+moneyCount(c.member_count)+"</td><td>"+moneyCount(c.product_count)+"</td><td>"+moneyCount(c.sales_count)+"</td><td>"+(c.created_at?new Date(c.created_at).toLocaleDateString("en-KE"):"—")+"</td><td><div class='actions'>"+action+"</div></td></tr>";
+ }).join("")||"<tr><td colspan='8'>No companies registered yet. Create your first company from Home.</td></tr>";
+ say("Platform control room connected · "+companies.length+" company workspace(s).",true);
+}
+$("rows").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-id][data-status]");
+ if(!button)return;
+ const company=companies.find(c=>c.company_id===button.dataset.id);
+ if(!company)return;
+ const next=button.dataset.status;
+ if(!confirm("Change "+company.company_name+" to "+next+"?"))return;
+ button.disabled=true;
+ try{
+  const{error}=await supabase.rpc("set_company_status",{p_company_id:company.company_id,p_status:next});
+  if(error)throw error;
+  await load();
+ }catch(error){say("Company status was not changed: "+error.message);button.disabled=false}
+});
+try{await load()}catch(error){say("Platform Control Room could not load: "+error.message)}
+</script>
+</body>
+</html>
