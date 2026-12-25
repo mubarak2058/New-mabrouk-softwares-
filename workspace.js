@@ -26,6 +26,6 @@ export function showStatus(id, message, good=false) {
   el.style.color = good ? "#16733b" : "#a20c2c";
 }
 export function nav(active="") {
-  const links = [["index.html","Home"],["pos.html","POS"],["inventory.html","Inventory"],["stock-adjustments.html","Stock Adjustments"],["purchases.html","Purchases"],["customers.html","Customers"],["sales.html","Sales"],["debts.html","Debts"],["payments.html","Payments"],["transaction-verification.html","Verify M-Pesa"],["returns.html","Returns"],["savings.html","Savings"],["reports.html","Reports"],["users.html","Users"],["settings.html","Settings"],["control-room.html","Control Room"]];
+  const links = [["index.html","Home"],["pos.html","POS"],["inventory.html","Inventory"],["stock-adjustments.html","Stock Adjustments"],["purchases.html","Purchases"],["customers.html","Customers"],["sales.html","Sales"],["debts.html","Debts"],["payments.html","Payments"],["transaction-verification.html","Verify M-Pesa"],["returns.html","Returns"],["savings.html","Savings"],["reports.html","Reports"],["users.html","Users"],["settings.html","Settings"],["control-room.html","Control Room"],["messaging.html","Messaging"],["records-vault.html","Records Backup"],["sync-center.html","Sync Status"]];
   return links.map(([href,label]) => '<a '+(active===href?'aria-current="page" ':'')+'href="'+href+'">'+label+'</a>').join("");
 }
