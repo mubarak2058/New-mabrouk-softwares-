@@ -1,13 +1,18 @@
 # Do not publish repository metadata, secrets, backend-only files, or developer documentation.
 .git/
+.github/
 .gitignore
 .env
 .env.*
 .assetsignore
 wrangler.jsonc
 package.json
+package-lock.json
 server.js
 README*
 FIRST-RUN-CHECKLIST.md
 MULTI_COMPANY_ROLLOUT.md
 scripts/
+supabase/
+node_modules/
+.wrangler/
