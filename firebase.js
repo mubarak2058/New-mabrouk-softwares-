@@ -16,13 +16,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA8XB6aY45-yHT0uZ6NUhptMoNkYqgwqOs",
-  authDomain: "goldbizna.firebaseapp.com",
-  projectId: "goldbizna",
-  storageBucket: "goldbizna.firebasestorage.app",
-  messagingSenderId: "559981054862",
-  appId: "1:559981054862:web:0635c689607d3baa3272df",
-  measurementId: "G-95XL3BNQJF"
+  apiKey: "PASTE_NEW_FIREBASE_API_KEY",
+  authDomain: "YOUR_NEW_PROJECT.firebaseapp.com",
+  projectId: "YOUR_NEW_FIREBASE_PROJECT_ID",
+  storageBucket: "YOUR_NEW_PROJECT.firebasestorage.app",
+  messagingSenderId: "YOUR_NEW_MESSAGING_SENDER_ID",
+  appId: "YOUR_NEW_FIREBASE_APP_ID",
+  measurementId: "YOUR_NEW_MEASUREMENT_ID"
 };
 
 // Initialize Firebase only once
