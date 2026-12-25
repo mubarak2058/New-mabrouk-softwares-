@@ -35,6 +35,67 @@ supabase.auth.onAuthStateChange((event,next)=>{
   // Only redirect on a real sign-in action, not INITIAL_SESSION restoration.
   if(event==="SIGNED_IN"&&next&&isLogin) location.replace("./index.html");
 });
+
+/* Shared slide-out navigation: available from every authenticated module. */
+if(session && !isLogin && !document.getElementById("mtSideMenu")){
+  const links=[
+    ["index.html","Home"],["dashboard.html","Dashboard"],["pos.html","POS"],
+    ["inventory.html","Inventory"],["stock-adjustments.html","Stock Adjustments"],
+    ["purchases.html","Purchases"],["customers.html","Customers"],["sales.html","Sales"],
+    ["debts.html","Debts"],["expenses.html","Expenses"],["discounts.html","Discounts"],
+    ["payments.html","Payments"],["transaction-verification.html","Verify M-Pesa"],
+    ["returns.html","Returns"],["savings.html","Savings"],["reports.html","Reports"],
+    ["users.html","Staff Management"],["settings.html","Settings"],
+    ["control-room.html","Control Room"],["messaging.html","Messaging"],
+    ["records-vault.html","Records Backup"],["sync-center.html","Sync Status"]
+  ];
+  const current=(location.pathname.split("/").pop()||"index.html").toLowerCase();
+  const css=document.createElement("style");
+  css.id="mtSideMenuStyles";
+  css.textContent=`
+    #mtMenuToggle{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;
+      min-height:38px;padding:8px 12px;margin:0 8px 0 0;border:1px solid #c90024;border-radius:9px;
+      background:#fff!important;color:#c90024!important;font-weight:800;font-size:14px;cursor:pointer;z-index:12001}
+    #mtMenuShade{position:fixed;inset:0;background:rgba(20,0,5,.48);z-index:12000;opacity:0;visibility:hidden;transition:opacity .2s}
+    #mtMenuShade.mt-open{opacity:1;visibility:visible}
+    #mtSideMenu{position:fixed;inset:0 auto 0 0;width:min(310px,86vw);height:100dvh;background:#fff;
+      z-index:12002;box-shadow:8px 0 30px rgba(30,0,8,.22);transform:translateX(-105%);
+      transition:transform .22s ease;display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto}
+    #mtSideMenu.mt-open{transform:translateX(0)}
+    #mtSideMenu .mt-menu-head{display:flex;align-items:center;justify-content:space-between;
+      gap:8px;padding:8px 5px 14px;border-bottom:1px solid #f0d5da;margin-bottom:10px}
+    #mtSideMenu .mt-menu-title{font-weight:900;color:#c90024;font-size:16px}
+    #mtSideMenu .mt-menu-close{border:0;background:#ffe5e9;color:#780018;border-radius:8px;padding:8px 12px;font-size:20px}
+    #mtSideMenu a{display:flex;align-items:center;padding:11px 12px;margin:2px 0;border-radius:9px;
+      color:#211719;text-decoration:none;font-size:14px;font-weight:700}
+    #mtSideMenu a:hover,#mtSideMenu a[aria-current=page]{background:#c90024;color:#fff}
+    #mtSideMenu .mt-menu-logout{margin-top:12px;border-top:1px solid #f0d5da;padding-top:14px;color:#c90024}
+    nav#nav{display:none!important}
+    .layout>aside{display:none!important}
+    @media(min-width:641px){#mtMenuToggle{margin-left:0}}
+  `;
+  document.head.append(css);
+  const toggle=document.createElement("button");
+  toggle.id="mtMenuToggle";toggle.type="button";toggle.setAttribute("aria-expanded","false");
+  toggle.setAttribute("aria-controls","mtSideMenu");toggle.innerHTML="☰ <span>Menu</span>";
+  const header=document.querySelector("header");
+  if(header) header.insertBefore(toggle,header.firstChild);
+  else document.body.insertBefore(toggle,document.body.firstChild);
+  const shade=document.createElement("div");shade.id="mtMenuShade";
+  const drawer=document.createElement("aside");drawer.id="mtSideMenu";drawer.setAttribute("aria-label","Main navigation");
+  drawer.innerHTML='<div class="mt-menu-head"><span class="mt-menu-title">MABROUK SOFTWARES</span><button class="mt-menu-close" type="button" aria-label="Close menu">×</button></div>'+
+    links.map(([href,label])=>'<a href="./'+href+'" '+(current===href?'aria-current="page"':'')+'>'+label+'</a>').join("")+
+    '<a class="mt-menu-logout" href="./login.html" data-logout>⇥ Logout</a>';
+  document.body.append(shade,drawer);
+  const close=()=>{shade.classList.remove("mt-open");drawer.classList.remove("mt-open");toggle.setAttribute("aria-expanded","false");};
+  const open=()=>{shade.classList.add("mt-open");drawer.classList.add("mt-open");toggle.setAttribute("aria-expanded","true");};
+  toggle.addEventListener("click",()=>drawer.classList.contains("mt-open")?close():open());
+  shade.addEventListener("click",close);
+  drawer.querySelector(".mt-menu-close").addEventListener("click",close);
+  drawer.addEventListener("click",e=>{if(e.target.closest("a")&&!e.target.closest("[data-logout]"))close();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+}
+
 document.addEventListener("click",async event=>{
   const link=event.target.closest("[data-logout]");
   if(!link)return;
