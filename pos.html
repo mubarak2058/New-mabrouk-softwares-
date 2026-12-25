@@ -27,6 +27,7 @@ const reportedDuplicateCodes=new Set();
 async function alertDuplicateMpesaCode(raw,source="pos"){
  const code=String(raw||"").trim().toUpperCase();
  if(!code)return false;
+ if(reportedDuplicateCodes.has(code)){showStatus("status","⚠ DUPLICATE M-PESA CODE: "+code+" has already been reported to the manager.");return true;}
  const {data,error}=await supabase.rpc("report_duplicate_mpesa_attempt",{
   p_company_id:w.company.id,p_transaction_code:code,p_source:source
  });
