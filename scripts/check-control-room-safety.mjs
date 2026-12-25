@@ -4,25 +4,28 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
+
 const control = read("control-room.html");
-const rules = read("firestore.rules");
-const backend = read("functions/index.js");
+const platform = read("platform-control-room.html");
+const auth = read("auth.js");
+const workspace = read("workspace.js");
+const pos = read("pos.html");
+const auditMigration = read("supabase/migrations/20261225210000_lock_audit_logs_to_server_writes.sql");
 
 const checks = [
-  ["Control Room has a fixed platform-owner identity check", control.includes('const PLATFORM_OWNER_UID="nJWEZWpWwNSeGyTUymh1e2uyhes1"') && control.includes("if(user.uid!==PLATFORM_OWNER_UID)")],
-  ["Company creation requires verified owner action", control.includes('requireOwnerAction("Creating a pending company")')],
-  ["Free-plan company creation remains pending until approved", /status:\s*"pending"[\s\S]{0,100}plan:\s*"free"/.test(control)],
-  ["Company admin invitation is honestly marked as backend-pending", control.includes('status:"awaiting_server_invitation"')],
-  ["Company creation confirms Firestore write before showing success", control.includes("if(!saveConfirmed||!companyId)throw new Error")],
-  ["Company form preserves entered data after a failed save", control.includes("Your form has been kept. No company was marked as saved.")],
-  ["Workspace fallback is restricted to the platform owner", control.includes('auth.currentUser?.uid!==PLATFORM_OWNER_UID')],
-  ["Company invitation is a trusted server callable", backend.includes("exports.createCompanyInvitation") || backend.includes("createCompanyInvitation = onCall")],
-  ["Legacy records are not silently migrated by Control Room", control.includes("Existing POS records are not moved or deleted.")],
-  ["Firestore rules retain signed-in access for legacy POS collections during migration", /match \/inventory\/\{productId\}[\s\S]{0,180}allow read, create, update, delete: if signedIn\(\);/.test(rules) && rules.includes("sales") && rules.includes("customers")],
-  ["Invitation creation is restricted to the platform owner", /createCompanyInvitation = onCall\(async \(request\) => \{\s*requirePlatformOwner\(request\)/.test(backend)],
-  ["Invitation acceptance requires a verified matching email", backend.includes("request.auth.token.email_verified !== true") && backend.includes("inviteSnap.data().email !== email")],
-  ["Invitation acceptance requires the company to be active", backend.includes('companySnap.data().status !== "active"')],
-  ["Accepted membership preserves owner-approved module permissions", backend.includes("permissions: inviteSnap.data().permissions || defaultModulePermissions")],
+  ["Company Control Room uses the signed-in Supabase workspace", control.includes('getWorkspace()') && control.includes('w.company.id')],
+  ["Company Control Room scopes its records and audit log by company", control.includes('.eq("company_id",c)') && control.includes('from("audit_logs")')],
+  ["Platform Control Room checks platform-owner status on the server", platform.includes('rpc("is_platform_admin")') && platform.includes('rpc("platform_company_overview")')],
+  ["Company activation and suspension use the guarded database function", platform.includes('rpc("set_company_status"')],
+  ["Page access is checked against active company membership permissions", auth.includes('from("company_memberships")') && auth.includes('activeMembership?.permissions?.[required]===true')],
+  ["Shared navigation supports a collapsible side menu and full-screen workspace", auth.includes("mtMenuToggle") && auth.includes("mtExpandToggle") && auth.includes("mtSideMenu")],
+  ["Workspace selection is restricted to the signed-in user's memberships", workspace.includes('eq("user_id",user.id)') && workspace.includes('eq("status","active")')],
+  ["POS checkout uses the guarded atomic sale function", pos.includes('rpc("complete_pos_sale"')],
+  ["POS product lookup supports name, SKU and barcode search", pos.includes('id="search"') && pos.includes('p.sku') && pos.includes('p.barcode')],
+  ["Cart is displayed directly below product search", pos.indexOf('id="cart"') > pos.indexOf('id="search"') && pos.indexOf('id="cart"') < pos.indexOf('id="products"')],
+  ["Duplicate M-Pesa attempts are sent to the manager alert function", pos.includes('rpc("report_duplicate_mpesa_attempt"')],
+  ["Customer invoice messages are queued and sent through the protected Edge Function", pos.includes('customer_message_outbox') && pos.includes('functions.invoke("send-customer-messages"')],
+  ["Audit log writes are restricted to guarded server-side functions", auditMigration.includes("revoke insert, update, delete") && auditMigration.includes("grant select on table public.audit_logs to authenticated")]
 ];
 
 let failed = 0;
@@ -30,5 +33,5 @@ for (const [label, passed] of checks) {
   console.log(`${passed ? "PASS" : "FAIL"} · ${label}`);
   if (!passed) failed++;
 }
-console.log(`\nControl Room safety checks: ${checks.length - failed}/${checks.length} passed.`);
+console.log(`\nMABROUK Supabase safety checks: ${checks.length - failed}/${checks.length} passed.`);
 if (failed) process.exit(1);
