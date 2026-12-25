@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MABROUK TRADER'S - Sales History</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f7f5;color:#202520}
+.top{height:68px;background:#087a0b;color:#fff;display:flex;align-items:center;padding:0 20px;gap:18px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #0002}
+.brand{font-size:20px;font-weight:900;white-space:nowrap}.spacer{flex:1}
+.top a{color:#fff;text-decoration:none;background:#ffffff18;padding:10px 13px;border-radius:7px;font-size:13px}
+.page{max-width:1450px;margin:auto;padding:20px}h1{font-size:27px}.sub{color:#737b73;margin-top:5px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.card{background:#fff;border:1px solid #e0e5e0;border-radius:10px;padding:17px;box-shadow:0 2px 6px #0000000b}
+.label{font-size:11px;color:#737b73;text-transform:uppercase;font-weight:800}.value{font-size:23px;font-weight:900;color:#087a0b;margin-top:8px}
+.panel{background:#fff;border:1px solid #e0e5e0;border-radius:10px;overflow:hidden;margin-top:18px}
+.toolbar{padding:15px;display:grid;grid-template-columns:1.5fr 1.2fr 1fr 1fr .9fr 1fr auto auto auto;gap:9px;border-bottom:1px solid #e6eae6;align-items:end}
+input,select{height:42px;border:1px solid #ccd4cc;border-radius:7px;padding:0 11px;background:#fff;outline:none;width:100%}
+input:focus,select:focus{border-color:#087a0b;box-shadow:0 0 0 2px #087a0b18}
+.btn{height:42px;padding:0 14px;border:0;border-radius:7px;background:#087a0b;color:#fff;font-weight:800;cursor:pointer;white-space:nowrap}.secondary{background:#fff;color:#333;border:1px solid #ccd4cc}
+.filterLabel{display:block;font-size:9px;font-weight:900;color:#687168;text-transform:uppercase;margin-bottom:4px}.filterBox{min-width:0}
+.tableWrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:1000px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid #edf0ed;font-size:12px}th{background:#f5f8f5;color:#687168;font-size:10px;text-transform:uppercase}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:900}.paid{background:#e7f7e8;color:#087a0b}.credit{background:#fff0d2;color:#8a6100}.refunded{background:#ffe5e5;color:#b42323}.partial{background:#fff0d2;color:#8a6100}
+.action{border:1px solid #ccd4cc;background:#fff;border-radius:6px;padding:7px 9px;cursor:pointer;font-weight:700;font-size:11px}.action.green{background:#087a0b;color:#fff;border-color:#087a0b}.action.red{background:#fff0f0;color:#b21f1f;border-color:#efbcbc}
+.empty{text-align:center;padding:45px;color:#7c857c}.resultInfo{padding:10px 15px;font-size:11px;color:#687168;border-bottom:1px solid #edf0ed;background:#fafcfa}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:100;align-items:center;justify-content:center;padding:15px}
+.modalCard{background:#fff;width:min(760px,100%);border-radius:13px;padding:20px;max-height:94vh;overflow:auto}
+.close{float:right;border:0;background:none;font-size:26px;cursor:pointer}.detailGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:15px 0}
+.box{background:#f5f8f5;border:1px solid #e0e6e0;border-radius:8px;padding:10px}.box small{display:block;color:#788078;font-size:9px;text-transform:uppercase;font-weight:800}.box b{display:block;margin-top:5px;font-size:12px;word-break:break-word}
+.items{border:1px solid #e0e5e0;border-radius:8px;overflow:hidden}.item{display:grid;grid-template-columns:1fr 70px 100px 110px;padding:10px;border-bottom:1px solid #edf0ed;font-size:11px}.item.head{background:#f4f7f4;color:#687168;font-weight:900}
+.total{text-align:right;margin-top:15px;font-size:20px;color:#087a0b;font-weight:900}.modalActions{display:flex;gap:8px;margin-top:15px}.modalActions button{flex:1}
+.toast{display:none;position:fixed;right:15px;bottom:15px;background:#222;color:#fff;padding:11px 15px;border-radius:8px;z-index:200}
+@media(max-width:1100px){.toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}.detailGrid{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.top{padding:0 10px}.brand{font-size:15px}.top a{font-size:10px;padding:8px}.page{padding:12px}.cards{grid-template-columns:1fr 1fr}.detailGrid{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden!important}.printArea,.printArea *{visibility:visible!important}.printArea{position:absolute!important;left:0;top:0;width:100%!important}}
+</style>
+  <link rel="stylesheet" href="premium.css?v=2026-11-24-fit22-fit">
+<style id="mt-auth-lock">html:not(.mt-auth-ready) body{visibility:hidden!important}</style><script type="module" src="./auth.js"></script></head>
+<body>
+<header class="top">
+<div class="brand">🛒 MABROUK TRADER'S</div><div class="spacer"></div>
+<a href="pos.html">← POS</a><a href="returns.html">Returns & Refunds</a><a href="debts.html">Credit & Debts</a>
+</header>
+
+<main class="page">
+<h1>Sales History</h1>
+<p class="sub">Search and inspect completed sales.</p>
+
+<section class="cards">
+<div class="card"><div class="label">Total Sales</div><div class="value" id="totalSales">KSh 0.00</div></div>
+<div class="card"><div class="label">Today's Sales</div><div class="value" id="todaySales">KSh 0.00</div></div>
+<div class="card"><div class="label">Transactions</div><div class="value" id="transactions">0</div></div>
+<div class="card"><div class="label">Profit</div><div class="value" id="profit">KSh 0.00</div></div>
+</section>
+
+<section class="panel">
+<div class="toolbar">
+<div class="filterBox"><span class="filterLabel">Search Everything</span><input id="search" placeholder="Invoice, product, mobile, code..."></div>
+<div class="filterBox"><span class="filterLabel">Customer Name</span><input id="customerSearch" placeholder="Enter customer name..."></div>
+<div class="filterBox"><span class="filterLabel">From Date</span><input id="dateFrom" type="date"></div>
+<div class="filterBox"><span class="filterLabel">To Date</span><input id="dateTo" type="date"></div>
+<div class="filterBox"><span class="filterLabel">Exact Amount</span><input id="amountSearch" type="number" step="0.01" min="0" placeholder="e.g. 1500"></div>
+<div class="filterBox"><span class="filterLabel">Payment Method</span><select id="method"><option value="ALL">All Methods</option><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank</option><option>Split</option></select></div>
+<button class="btn secondary" id="clearFilters">Clear</button>
+<button class="btn" id="exportCsv">Export CSV</button>
+<button class="btn secondary" id="refresh">↻ Refresh</button>
+</div>
+
+<div class="resultInfo" id="resultInfo">Showing all sales</div>
+<div class="tableWrap">
+<table class="table">
+<thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Served By</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<div class="modal" id="detailModal">
+<div class="modalCard printArea">
+<button class="close" id="close">×</button>
+<div style="text-align:center;color:#087a0b;font-size:25px;font-weight:900">MABROUK TRADER'S</div>
+<div style="text-align:center;font-size:11px;color:#777;margin-top:3px">SALE DETAILS / REPRINT</div>
+<div class="detailGrid" id="details"></div>
+<div class="items">
+<div class="item head"><div>PRODUCT</div><div>QTY</div><div>PRICE</div><div>AMOUNT</div></div>
+<div id="items"></div>
+</div>
+<div class="total" id="grand"></div>
+<div class="modalActions">
+<button class="btn" id="printBtn">🖨 Print</button><button class="btn secondary" id="close2">Close</button>
+</div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { db } from './firebase.js';
+import { collection, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+
+const companyId=new URLSearchParams(location.search).get('companyId')||'';
+const salesCollection=collection(db,'sales');
+const salesSource=companyId?query(salesCollection,where('companyId','==',companyId)):salesCollection;
+let sales=[],salesReady=false,salesError=null,salesUnsubscribe=null;
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toFixed(2);
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window.st);window.st=setTimeout(()=>$('toast').style.display='none',2000)}
+function toDate(value){
+ if(!value)return null;
+ try{
+  if(value instanceof Date)return Number.isFinite(value.getTime())?value:null;
+  if(typeof value.toDate==='function'){const d=value.toDate();return d instanceof Date&&Number.isFinite(d.getTime())?d:null;}
+  if(typeof value.seconds==='number')return new Date(value.seconds*1000);
+  if(typeof value._seconds==='number')return new Date(value._seconds*1000);
+  const d=new Date(value);
+  return Number.isFinite(d.getTime())?d:null;
+ }catch{return null}
+}
+function saleDateKey(value){
+ const d=toDate(value);if(!d)return '';
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function formatDate(value){
+ const d=toDate(value);if(!d)return '—';
+ return new Intl.DateTimeFormat('en-KE',{dateStyle:'medium',timeStyle:'short'}).format(d);
+}
+function netCollected(s){
+ return Math.max(0,Number(s.cashRetained??(Number(s.received??s.total??0)-Number(s.change||0)))-Number(s.refundedAmount||0));
+}
+function isCredit(s){return s.status==='CREDIT'||s.paymentMethod==='Credit'}
+function netSale(s){return Math.max(0,Number(s.total||0)-Number(s.refundedAmount||0))}
+function netProfit(s){return Number(s.grossProfit||0)-Number(s.refundedProfit||0)}
+function searchText(s){
+ const itemText=(s.items||[]).flatMap(x=>[x.name,x.sku,x.productId,x.uom]).filter(Boolean).join(' ');
+ const paymentText=Object.entries(s.paymentBreakdown||{}).map(([k,v])=>k+' '+v).join(' ');
+ return [s.id,s.invoiceNo,s.orderRef,s.customerName,s.mobile,s.mpesaCode,s.mpesaPhone,s.bankRef,
+  s.customerPin,s.companyPin,s.tillNo,s.servedBy,s.saleNote,s.paymentMethod,s.status,itemText,paymentText]
+  .filter(Boolean).join(' ').toLowerCase();
+}
+function csvCell(value){
+ let s=String(value??'');
+ if(/^[=+@\-\t\r]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+function filteredSales(){
+ const q=$('search').value.trim().toLowerCase();
+ const customer=$('customerSearch').value.trim().toLowerCase();
+ const amountValue=$('amountSearch').value.trim();
+ const amount=amountValue===''?null:Number(amountValue);
+ const method=$('method').value;
+ const from=$('dateFrom').value,to=$('dateTo').value;
+ return sales.filter(s=>!isCredit(s)).filter(s=>{
+  const name=String(s.customerName||'Walk-in Customer').toLowerCase();
+  const key=saleDateKey(s.date);
+  const value=netSale(s);
+  return (!q||searchText(s).includes(q))
+   &&(!customer||name.includes(customer))
+   &&(!from||key>=from)
+   &&(!to||key<=to)
+   &&(amount===null||(Number.isFinite(amount)&&Math.abs(value-amount)<0.01))
+   &&(method==='ALL'||s.paymentMethod===method);
+ });
+}
+function render(){
+ const paidSales=sales.filter(s=>!isCredit(s));
+ const filtered=filteredSales();
+ const todayKey=saleDateKey(new Date());
+ const today=paidSales.filter(s=>saleDateKey(s.date)===todayKey);
+ $('totalSales').textContent='KSh '+money(paidSales.reduce((a,s)=>a+netSale(s),0));
+ $('todaySales').textContent='KSh '+money(today.reduce((a,s)=>a+netSale(s),0));
+ $('transactions').textContent=paidSales.length;
+ $('profit').textContent='KSh '+money(paidSales.reduce((a,s)=>a+netProfit(s),0));
+ if(!salesReady){
+  $('rows').innerHTML='<tr><td colspan="9" class="empty">Connecting to Firebase sales history…</td></tr>';
+  $('resultInfo').textContent='Loading sales from Firebase…';return;
+ }
+ if(salesError){
+  $('rows').innerHTML='<tr><td colspan="9" class="empty">Sales could not be loaded. Check your sign-in and Firestore access, then tap Refresh.</td></tr>';
+  $('resultInfo').textContent='Firebase sales error: '+(salesError.code||salesError.message||'Unknown error');return;
+ }
+ if($('dateFrom').value&&$('dateTo').value&&$('dateFrom').value>$('dateTo').value){
+  $('rows').innerHTML='<tr><td colspan="9" class="empty">The From Date must not be later than the To Date.</td></tr>';
+ }else{
+  $('rows').innerHTML=filtered.length?filtered.map(s=>{
+   const qty=(s.items||[]).reduce((a,x)=>a+Number(x.qty||0),0);
+   return `<tr>
+    <td><b>${esc(s.id)}</b>${s.orderRef?'<br><small>'+esc(s.orderRef)+'</small>':''}</td>
+    <td>${esc(formatDate(s.date))}</td>
+    <td><b>${esc(s.customerName||'Walk-in Customer')}</b><br><small>${esc(s.mobile||'')}</small></td>
+    <td>${qty}</td><td><b>KSh ${money(netSale(s))}</b></td>
+    <td>${esc(s.paymentMethod||'—')}${Number(s.change||0)>0?'<br><small>Change: KSh '+money(s.change)+'</small>':''}</td>
+    <td>${esc(s.servedBy||'User')}</td>
+    <td><span class="badge paid">${esc(s.refundStatus==='REFUNDED'?'REFUNDED':s.refundStatus==='PARTIALLY_REFUNDED'?'PARTIAL REFUND':s.status||'PAID')}</span></td>
+    <td><button class="action green" data-view="${esc(s.id)}">View</button></td>
+   </tr>`;
+  }).join(''):'<tr><td colspan="9" class="empty">No paid sales found matching these filters.</td></tr>';
+ }
+ const filteredTotal=filtered.reduce((a,s)=>a+netSale(s),0);
+ $('resultInfo').textContent=`Showing ${filtered.length} of ${paidSales.length} paid sales · Filtered total: KSh ${money(filteredTotal)} · Credit sales remain in Credit & Debts`;
+}
+function show(id){
+ const s=sales.find(x=>String(x.id)===String(id));if(!s)return;
+ const fields=[
+  ['Invoice',s.id],['Customer',s.customerName||'Walk-in Customer'],['Date',formatDate(s.date)],['Served By',s.servedBy||'User'],
+  ['Customer Type',s.customerType||'—'],['Mobile',s.mobile||'—'],['Customer PIN',s.customerPin||'—'],['Company PIN',s.companyPin||'—'],
+  ['Payment',s.paymentMethod||'—'],['Amount Received','KSh '+money(s.received??s.total)],['Change Returned','KSh '+money(s.change||0)],
+  ['Net Collected','KSh '+money(netCollected(s))],['Original Sale','KSh '+money(s.total)],['Refunded','KSh '+money(s.refundedAmount||0)],['Net Sales','KSh '+money(netSale(s))],['Discount','KSh '+money(s.discount||0)],['Profit after Returns','KSh '+money(netProfit(s))],['Return Status',s.refundStatus||'No returns'],
+  ['Till',s.tillNo||'—'],['M-Pesa Phone',s.mpesaPhone||'—'],['M-Pesa Code',s.mpesaCode||'—'],['Bank Ref',s.bankRef||'—'],['Order Ref',s.orderRef||'—'],['Sale Note',s.saleNote||'—']
+ ];
+ $('details').innerHTML=fields.map(x=>`<div class="box"><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join('');
+ $('items').innerHTML=(s.items||[]).map(x=>{
+  const lineAmount=x.amount??(Number(x.qty||0)*Number(x.price||0));
+  return `<div class="item"><div><b>${esc(x.name||'Product')}</b><br><small>${esc(x.sku||x.uom||'')}</small></div><div>${esc(x.qty)}</div><div>KSh ${money(x.price)}</div><div>KSh ${money(lineAmount)}</div></div>`;
+ }).join('')||'<div class="empty">No item details were saved on this sale.</div>';
+ $('grand').textContent='Sale Total: KSh '+money(s.total)+' · Change: KSh '+money(s.change||0);
+ $('detailModal').style.display='flex';
+}
+function exportCsv(){
+ const rows=filteredSales();
+ if(!salesReady||salesError)return toast('Sales history is not ready. Refresh and try again.');
+ if(!rows.length)return toast('There are no filtered sales to export.');
+ const header=['Invoice','Date','Customer','Mobile','Served By','Products','Payment Method','Payment Breakdown','Original Total KSh','Refunded KSh','Net Sales KSh','Amount Received KSh','Change KSh','Net Collected KSh','Profit after Returns KSh','Return Status','M-Pesa Code','Bank Reference','Order Reference','Status'];
+ const lines=[header,...rows.map(s=>[
+  s.id,formatDate(s.date),s.customerName||'Walk-in Customer',s.mobile||'',s.servedBy||'User',
+  (s.items||[]).map(x=>`${x.name||'Product'} x${x.qty||0}`).join('; '),
+  s.paymentMethod||'',Object.entries(s.paymentBreakdown||{}).map(([k,v])=>k+': '+v).join('; '),
+  money(s.total),money(s.refundedAmount),money(netSale(s)),money(s.received??s.total),money(s.change),money(netCollected(s)),money(netProfit(s)),s.refundStatus||'NONE',
+  s.mpesaCode||'',s.bankRef||'',s.orderRef||'',s.status||'PAID'
+ ])];
+ const csv='\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='mabrouk-sales-history-'+saleDateKey(new Date())+'.csv';
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ toast(rows.length+' sales exported');
+}
+$('rows').addEventListener('click',e=>{
+ const v=e.target.closest('[data-view]');
+ if(v)show(v.dataset.view);
+});
+['search','customerSearch','amountSearch'].forEach(id=>$(id).addEventListener('input',render));
+['dateFrom','dateTo','method'].forEach(id=>$(id).addEventListener('change',render));
+$('clearFilters').onclick=()=>{
+ ['search','customerSearch','amountSearch','dateFrom','dateTo'].forEach(id=>$(id).value='');
+ $('method').value='ALL';render();toast('Filters cleared');
+};
+$('exportCsv').onclick=exportCsv;
+$('refresh').onclick=()=>{
+ if(salesUnsubscribe){salesUnsubscribe();salesUnsubscribe=null;}
+ salesReady=false;salesError=null;render();watchSales();toast('Refreshing sales from Firebase…');
+};
+$('printBtn').onclick=()=>window.print();
+$('close').onclick=()=>$('detailModal').style.display='none';
+$('close2').onclick=()=>$('detailModal').style.display='none';
+$('detailModal').addEventListener('click',e=>{if(e.target===$('detailModal'))$('detailModal').style.display='none'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('detailModal').style.display='none'});
+function watchSales(){
+ salesUnsubscribe=onSnapshot(salesSource,snapshot=>{
+  sales=snapshot.docs.map(d=>({...d.data(),id:d.id}));
+  sales.sort((a,b)=>(toDate(b.date)?.getTime()||0)-(toDate(a.date)?.getTime()||0));
+  salesReady=true;salesError=null;render();
+ },error=>{
+  console.error('Sales cloud read failed',error);
+  salesReady=true;salesError=error;render();
+ });
+}
+render();
+watchSales();
+</script>
+
+<script src="app-nav.js" defer></script>
+
+<script src="./controllers/health-watchdog.js" defer></script>
+</body>
+</html>
