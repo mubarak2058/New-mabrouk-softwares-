@@ -75,7 +75,57 @@ if(session && !isLogin && !document.getElementById("mtSideMenu")){
     ["records-vault.html","Records Backup"],["sync-center.html","Sync Status"]
   ];
   document.documentElement.classList.add(isPOS?"mt-pos-workspace":"mt-module-workspace");
-  const css=document.createElement("style");css.id="mtSideMenuStyles";css.textContent="#mtMenuToggle{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;margin:0 8px 0 0;border:1px solid #c90024;border-radius:9px;background:#fff!important;color:#c90024!important;font-weight:800;font-size:14px;cursor:pointer;z-index:12001}\n#mtExpandToggle{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;margin:0 8px;border:1px solid #fff;border-radius:9px;background:#fff!important;color:#c90024!important;font-weight:800;cursor:pointer}\n#mtMenuShade{position:fixed;inset:0;background:rgba(20,0,5,.48);z-index:12000;opacity:0;visibility:hidden;transition:opacity .2s}\n#mtMenuShade.mt-open{opacity:1;visibility:visible}\n#mtSideMenu{position:fixed;inset:0 auto 0 0;width:260px;height:100dvh;background:#fff;z-index:12002;box-shadow:5px 0 24px rgba(30,0,8,.12);transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto}\n#mtSideMenu.mt-open{transform:translateX(0)}\n#mtSideMenu .mt-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 5px 14px;border-bottom:1px solid #f0d5da;margin-bottom:10px}\n#mtSideMenu .mt-menu-title{font-weight:900;color:#c90024;font-size:15px}\n#mtSideMenu .mt-menu-close{border:0;background:#ffe5e9;color:#780018;border-radius:8px;padding:8px 12px;font-size:20px}\n#mtSideMenu a{display:flex;align-items:center;padding:10px 12px;margin:2px 0;border-radius:9px;color:#211719;text-decoration:none;font-size:13px;font-weight:700}\n#mtSideMenu a:hover,#mtSideMenu a[aria-current=page]{background:#c90024;color:#fff}\n#mtSideMenu .mt-menu-logout{margin-top:12px;border-top:1px solid #f0d5da;padding-top:14px;color:#c90024}\nhtml.mt-module-workspace body{padding-left:260px;transition:padding-left .2s}\nhtml.mt-module-workspace.mt-expanded body{padding-left:0}\nhtml.mt-module-workspace #mtSideMenu{transform:none;box-shadow:2px 0 14px rgba(30,0,8,.08)}\nhtml.mt-module-workspace.mt-expanded #mtSideMenu{transform:translateX(-105%)}\nhtml.mt-module-workspace #mtSideMenu .mt-menu-close{display:none}\nhtml.mt-module-workspace.mt-expanded #mtSideMenu .mt-menu-close{display:block}\nhtml.mt-module-workspace nav#nav{display:none!important}\nhtml.mt-module-workspace .layout>aside:not(#mtSideMenu){display:none!important}\nhtml.mt-pos-workspace body{padding-left:0!important}\nhtml.mt-pos-workspace #mtSideMenu{transform:translateX(-105%)}\nhtml.mt-pos-workspace #mtSideMenu.mt-open{transform:translateX(0)}\n@media(max-width:760px){html.mt-module-workspace body{padding-left:0}html.mt-module-workspace #mtSideMenu{transform:translateX(-105%)}html.mt-module-workspace #mtSideMenu.mt-open{transform:translateX(0)}html.mt-module-workspace #mtSideMenu .mt-menu-close{display:block}#mtExpandToggle{font-size:12px;padding:7px 9px}}\n@media print{#mtMenuToggle,#mtExpandToggle,#mtSideMenu,#mtMenuShade{display:none!important}html.mt-module-workspace body{padding-left:0!important}}";
+  const css=document.createElement("style");css.id="mtSideMenuStyles";css.textContent="#mtMenuToggle{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;margin:0 8px 0 0;border:1px solid #c90024;border-radius:9px;background:#fff!important;color:#c90024!important;font-weight:800;font-size:14px;cursor:pointer;z-index:12001}\n#mtExpandToggle{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;margin:0 8px;border:1px solid #fff;border-radius:9px;background:#fff!important;color:#c90024!important;font-weight:800;cursor:pointer}\n#mtMenuShade{position:fixed;inset:0;background:rgba(20,0,5,.48);z-index:12000;opacity:0;visibility:hidden;transition:opacity .2s}\n#mtMenuShade.mt-open{opacity:1;visibility:visible}\n#mtSideMenu{position:fixed;inset:0 auto 0 0;width:260px;height:100dvh;background:#fff;z-index:12002;box-shadow:5px 0 24px rgba(30,0,8,.12);transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto}\n#mtSideMenu.mt-open{transform:translateX(0)}\n#mtSideMenu .mt-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 5px 14px;border-bottom:1px solid #f0d5da;margin-bottom:10px}\n#mtSideMenu .mt-menu-title{font-weight:900;color:#c90024;font-size:15px}\n#mtSideMenu .mt-menu-close{border:0;background:#ffe5e9;color:#780018;border-radius:8px;padding:8px 12px;font-size:20px}\n#mtSideMenu a{display:flex;align-items:center;padding:10px 12px;margin:2px 0;border-radius:9px;color:#211719;text-decoration:none;font-size:13px;font-weight:700}\n#mtSideMenu a:hover,#mtSideMenu a[aria-current=page]{background:#c90024;color:#fff}\n#mtSideMenu .mt-menu-logout{margin-top:12px;border-top:1px solid #f0d5da;padding-top:14px;color:#c90024}\nhtml.mt-module-workspace body{padding-left:260px;transition:padding-left .2s}\nhtml.mt-module-workspace.mt-expanded body{padding-left:0}\nhtml.mt-module-workspace #mtSideMenu{transform:none;box-shadow:2px 0 14px rgba(30,0,8,.08)}\nhtml.mt-module-workspace.mt-expanded #mtSideMenu{transform:translateX(-105%)}\nhtml.mt-module-workspace #mtSideMenu .mt-menu-close{display:none}\nhtml.mt-module-workspace.mt-expanded #mtSideMenu .mt-menu-close{display:block}\nhtml.mt-module-workspace nav#nav{display:none!important}\nhtml.mt-module-workspace .layout>aside:not(#mtSideMenu){display:none!important}\nhtml.mt-pos-workspace body{padding-left:0!important}\nhtml.mt-pos-workspace #mtSideMenu{transform:translateX(-105%)}\nhtml.mt-pos-workspace #mtSideMenu.mt-open{transform:translateX(0)}\n@media(max-width:760px){html.mt-module-workspace body{padding-left:0}html.mt-module-workspace #mtSideMenu{transform:translateX(-105%)}html.mt-module-workspace #mtSideMenu.mt-open{transform:translateX(0)}html.mt-module-workspace #mtSideMenu .mt-menu-close{display:block}#mtExpandToggle{font-size:12px;padding:7px 9px}}\n
+/* Device-fit layer: phones, tablets, laptops, desktops and touch screens. */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+*,*::before,*::after{box-sizing:border-box}
+img,video,canvas,svg{max-width:100%;height:auto}
+input,select,textarea,button{max-width:100%;min-width:0;font:inherit;touch-action:manipulation}
+input,select,textarea{width:auto}
+main,.main,.page,.content,.wrap,.container,.layout,.work{min-width:0;max-width:100%}
+table{max-width:100%;border-collapse:collapse}
+.table-wrap,.tableWrap,.tablewrap,.table-box,.table-container,[style*="overflow:auto"],[style*="overflow: auto"]{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+.cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.toolbar,.actions,.buttons,.row,.head,.page-head{min-width:0;flex-wrap:wrap}
+.card,.panel,.stat,.mini,.form-box,.table-box,.modal,.modal-card,.modalCard{min-width:0;overflow-wrap:anywhere}
+.modal,.modal-card,.modalCard,.modal-content{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+#mtMenuToggle,#mtExpandToggle{min-height:40px;white-space:nowrap}
+#mtSideMenu{width:min(290px,88vw);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+@media(max-width:1100px){
+ html.mt-module-workspace body{padding-left:0!important}
+ html.mt-module-workspace #mtSideMenu{transform:translateX(-105%)}
+ html.mt-module-workspace #mtSideMenu.mt-open{transform:translateX(0)}
+ html.mt-module-workspace #mtSideMenu .mt-menu-close{display:block}
+}
+@media(max-width:760px){
+ header,.top,.topbar{max-width:100%;height:auto;min-height:54px;flex-wrap:wrap;gap:7px;padding:8px 10px!important}
+ header>* ,.top>* ,.topbar>*{min-width:0;max-width:100%}
+ main,.main,.page,.content,.wrap,.container{width:100%!important;max-width:100%!important;margin-left:0!important;padding:12px!important}
+ .cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .toolbar,.actions,.buttons{display:flex;flex-wrap:wrap;gap:7px}
+ .toolbar>*,.actions>*{min-width:0;max-width:100%;flex:1 1 130px}
+ .field,.field input,.field select,.field textarea{width:100%;min-width:0}
+}
+@media(max-width:480px){
+ #mtMenuToggle{font-size:12px;padding:7px 9px;margin-right:4px}
+ #mtExpandToggle{font-size:11px;padding:7px 8px;margin:0 4px}
+ .cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:minmax(0,1fr)!important}
+ main,.main,.page,.content,.wrap,.container{padding:9px!important}
+ h1{font-size:clamp(20px,6vw,28px)}
+ h2{font-size:clamp(17px,5vw,22px)}
+ button,.btn,input,select,textarea{min-height:40px}
+ table{font-size:12px}
+ th,td{padding:7px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ header,.top,.topbar{min-height:44px;padding-top:4px!important;padding-bottom:4px!important}
+ #mtSideMenu{padding-top:7px;padding-bottom:7px}
+ #mtSideMenu a{padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{html,body{overflow:visible!important;width:auto!important}main,.main,.page,.content,.wrap{margin:0!important;padding:0!important;max-width:none!important}}
+@media print{#mtMenuToggle,#mtExpandToggle,#mtSideMenu,#mtMenuShade{display:none!important}html.mt-module-workspace body{padding-left:0!important}}";
   document.head.append(css);
   const toggle=document.createElement("button");toggle.id="mtMenuToggle";toggle.type="button";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls","mtSideMenu");toggle.innerHTML="☰ <span>Menu</span>";
   const expand=document.createElement("button");expand.id="mtExpandToggle";expand.type="button";expand.textContent="⛶ Full screen";expand.setAttribute("aria-pressed","false");
