@@ -36,7 +36,7 @@ Pending M-Pesa amounts are not counted as collected money. They reserve the corr
 The POS includes manual sale discounts; the database checks the caller has discount permission. Credit sales require a selected customer. Pending M-Pesa amounts are separated from collectible debt balances to prevent duplicate collection.
 
 ## Integrations not yet configured
-- Automated Safaricom Daraja STK Push and callback verification are not connected. Current M-Pesa handling is manual code verification. The included Node backend scaffold is sandbox-only and blocks production mode until durable callback validation is implemented.
+- Automated Safaricom Daraja STK Push and callback verification are not connected. Current M-Pesa handling is manual code verification. The included Node backend scaffold is sandbox-only and blocks production mode until durable callback validation is implemented. The included Node backend scaffold is sandbox-only and blocks production mode until durable callback validation is implemented.
 - SMS/email are composed in the phone/email app. No automatic bulk messaging or delivery tracking provider is connected.
 - Offline transaction queue and conflict-resolution sync are not implemented. Do not process sales while the device is offline.
 - Branch-specific stock/till segregation is not implemented yet; workspaces and permissions are company-scoped.
