@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MABROUK TRADER'S - Savings</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f7f4;color:#222}
+header{background:#087a0b;color:white;padding:16px;font-size:20px;font-weight:bold}
+nav{background:white;padding:9px;display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid #ddd}
+nav a{padding:8px 10px;text-decoration:none;color:#176b1b;font-weight:bold;font-size:13px}
+main{padding:15px;max-width:1200px;margin:auto}
+h1,h2,h3{color:#087a0b}
+.card{background:white;padding:15px;margin:12px 0;border-radius:10px;border:1px solid #ddd}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:white;padding:14px;border-radius:10px;border:1px solid #ddd}
+.stat b{display:block;color:#087a0b;font-size:19px;margin-top:6px}
+.customers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.customer{background:white;border:1px solid #ddd;border-radius:10px;padding:15px;cursor:pointer}
+.customer:hover{border-color:#087a0b}
+.customer h3{margin:0 0 8px}
+.balance{font-size:21px;font-weight:bold;color:#087a0b}
+input,select,textarea,button{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px}
+textarea{min-height:65px}
+button{background:#087a0b;color:white;border:0;font-weight:bold;cursor:pointer}
+button.gray{background:#666}
+button.red{background:#c62828}
+button.orange{background:#b76b00}
+button:disabled{opacity:.6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.table{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{padding:9px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
+th{background:#eef5ee}
+.msg{padding:10px;margin:10px 0;border-radius:6px;background:#fff3cd;display:none}
+.hidden{display:none}
+.back{margin-bottom:10px}
+.customerTop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+@media(max-width:700px){
+.stats,.customers,.grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:450px){
+.stats,.customers,.grid{grid-template-columns:1fr}
+.customerTop{display:block}
+}
+</style>
+  <link rel="stylesheet" href="premium.css?v=2026-11-24-fit2">
+<style id="mt-auth-lock">html:not(.mt-auth-ready) body{visibility:hidden!important}</style><script type="module" src="./auth.js"></script></head>
+
+<body>
+
+<header>
+MABROUK TRADER'S — SAVINGS
+<span id="cloud" style="float:right;font-size:12px">Connecting...</span>
+</header>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="pos.html">POS</a>
+<a href="inventory.html">Inventory</a>
+<a href="customers.html">Customers</a>
+<a href="sales.html">Sales</a>
+<a href="savings.html">Savings</a>
+<a href="messaging.html">Messaging</a>
+<a href="reports.html">Reports</a>
+<a href="settings.html">Settings</a>
+</nav>
+
+<main>
+
+<h1>Savings</h1>
+<div id="msg" class="msg"></div>
+
+<div class="stats">
+<div class="stat">Total Savings<b id="total">KSh 0.00</b></div>
+<div class="stat">Customers<b id="count">0</b></div>
+<div class="stat">Today's Deposits<b id="today">KSh 0.00</b></div>
+<div class="stat">Active Transactions<b id="active">0</b></div>
+</div>
+
+<!-- CUSTOMER LIST -->
+<section id="customerPage">
+
+<div class="card">
+<div class="customerTop"><h3>Customers Savings</h3><div style="width:190px"><button id="newCustomerBtn">＋ Add Customer</button></div></div>
+<input id="search" placeholder="Search customer name..." style="margin-top:10px">
+</div>
+<div id="newCustomerBox" class="card hidden">
+<h3>Add New Savings Customer</h3>
+<div class="grid">
+<div><label>Customer Name *</label><input id="newCustomerName" placeholder="Full name"></div>
+<div><label>Phone Number</label><input id="newCustomerPhone" type="tel" placeholder="07..."></div>
+<div><label>Notes</label><input id="newCustomerNotes" placeholder="Optional notes"></div>
+</div>
+<div style="margin:12px 0;padding:12px;border:1px solid #ead2d8;border-radius:8px">
+<strong>Customer message consent</strong>
+<label style="display:flex;gap:8px;align-items:center;margin-top:9px"><input id="smsConsent" type="checkbox" style="width:auto"> Customer agrees to receive SMS updates</label>
+<label style="display:flex;gap:8px;align-items:center;margin-top:9px"><input id="whatsappConsent" type="checkbox" style="width:auto"> Customer agrees to receive WhatsApp updates</label>
+<small>Only tick channels the customer has explicitly agreed to receive.</small>
+</div>
+<button id="saveCustomerBtn">Save Customer</button><br><br>
+<button class="gray" id="cancelCustomerBtn">Cancel</button>
+</div>
+
+<div id="customers" class="customers">
+<div class="card">Loading customers...</div>
+</div>
+
+</section>
+
+<!-- CUSTOMER ACCOUNT -->
+<section id="accountPage" class="hidden">
+
+<button class="gray back" id="back">← Back to Customers</button>
+
+<div class="card">
+
+<div class="customerTop">
+<div>
+<h2 id="accountName">Customer</h2>
+<div>Total Saved</div>
+<div class="balance" id="accountTotal">KSh 0.00</div>
+</div>
+
+<div style="width:180px">
+<button id="addBtn">＋ Add Saving</button>
+</div>
+</div>
+
+</div>
+
+<!-- ADD SAVING -->
+<div id="addBox" class="card hidden">
+
+<h3 id="formTitle">Add Saving</h3>
+
+<div class="grid">
+
+<div>
+<label>Amount</label>
+<input id="amount" type="number" step="0.01" placeholder="0.00">
+</div>
+
+<div>
+<label>Date</label>
+<input id="date" type="date">
+</div>
+
+<div>
+<label>Reference</label>
+<input id="reference" placeholder="Reference">
+</div>
+
+<div>
+<label>Payment</label>
+<select id="payment">
+<option>Cash</option>
+<option>M-Pesa</option>
+<option>Bank</option>
+<option>Card</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Status</label>
+<select id="status">
+<option>ACTIVE</option>
+<option>WITHDRAWN</option>
+<option>CANCELLED</option>
+</select>
+</div>
+
+<div>
+<label>Note</label>
+<input id="note" placeholder="Optional note">
+</div>
+
+</div>
+
+<br>
+
+<button id="save">Save Saving</button>
+<br><br>
+<button class="gray" id="cancel">Cancel</button>
+
+</div>
+
+<!-- TRANSACTIONS -->
+<div class="card">
+
+<h3>Transaction History</h3>
+
+<div class="table">
+
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Amount</th>
+<th>Payment</th>
+<th>Reference</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="transactions">
+<tr>
+<td colspan="6">No transactions.</td>
+</tr>
+</tbody>
+
+</table>
+
+</div>
+</div>
+
+</section>
+
+</main>
+
+<script type="module">
+
+import{db}from"./firebase.js";
+import{
+collection,addDoc,getDocs,updateDoc,deleteDoc,doc,onSnapshot,query,where
+}from"https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+const companyId=new URLSearchParams(location.search).get("companyId")||"";
+const source=name=>{const ref=collection(db,name);return companyId?query(ref,where("companyId","==",companyId)):ref;};
+
+let data=[];
+let customers=[];
+let selected="";
+let editing=null;
+
+const $=id=>document.getElementById(id);
+
+function name(x){
+return x.customerName||x.customer||x.name||"Unknown";
+}
+
+function money(n){
+return Number(n||0).toLocaleString("en-KE",{
+minimumFractionDigits:2
+});
+}
+
+function today(){
+const d=new Date();
+return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+
+function show(t){
+$("msg").textContent=t;
+$("msg").style.display="block";
+setTimeout(()=>$("msg").style.display="none",3000);
+}
+
+function activeAmount(customer){
+return data
+.filter(x=>name(x)===customer&&
+(x.status||"ACTIVE").toUpperCase()==="ACTIVE")
+.reduce((a,x)=>a+Number(x.amount||0),0);
+}
+
+function loadCustomers(){
+
+let map={};
+
+customers.forEach(x=>{
+let n=String(x.name||"").trim();
+if(n&&!map[n])map[n]=[];
+});
+
+data.forEach(x=>{
+let n=name(x).trim();
+if(!n)return;
+if(!map[n])map[n]=[];
+map[n].push(x);
+});
+
+let names=Object.keys(map).sort();
+
+let q=$("search").value.toLowerCase();
+names=names.filter(n=>n.toLowerCase().includes(q));
+
+$("customers").innerHTML=names.length?
+names.map(n=>{
+
+let records=map[n];
+let total=activeAmount(n);
+
+return `
+<div class="customer" onclick="openCustomer('${encodeURIComponent(n)}')">
+<h3>${escapeHtml(n)}</h3>
+<div>${records.length} transaction${records.length==1?"":"s"}</div>
+<br>
+<div class="balance">KSh ${money(total)}</div>
+<small>Tap to open account →</small>
+</div>
+`;
+
+}).join("")
+:
+`<div class="card">No customers found.</div>`;
+
+}
+
+function escapeHtml(v){
+return String(v).replace(/[&<>"']/g,m=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+}[m]));
+}
+
+function openCustomerPage(customer){
+
+selected=customer;
+
+$("customerPage").classList.add("hidden");
+$("accountPage").classList.remove("hidden");
+
+$("accountName").textContent=customer;
+
+renderAccount();
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+window.openCustomer=id=>{
+openCustomerPage(decodeURIComponent(id));
+};
+
+function renderAccount(){
+
+let records=data
+.filter(x=>name(x)===selected)
+.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+
+$("accountTotal").textContent=
+"KSh "+money(activeAmount(selected));
+
+$("transactions").innerHTML=records.length?
+records.map(x=>{
+
+let st=(x.status||"ACTIVE").toUpperCase();
+
+return `
+<tr>
+<td>${escapeHtml(x.date||"")}</td>
+<td><b>KSh ${money(x.amount)}</b></td>
+<td>${escapeHtml(x.paymentMethod||"")}</td>
+<td>${escapeHtml(x.reference||"")}</td>
+<td>${st}</td>
+<td>
+<button onclick="editSaving('${x.id}')">Edit</button>
+<br><br>
+${st==="ACTIVE"?
+`<button class="orange" onclick="withdraw('${x.id}')">
+Withdraw
+</button><br><br>`:""}
+<button class="red" onclick="removeSaving('${x.id}')">
+Delete
+</button>
+</td>
+</tr>
+`;
+
+}).join("")
+:
+`<tr><td colspan="6">No transactions yet.</td></tr>`;
+
+}
+
+function clearForm(){
+
+editing=null;
+
+$("amount").value="";
+$("date").value=today();
+$("reference").value="";
+$("payment").value="Cash";
+$("status").value="ACTIVE";
+$("note").value="";
+
+$("formTitle").textContent="Add Saving";
+$("save").textContent="Save Saving";
+
+}
+
+$("addBtn").onclick=()=>{
+clearForm();
+$("addBox").classList.remove("hidden");
+$("amount").focus();
+};
+
+$("cancel").onclick=()=>{
+$("addBox").classList.add("hidden");
+clearForm();
+};
+
+$("back").onclick=()=>{
+$("accountPage").classList.add("hidden");
+$("customerPage").classList.remove("hidden");
+selected="";
+};
+
+$("save").onclick=async()=>{
+
+let amount=Number($("amount").value);
+
+if(!amount||amount<=0){
+show("Enter a valid amount.");
+return;
+}
+
+let obj={
+...(companyId?{companyId}:{}),
+customerName:selected,
+amount:amount,
+date:$("date").value||today(),
+reference:$("reference").value.trim(),
+paymentMethod:$("payment").value,
+status:$("status").value,
+note:$("note").value.trim(),
+recordedBy:
+localStorage.getItem("goldbizna_username")||"User",
+createdAt:new Date().toISOString()
+};
+
+try{
+
+$("save").disabled=true;
+
+if(editing){
+
+await updateDoc(
+doc(db,"savings",editing),
+obj
+);
+
+show("Saving updated.");
+
+}else{
+
+await addDoc(
+collection(db,"savings"),
+obj
+);
+
+show("Saving added successfully.");
+
+}
+
+$("addBox").classList.add("hidden");
+
+await load();
+
+renderAccount();
+
+}catch(e){
+
+console.error(e);
+show("Error: "+e.message);
+
+}finally{
+
+$("save").disabled=false;
+
+}
+
+};
+
+window.editSaving=id=>{
+
+let x=data.find(a=>a.id===id);
+
+if(!x)return;
+
+editing=id;
+
+$("amount").value=x.amount||"";
+$("date").value=x.date||today();
+$("reference").value=x.reference||"";
+$("payment").value=x.paymentMethod||"Cash";
+$("status").value=x.status||"ACTIVE";
+$("note").value=x.note||"";
+
+$("formTitle").textContent="Edit Saving";
+$("save").textContent="Update Saving";
+
+$("addBox").classList.remove("hidden");
+
+window.scrollTo({
+top:document.body.scrollHeight,
+behavior:"smooth"
+});
+
+};
+
+window.withdraw=async id=>{
+
+if(!confirm("Withdraw this saving?"))return;
+
+try{
+
+await updateDoc(
+doc(db,"savings",id),
+{status:"WITHDRAWN"}
+);
+
+show("Saving withdrawn.");
+
+await load();
+renderAccount();
+
+}catch(e){
+
+show(e.message);
+
+}
+
+};
+
+window.removeSaving=async id=>{
+
+if(!confirm("Delete this saving permanently?"))return;
+
+try{
+
+await deleteDoc(
+doc(db,"savings",id)
+);
+
+show("Saving deleted.");
+
+await load();
+renderAccount();
+
+}catch(e){
+
+show(e.message);
+
+}
+
+};
+
+$("search").oninput=loadCustomers;
+
+$("newCustomerBtn").onclick=()=>{
+$("newCustomerBox").classList.remove("hidden");
+$("newCustomerName").focus();
+};
+$("cancelCustomerBtn").onclick=()=>{
+$("newCustomerBox").classList.add("hidden");
+$("newCustomerName").value="";
+$("newCustomerPhone").value="";
+$("newCustomerNotes").value="";
+$("smsConsent").checked=false;
+$("whatsappConsent").checked=false;
+};
+$("saveCustomerBtn").onclick=async()=>{
+const customerName=$("newCustomerName").value.trim();
+const phone=$("newCustomerPhone").value.trim();
+const notes=$("newCustomerNotes").value.trim();
+const smsConsent=$("smsConsent").checked;
+const whatsappConsent=$("whatsappConsent").checked;
+if(!customerName)return show("Enter the customer's name.");
+if(customers.some(x=>String(x.name||"").trim().toLowerCase()===customerName.toLowerCase()&&String(x.phone||"").trim()===phone))return show("This customer already exists.");
+try{
+$("saveCustomerBtn").disabled=true;
+const ref=await addDoc(collection(db,"customers"),{...(companyId?{companyId}:{}),name:customerName,phone,notes,smsConsent,whatsappConsent,createdAt:new Date().toISOString(),createdBy:localStorage.getItem("goldbizna_username")||"User"});
+customers.push({id:ref.id,name:customerName,phone,notes});
+$("newCustomerBox").classList.add("hidden");
+$("newCustomerName").value="";
+$("newCustomerPhone").value="";
+$("newCustomerNotes").value="";
+$("smsConsent").checked=false;
+$("whatsappConsent").checked=false;
+loadCustomers();
+openCustomerPage(customerName);
+show("Customer added to Firebase successfully. You can now add a saving.");
+
+}catch(e){console.error(e);show("Could not add customer: "+(e.message||e.code));}
+finally{$("saveCustomerBtn").disabled=false;}
+};
+
+async function load(){
+
+try{
+
+$("cloud").textContent="Loading...";
+
+let results=await Promise.all([
+getDocs(source("savings")),
+getDocs(source("customers"))
+]);
+let s=results[0],cs=results[1];
+data=s.docs.map(x=>({id:x.id,...x.data()}));
+customers=cs.docs.map(x=>({id:x.id,...x.data()}));
+
+$("cloud").textContent="Firebase ✓";
+
+let active=data.filter(x=>
+(x.status||"ACTIVE").toUpperCase()==="ACTIVE"
+);
+
+let total=active.reduce(
+(a,x)=>a+Number(x.amount||0),0
+);
+
+let td=active
+.filter(x=>x.date===today())
+.reduce((a,x)=>a+Number(x.amount||0),0);
+
+$("total").textContent="KSh "+money(total);
+$("today").textContent="KSh "+money(td);
+$("active").textContent=active.length;
+
+$("count").textContent=
+new Set([...customers.map(x=>String(x.name||"").trim()),...data.map(name)].filter(Boolean)).size;
+
+loadCustomers();
+
+if(selected)renderAccount();
+
+}catch(e){
+
+console.error(e);
+
+$("cloud").textContent="Firebase Error";
+
+$("customers").innerHTML=
+`<div class="card">
+Firebase error: ${escapeHtml(e.message)}
+</div>`;
+
+}
+
+}
+
+$("date").value=today();
+
+load();
+// Keep Savings and its customer list current when another signed-in device makes a change.
+onSnapshot(source("savings"),()=>load().catch(e=>console.error("Live savings refresh failed:",e)),e=>{console.error("Live savings listener failed:",e);$("cloud").textContent="Savings sync error";});
+onSnapshot(source("customers"),()=>load().catch(e=>console.error("Live customer refresh failed:",e)),e=>{console.error("Live customer listener failed:",e);$("cloud").textContent="Customer sync error";});
+
+</script>
+
+
+<script src="app-nav.js" defer></script>
+
+<script src="./controllers/health-watchdog.js" defer></script>
+</body>
+            </html>
