@@ -14,7 +14,8 @@ try {
 }
 document.documentElement.classList.add("mt-auth-ready");
 if(!session&&!isLogin) redirectLogin();
-if(session&&isLogin) location.replace("./index.html");
+// Keep the login form stable while Supabase restores an existing session.
+// The login page itself redirects after a successful sign-in.
 if(session&&!isLogin){
   const touch=()=>{
     lastActivity=Date.now();
@@ -29,9 +30,10 @@ if(session&&!isLogin){
   ["pointerdown","keydown","touchstart","scroll"].forEach(type=>document.addEventListener(type,touch,{passive:true}));
   touch();
 }
-supabase.auth.onAuthStateChange((_event,next)=>{
+supabase.auth.onAuthStateChange((event,next)=>{
   if(!next&&!isLogin) redirectLogin();
-  if(next&&isLogin) location.replace("./index.html");
+  // Only redirect on a real sign-in action, not INITIAL_SESSION restoration.
+  if(event==="SIGNED_IN"&&next&&isLogin) location.replace("./index.html");
 });
 document.addEventListener("click",async event=>{
   const link=event.target.closest("[data-logout]");
