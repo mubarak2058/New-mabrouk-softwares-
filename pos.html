@@ -130,7 +130,7 @@ $("complete").onclick=async()=>{
   if(error)throw error;
   const completedPaid=method==="split"?splitLines.filter(x=>x.method!=="mpesa").reduce((a,x)=>a+Number(x.amount),0):method==="mpesa"||method==="credit"?0:Math.min(amount,saleTotal);
   const pendingMpesa=method==="split"?splitLines.filter(x=>x.method==="mpesa").reduce((a,x)=>a+Number(x.amount),0):method==="mpesa"?amount:0;
-  let queuedMessageCount=0;
+  let queuedMessageCount=0,deliverySummary="";
   if(customer && (customer.phone || customer.email) && completedPaid>0){
    const saleId=data;
    const saleDate=new Date();
@@ -139,15 +139,23 @@ $("complete").onclick=async()=>{
    const messageRows=[];
    if(customer.phone)messageRows.push({company_id:w.company.id,sale_id:saleId,invoice_number:invoice,channel:"sms",recipient:customer.phone,customer_name:customer.name,message});
    if(customer.email)messageRows.push({company_id:w.company.id,sale_id:saleId,invoice_number:invoice,channel:"email",recipient:customer.email,customer_name:customer.name,message});
-   const queued=await supabase.from("customer_message_outbox").upsert(messageRows,{onConflict:"sale_id,channel",ignoreDuplicates:true}).select("id");
+   const queued=await supabase.from("customer_message_outbox").upsert(messageRows,{onConflict:"sale_id,channel",ignoreDuplicates:true});
    if(queued.error)console.warn("Customer message queue failed:",queued.error.message);
-   else queuedMessageCount=(queued.data||[]).length;
+   else{
+    queuedMessageCount=messageRows.length;
+    try{
+     const sent=await supabase.functions.invoke("send-customer-messages",{body:{sale_id:saleId}});
+     if(sent.error)deliverySummary=" Messages queued; delivery service needs configuration.";
+     else if(sent.data?.setup_required)deliverySummary=" Messages queued; SMS/email provider credentials are still needed.";
+     else deliverySummary=sent.data?.sent>0?" "+sent.data.sent+" customer message(s) sent.":" Messages remain queued for delivery.";
+    }catch(sendError){console.warn("Customer message delivery deferred:",sendError);deliverySummary=" Messages queued; delivery service is unavailable right now."}
+   }
   }
   lastReceipt={invoice,customer:customer?.name||"Walk-in",items:cart.map(x=>({...x})),subtotal:saleSubtotal,discount,total:saleTotal,paid:completedPaid,pending:pendingMpesa,method,change:method==="cash"?Math.max(0,amount-saleTotal):0,date:new Date()};
   cart=[];$("paid").value="0";$("discount").value="0";$("discount").readOnly=false;$("discountRule").value="";appliedRule=null;$("notes").value="";$("mpesaReference").value="";
   $("method").value="cash";$("splitBox").hidden=true;$("mpesaBox").hidden=true;
   $("splitLines").innerHTML="";$("print").hidden=!posPermissions["pos.receipts.print"];const nextMethod=["cash","mpesa","card","bank","split","credit"].find(x=>posPermissions[x==="split"?"pos.payment.split":"pos.payment."+x]);if(nextMethod)$("method").value=nextMethod;renderCart();await load();
-  showStatus("status",(pendingMpesa>0?"Sale saved. M-Pesa amount is pending verification. ":"Sale saved: ")+invoice+" · "+(queuedMessageCount>0?queuedMessageCount+" customer message(s) queued for delivery.":"No customer message queued (missing customer contact, no completed payment, or queue unavailable).")+" · Change "+money(lastReceipt.change),true);
+  showStatus("status",(pendingMpesa>0?"Sale saved. M-Pesa amount is pending verification. ":"Sale saved: ")+invoice+" · "+(queuedMessageCount>0?queuedMessageCount+" customer message channel(s) recorded."+deliverySummary:"No customer message queued (add a customer phone/email and record a completed payment).")+" · Change "+money(lastReceipt.change),true);
  }catch(e){const msg=String(e.message||e);if(/payments_company_mpesa_reference_unique|payments_mpesa_reference_global_unique|duplicate key value violates unique constraint|unique constraint.*mpesa/i.test(msg)){for(const code of mpesaCodes){await alertDuplicateMpesaCode(code,"pos-checkout-race").catch(()=>{});}showStatus("status","⚠ DUPLICATE M-PESA CODE: this confirmation code has already been recorded. The manager has been alerted. The sale was not completed.");}else showStatus("status","Sale not saved: "+msg)}
  finally{$("complete").disabled=!(posPermissions["pos.sales.create"]&&posPermissions["sales.write"])}
 };
