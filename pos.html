@@ -55,7 +55,7 @@ async function load(){
   const rules=await supabase.from("discounts").select("id,name,discount_type,value,starts_at,ends_at").eq("company_id",w.company.id).eq("is_active",true);
   if(!rules.error){const now=Date.now();discountRules=(rules.data||[]).filter(x=>(!x.starts_at||new Date(x.starts_at).getTime()<=now)&&(!x.ends_at||new Date(x.ends_at).getTime()>=now));$("discountRule").innerHTML="<option value=''>No promotion selected</option>"+discountRules.map(x=>"<option value='"+x.id+"'>"+esc(x.name)+" · "+(x.discount_type==="percentage"?Number(x.value)+"%":money(x.value))+"</option>").join("")}
  }else{$("discountRule").innerHTML="<option value=''>Discount permission required</option>";$("discount").placeholder="Ask a manager"}
- const p=await supabase.from("products").select("id,name,sku,barcode,selling_price,stock_qty").eq("company_id",w.company.id).eq("is_active",true).gt("stock_qty",0).order("name");if(p.error)throw p.error;products=p.data||[];cart.forEach(item=>{const live=products.find(x=>x.id===item.id);if(live)item.stock=Number(live.stock_qty);else item.stock=0});renderCart();const c=await supabase.from("customers").select("id,name,phone").eq("company_id",w.company.id).order("name");if(c.error)throw c.error;customers=c.data||[];$("customer").innerHTML="<option value=''>Walk-in customer</option>"+customers.map(x=>"<option value='"+x.id+"'>"+esc(x.name)+(x.phone?" · "+esc(x.phone):"")+"</option>").join("");const set=await supabase.from("company_settings").select("receipt_header,receipt_footer").eq("company_id",w.company.id).maybeSingle();if(!set.error&&set.data){receiptHeader=set.data.receipt_header||"";receiptFooter=set.data.receipt_footer||""}renderProducts();showStatus("status","POS connected · "+products.length+" products available",true)}
+ const p=await supabase.from("products").select("id,name,sku,barcode,selling_price,stock_qty").eq("company_id",w.company.id).eq("is_active",true).gt("stock_qty",0).order("name");if(p.error)throw p.error;products=p.data||[];cart.forEach(item=>{const live=products.find(x=>x.id===item.id);if(live)item.stock=Number(live.stock_qty);else item.stock=0});renderCart();const c=await supabase.from("customers").select("id,name,phone,email").eq("company_id",w.company.id).order("name");if(c.error)throw c.error;customers=c.data||[];$("customer").innerHTML="<option value=''>Walk-in customer</option>"+customers.map(x=>"<option value='"+x.id+"'>"+esc(x.name)+(x.phone?" · "+esc(x.phone):"")+"</option>").join("");const set=await supabase.from("company_settings").select("receipt_header,receipt_footer").eq("company_id",w.company.id).maybeSingle();if(!set.error&&set.data){receiptHeader=set.data.receipt_header||"";receiptFooter=set.data.receipt_footer||""}renderProducts();showStatus("status","POS connected · "+products.length+" products available",true)}
 function subscribeRealtime(){
  if(realtimeChannel)supabase.removeChannel(realtimeChannel);
  realtimeChannel=supabase.channel("pos-products-"+w.company.id)
@@ -130,11 +130,24 @@ $("complete").onclick=async()=>{
   if(error)throw error;
   const completedPaid=method==="split"?splitLines.filter(x=>x.method!=="mpesa").reduce((a,x)=>a+Number(x.amount),0):method==="mpesa"||method==="credit"?0:Math.min(amount,saleTotal);
   const pendingMpesa=method==="split"?splitLines.filter(x=>x.method==="mpesa").reduce((a,x)=>a+Number(x.amount),0):method==="mpesa"?amount:0;
+  let queuedMessageCount=0;
+  if(customer && (customer.phone || customer.email) && completedPaid>0){
+   const saleId=data;
+   const saleDate=new Date();
+   const paymentLabel=method==="split"?splitLines.map(x=>x.method.toUpperCase()+": "+money(Number(x.amount))).join(", "):method.toUpperCase();
+   const message="Dear "+customer.name+", thank you for shopping with "+(w.company.name||"MABROUK TRADER'S")+"! Invoice: "+invoice+". Amount paid: "+money(completedPaid)+". Payment method: "+paymentLabel+". Date: "+saleDate.toLocaleString("en-KE")+(pendingMpesa>0?". M-Pesa pending verification: "+money(pendingMpesa):"")+". We appreciate your business and look forward to serving you again.";
+   const messageRows=[];
+   if(customer.phone)messageRows.push({company_id:w.company.id,sale_id:saleId,invoice_number:invoice,channel:"sms",recipient:customer.phone,customer_name:customer.name,message});
+   if(customer.email)messageRows.push({company_id:w.company.id,sale_id:saleId,invoice_number:invoice,channel:"email",recipient:customer.email,customer_name:customer.name,message});
+   const queued=await supabase.from("customer_message_outbox").upsert(messageRows,{onConflict:"sale_id,channel",ignoreDuplicates:true}).select("id");
+   if(queued.error)console.warn("Customer message queue failed:",queued.error.message);
+   else queuedMessageCount=(queued.data||[]).length;
+  }
   lastReceipt={invoice,customer:customer?.name||"Walk-in",items:cart.map(x=>({...x})),subtotal:saleSubtotal,discount,total:saleTotal,paid:completedPaid,pending:pendingMpesa,method,change:method==="cash"?Math.max(0,amount-saleTotal):0,date:new Date()};
   cart=[];$("paid").value="0";$("discount").value="0";$("discount").readOnly=false;$("discountRule").value="";appliedRule=null;$("notes").value="";$("mpesaReference").value="";
   $("method").value="cash";$("splitBox").hidden=true;$("mpesaBox").hidden=true;
   $("splitLines").innerHTML="";$("print").hidden=!posPermissions["pos.receipts.print"];const nextMethod=["cash","mpesa","card","bank","split","credit"].find(x=>posPermissions[x==="split"?"pos.payment.split":"pos.payment."+x]);if(nextMethod)$("method").value=nextMethod;renderCart();await load();
-  showStatus("status",pendingMpesa>0?"Sale saved. M-Pesa amount is pending verification.":"Sale saved: "+invoice+" · Change "+money(lastReceipt.change),true);
+  showStatus("status",(pendingMpesa>0?"Sale saved. M-Pesa amount is pending verification. ":"Sale saved: ")+invoice+" · "+(queuedMessageCount>0?queuedMessageCount+" customer message(s) queued for delivery.":"No customer message queued (missing customer contact, no completed payment, or queue unavailable).")+" · Change "+money(lastReceipt.change),true);
  }catch(e){const msg=String(e.message||e);if(/payments_company_mpesa_reference_unique|payments_mpesa_reference_global_unique|duplicate key value violates unique constraint|unique constraint.*mpesa/i.test(msg)){for(const code of mpesaCodes){await alertDuplicateMpesaCode(code,"pos-checkout-race").catch(()=>{});}showStatus("status","⚠ DUPLICATE M-PESA CODE: this confirmation code has already been recorded. The manager has been alerted. The sale was not completed.");}else showStatus("status","Sale not saved: "+msg)}
  finally{$("complete").disabled=!(posPermissions["pos.sales.create"]&&posPermissions["sales.write"])}
 };
