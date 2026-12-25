@@ -4,7 +4,7 @@ const isLogin=page==="login.html";
 let idleTimer,lastActivity=Date.now();
 const IDLE_MS=30*60*1000;
 function redirectLogin(){ if(!isLogin) location.replace("./login.html"); }
-let session=null;
+let session=null,activeMembership=null;
 try {
   const result=await supabase.auth.getSession();
   session=result.data?.session||null;
@@ -14,6 +14,30 @@ try {
 }
 document.documentElement.classList.add("mt-auth-ready");
 if(!session&&!isLogin) redirectLogin();
+
+const pagePermission={
+  "dashboard.html":"reports.read","pos.html":"pos.open","inventory.html":"products.read",
+  "stock-adjustments.html":"stock.write","purchases.html":"purchases.read","customers.html":"customers.read",
+  "sales.html":"sales.read","debts.html":"credit.read","expenses.html":"expenses.read",
+  "discounts.html":"discounts.read","payments.html":"payments.read","transaction-verification.html":"pos.mpesa.verify",
+  "returns.html":"refunds.read","savings.html":"savings.read","reports.html":"reports.read",
+  "users.html":"users.read","settings.html":"settings.read","control-room.html":"control_room.manage",
+  "messaging.html":"messaging.send","records-vault.html":"records.backup","sync-center.html":"settings.read"
+};
+if(session&&!isLogin){
+  try{
+    const{data,error}=await supabase.from("company_memberships").select("company_id,role,permissions").eq("user_id",session.user.id).eq("status","active");
+    if(error)throw error;
+    const savedCompany=localStorage.getItem("mt_supabase_company");
+    activeMembership=(data||[]).find(m=>m.company_id===savedCompany)||(data||[])[0]||null;
+    const required=pagePermission[page];
+    const allowed=!required||activeMembership?.role==="owner"||activeMembership?.permissions?.[required]===true;
+    if(!allowed)location.replace("./index.html?access=denied");
+  }catch(error){
+    console.warn("Access permission check failed:",error);
+    if(page!=="index.html")location.replace("./login.html");
+  }
+}
 // Keep the login form stable while Supabase restores an existing session.
 // The login page itself redirects after a successful sign-in.
 if(session&&!isLogin){
@@ -58,10 +82,11 @@ if(session && !isLogin && !document.getElementById("mtSideMenu")){
   const header=document.querySelector("header");
   if(header){header.insertBefore(toggle,header.firstChild);if(!isPOS)header.insertBefore(expand,toggle.nextSibling);}
   else{document.body.insertBefore(toggle,document.body.firstChild);if(!isPOS)document.body.insertBefore(expand,toggle.nextSibling);}
+  const visibleLinks=links.filter(([href])=>!pagePermission[href]||activeMembership?.role==="owner"||activeMembership?.permissions?.[pagePermission[href]]===true);
   const shade=document.createElement("div");shade.id="mtMenuShade";
   const drawer=document.createElement("aside");drawer.id="mtSideMenu";drawer.setAttribute("aria-label","Main navigation");
   drawer.innerHTML='<div class="mt-menu-head"><span class="mt-menu-title">MABROUK SOFTWARES</span><button class="mt-menu-close" type="button" aria-label="Close menu">×</button></div>'+
-    links.map(([href,label])=>'<a href="./'+href+'" '+(page===href?'aria-current="page"':'')+'>'+label+'</a>').join("")+
+    visibleLinks.map(([href,label])=>'<a href="./'+href+'" '+(page===href?'aria-current="page"':'')+'>'+label+'</a>').join("")+
     '<a class="mt-menu-logout" href="./login.html" data-logout>⇥ Logout</a>';
   document.body.append(shade,drawer);
   const close=()=>{shade.classList.remove("mt-open");drawer.classList.remove("mt-open");toggle.setAttribute("aria-expanded","false");};
