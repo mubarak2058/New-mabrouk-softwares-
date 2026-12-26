@@ -52,8 +52,9 @@ if(session&&!isLogin){
     window.__mtMemberships=data||[];
     activeMembership=(data||[]).find(m=>m.company_id===savedCompany)||(data||[])[0]||null;
     const required=pagePermission[page];
+    const publicPages=new Set(["login.html","welcome.html","404.html"]);
     const isOwner=String(activeMembership?.role||"").toLowerCase()==="owner";
-    const allowed=!!activeMembership&&(!required||isOwner||activeMembership?.permissions?.[required]===true);
+    const allowed=publicPages.has(page)||!!activeMembership&&!!required&&(isOwner||activeMembership?.permissions?.[required]===true);
     if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
     // Filter every link to a protected module, including the POS top bar, side menu and dashboard shortcuts.
     const canOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();const permission=pagePermission[file];return !permission||isOwner||activeMembership?.permissions?.[permission]===true;};
