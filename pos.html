@@ -303,7 +303,8 @@ function startWelcomeGreeting(){
    if(welcomeGestureSeen&&sessionStorage.getItem("mabrouk_welcome_spoken_v3")!=="1")speakWelcome();
   });
  }
- // Browsers often block speech until the first tap. The first tap then starts it.
+ // Try on page open; if the browser blocks autoplay, the first tap/key press starts it.
+ speakWelcome();
 }
 $("replayWelcome").textContent="🔊 Hear Saudi welcome";
 $("replayWelcome").addEventListener("click",()=>{
