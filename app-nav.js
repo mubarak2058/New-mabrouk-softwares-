@@ -48,7 +48,25 @@
   logout.innerHTML = '<span class="nav-icon" aria-hidden="true">⇥</span>Logout';
   nav.append(logout);
   aside.append(nav);
-  document.body.append(aside);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'mt-menu-toggle';
+  toggle.setAttribute('aria-label','Open navigation menu');
+  toggle.setAttribute('aria-expanded','false');
+  toggle.innerHTML = '<span></span><span></span><span></span>';
+  toggle.addEventListener('click', () => {
+    const open = document.body.classList.toggle('mt-menu-open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+  });
+  document.body.append(aside, toggle);
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a')) {
+      document.body.classList.remove('mt-menu-open');
+      toggle.setAttribute('aria-expanded','false');
+      toggle.setAttribute('aria-label','Open navigation menu');
+    }
+  });
 
   const style = document.createElement('style');
   style.textContent = `
@@ -60,16 +78,24 @@
     .mt-shared-sidebar .mt-shared-logout{margin-top:12px;color:#c90024}
     body.mt-has-shared-nav .page,body.mt-has-shared-nav .wrap,body.mt-has-shared-nav>main{margin-left:225px!important;max-width:calc(100% - 225px)!important}
     body.mt-has-shared-nav main{max-width:calc(100% - 225px)}
+    .mt-menu-toggle{display:none}
     @media(max-width:700px){
-      .mt-shared-sidebar{top:56px;width:145px;padding:10px 6px}
+      .mt-menu-toggle{display:flex!important;position:fixed!important;top:8px!important;right:10px!important;width:46px!important;height:44px!important;padding:9px!important;z-index:100001!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:5px!important;background:#c90024!important;border:2px solid #fff!important;border-radius:10px!important;box-shadow:0 3px 12px rgba(0,0,0,.3)!important;cursor:pointer!important;touch-action:manipulation!important}
+      .mt-menu-toggle span{display:block!important;width:23px!important;height:3px!important;background:#fff!important;border-radius:3px!important;pointer-events:none}
+      .mt-shared-sidebar{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:min(82vw,280px)!important;max-height:none!important;padding:64px 10px 16px!important;z-index:100000!important;overflow-y:auto!important;transform:translateX(-105%);transition:transform .2s ease!important;box-shadow:8px 0 28px rgba(0,0,0,.25)!important}
+      body.mt-menu-open .mt-shared-sidebar{transform:translateX(0)!important}
+      body.mt-menu-open:after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:99998}
+      .mt-shared-sidebar .nav{display:flex;flex-direction:column;gap:3px;overflow:visible}
+      .mt-shared-sidebar .nav a{font-size:14px;padding:13px 12px;gap:10px}
+      .mt-shared-sidebar{top:0;width:145px;padding:10px 6px}
       .mt-shared-sidebar .nav a{font-size:11px;padding:10px 7px;gap:6px}
       .mt-shared-sidebar .nav-icon{width:17px;flex-basis:17px;font-size:14px}
       body.mt-has-shared-nav .page,body.mt-has-shared-nav .wrap,body.mt-has-shared-nav>main{margin-left:145px!important;max-width:calc(100% - 145px)!important}
       body.mt-has-shared-nav main{max-width:calc(100% - 145px)}
     }
     @media(max-width:430px){
-      .mt-shared-sidebar{position:relative!important;top:auto;bottom:auto;width:100%;max-height:none;border-right:0;border-bottom:1px solid #e6b8c0;padding:6px}
-      .mt-shared-sidebar .nav{flex-direction:row;overflow-x:auto;white-space:nowrap}
+      .mt-shared-sidebar{position:fixed!important;top:0!important;bottom:0!important;width:min(82vw,280px)!important;max-height:none!important;border-right:1px solid #e6b8c0;border-bottom:0;padding:64px 10px 16px!important}
+      .mt-shared-sidebar .nav{flex-direction:column;overflow:visible;white-space:normal}
       .mt-shared-sidebar .nav a{flex:0 0 auto}
       body.mt-has-shared-nav .page,body.mt-has-shared-nav .wrap,body.mt-has-shared-nav>main{margin-left:0!important;max-width:100%!important}
       body.mt-has-shared-nav main{max-width:100%}
