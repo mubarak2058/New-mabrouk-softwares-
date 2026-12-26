@@ -107,7 +107,7 @@ $("complete").onclick=async()=>{
  const customerName=$("customerName").value.trim(),methodSelected=$("method").value;
  if(!customerName&&methodSelected!=="cash"){$("customerName").focus();showStatus("status","Customer name is required before proceeding with this payment method.");return;}
  if(methodSelected==="mpesa"&&!$("mpesaReference").value.trim()){
-  const digits=$("mpesaPhone").value.replace(/\\D/g,"");
+  const digits=$("mpesaPhone").value.replace(/\D/g,"");
   const normalized=digits.startsWith("0")?"254"+digits.slice(1):(digits.startsWith("7")||digits.startsWith("1"))?"254"+digits:digits;
   if(!/^254[17][0-9]{8}$/.test(normalized)){$("mpesaPhone").focus();showStatus("status","Enter a valid Kenyan Safaricom number (07XXXXXXXX or 2547XXXXXXXX) for the automatic M-Pesa request.");return;}
  }
