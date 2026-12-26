@@ -31,7 +31,7 @@ const $=id=>document.getElementById(id);let workspace=null,companyId="",sales=[]
 const dateKey=d=>{const x=new Date(d);return Number.isNaN(x.getTime())?"":x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 const today=dateKey(new Date());const total=s=>Number(s.total||0);const completed=()=>sales.filter(s=>s.sale_status==="completed");
 function itemRowsFor(saleIds){const ids=new Set(saleIds);return items.filter(i=>ids.has(i.sale_id))}
-function profitFor(s){return itemRowsFor([s.id]).reduce((n,i)=>n+(Number(i.unit_price||0)-Number(i.unit_cost||0))*Number(i.quantity||0),0)}
+function profitFor(s){const itemProfit=itemRowsFor([s.id]).reduce((n,i)=>n+Number(i.line_total||0)-Number(i.unit_cost||0)*Number(i.quantity||0),0);return itemProfit-Number(s.discount||0)}
 function stockCost(){return products.reduce((n,p)=>n+Number(p.stock_qty||0)*Number(p.cost_price||0),0)}
 function lowProducts(){return products.filter(p=>Number(p.stock_qty||0)<=Number(p.reorder_level||0))}
 function filteredSales(){const from=$("fromDate").value,to=$("toDate").value;return completed().filter(s=>{const d=dateKey(s.sold_at);return(!from||d>=from)&&(!to||d<=to)}).sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at))}
