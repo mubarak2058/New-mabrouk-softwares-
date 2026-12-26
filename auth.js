@@ -10,6 +10,27 @@ try {
 } catch(error) {
   console.error("Could not check Supabase session:",error);
 }
+/* Protect unfinished form work from accidental refresh, tab close or navigation. */
+if(session&&!isLogin){
+  let mtHasUnsavedChanges=false;
+  const mtMarkUnsaved=event=>{
+    const field=event.target;
+    if(!(field instanceof HTMLElement))return;
+    if(field.matches("input,select,textarea,[contenteditable='true']")&&!field.matches("[type=button],[type=submit],[type=reset],[readonly],[disabled]")){
+      mtHasUnsavedChanges=true;
+    }
+  };
+  document.addEventListener("input",mtMarkUnsaved,true);
+  document.addEventListener("change",mtMarkUnsaved,true);
+  document.addEventListener("submit",()=>{mtHasUnsavedChanges=false;},true);
+  window.addEventListener("beforeunload",event=>{
+    if(!mtHasUnsavedChanges)return;
+    event.preventDefault();
+    event.returnValue="";
+  });
+  window.__mtClearUnsavedChanges=()=>{mtHasUnsavedChanges=false;};
+}
+
 document.documentElement.classList.add("mt-auth-ready");
 const brandStyles=document.createElement("link");brandStyles.rel="stylesheet";brandStyles.href="./premium.css?v=2026-12-26-brand";document.head.append(brandStyles);
 if(!session&&!isLogin) redirectLogin();
