@@ -3,6 +3,8 @@
 (() => {
   const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (document.querySelector('.sidebar')) return;
+  const oldHomeNav = document.querySelector('.layout > aside');
+  if (oldHomeNav) oldHomeNav.remove();
 
   const links = [
     ['index.html','⌂','Home'],
@@ -70,6 +72,8 @@
 
   const style = document.createElement('style');
   style.textContent = `
+    .layout{display:block!important}
+    .layout>main{margin-left:225px!important;max-width:calc(100% - 225px)!important}
     .mt-shared-sidebar{position:fixed!important;left:0;top:68px;bottom:0;width:225px;padding:16px 10px;overflow-y:auto;z-index:18;background:#fff;border-right:1px solid #e6b8c0;box-shadow:5px 0 18px rgba(80,0,20,.05)}
     .mt-shared-sidebar .nav{display:flex;flex-direction:column;gap:3px}
     .mt-shared-sidebar .nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;color:#171014;text-decoration:none;font-size:13px;font-weight:650;white-space:nowrap}
@@ -87,11 +91,7 @@
       body.mt-menu-open:after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:99998}
       .mt-shared-sidebar .nav{display:flex;flex-direction:column;gap:3px;overflow:visible}
       .mt-shared-sidebar .nav a{font-size:14px;padding:13px 12px;gap:10px}
-      .mt-shared-sidebar{top:0;width:145px;padding:10px 6px}
-      .mt-shared-sidebar .nav a{font-size:11px;padding:10px 7px;gap:6px}
-      .mt-shared-sidebar .nav-icon{width:17px;flex-basis:17px;font-size:14px}
-      body.mt-has-shared-nav .page,body.mt-has-shared-nav .wrap,body.mt-has-shared-nav>main{margin-left:145px!important;max-width:calc(100% - 145px)!important}
-      body.mt-has-shared-nav main{max-width:calc(100% - 145px)}
+      .layout>main{margin-left:0!important;max-width:100%!important}
     }
     @media(max-width:430px){
       .mt-shared-sidebar{position:fixed!important;top:0!important;bottom:0!important;width:min(82vw,280px)!important;max-height:none!important;border-right:1px solid #e6b8c0;border-bottom:0;padding:64px 10px 16px!important}
