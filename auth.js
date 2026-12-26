@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { startStaffPresence, stopStaffPresence } from "./staff-presence.js";
 const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
 const isLogin=page==="login.html";
 function redirectLogin(){ if(!isLogin) location.replace("./login.html"); }
@@ -65,6 +66,9 @@ if(session&&!isLogin){
     console.warn("Access permission check failed:",error);
     if(page!=="index.html")location.replace("./login.html");
   }
+}
+if(session&&!isLogin&&activeMembership&&document.documentElement.classList.contains("mt-access-granted")){
+  startStaffPresence(session,activeMembership);
 }
 supabase.auth.onAuthStateChange((event,next)=>{
   if(!next&&!isLogin) redirectLogin();
@@ -318,6 +322,7 @@ document.addEventListener("click",async event=>{
   const link=event.target.closest("[data-logout]");
   if(!link)return;
   event.preventDefault();
+  await stopStaffPresence();
   await supabase.auth.signOut();
   location.replace("./login.html");
 });
