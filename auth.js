@@ -1,8 +1,6 @@
 import { supabase } from "./supabase.js";
 const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
 const isLogin=page==="login.html";
-let idleTimer,lastActivity=Date.now();
-const IDLE_MS=30*60*1000;
 function redirectLogin(){ if(!isLogin) location.replace("./login.html"); }
 let session=null,activeMembership=null;
 try {
@@ -38,22 +36,6 @@ if(session&&!isLogin){
     console.warn("Access permission check failed:",error);
     if(page!=="index.html")location.replace("./login.html");
   }
-}
-// Keep the login form stable while Supabase restores an existing session.
-// The login page itself redirects after a successful sign-in.
-if(session&&!isLogin){
-  const touch=()=>{
-    lastActivity=Date.now();
-    clearTimeout(idleTimer);
-    idleTimer=setTimeout(async()=>{
-      if(Date.now()-lastActivity>=IDLE_MS){
-        await supabase.auth.signOut();
-        location.replace("./login.html?reason=idle");
-      }
-    },IDLE_MS+100);
-  };
-  ["pointerdown","keydown","touchstart","scroll"].forEach(type=>document.addEventListener(type,touch,{passive:true}));
-  touch();
 }
 supabase.auth.onAuthStateChange((event,next)=>{
   if(!next&&!isLogin) redirectLogin();
