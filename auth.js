@@ -11,6 +11,7 @@ try {
   console.error("Could not check Supabase session:",error);
 }
 document.documentElement.classList.add("mt-auth-ready");
+const brandStyles=document.createElement("link");brandStyles.rel="stylesheet";brandStyles.href="./premium.css?v=2026-12-26-brand";document.head.append(brandStyles);
 if(!session&&!isLogin) redirectLogin();
 
 const pagePermission={
