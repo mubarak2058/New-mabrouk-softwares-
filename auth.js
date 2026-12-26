@@ -68,7 +68,14 @@ if(session&&!isLogin){
 
   }catch(error){
     console.warn("Access permission check failed:",error);
-    if(page!=="index.html")location.replace("./login.html");
+    // Keep signed-in Home visible during a temporary membership lookup failure.
+    // Company data remains protected by Supabase RLS; other modules stay gated.
+    if(page==="index.html"){
+      document.documentElement.classList.add("mt-access-granted");
+      document.querySelectorAll('a[href="index.html"]').forEach(link=>{link.hidden=false;link.removeAttribute("aria-hidden");link.tabIndex=0;});
+    }else{
+      location.replace("./login.html");
+    }
   }
 }
 if(session&&!isLogin&&activeMembership&&document.documentElement.classList.contains("mt-access-granted")){
