@@ -1,1 +1,130 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connection & Sync | MABROUK TRADER'S</title><style>*{box-sizing:border-box}body{margin:0;background:#faf8f8;color:#25181b;font:14px Arial}.top{background:#c90024;color:#fff;padding:16px 20px;font-weight:900}.wrap{max-width:1100px;margin:auto;padding:18px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}nav a{color:#ad0020;text-decoration:none;font-weight:bold;padding:8px}.panel{background:#fff;border:1px solid #eadfe1;border-radius:10px;padding:16px;margin:14px 0}.status{padding:12px;border-radius:8px;background:#fff0f2;color:#8f112b}.btn{display:inline-block;padding:11px 15px;background:#c90024;color:white;text-decoration:none;border-radius:8px;font-weight:bold}.muted{color:#776d6f;line-height:1.6;font-size:13px}</style><script type="module" src="./auth.js"></script></head><body><header class="top">MABROUK TRADER'S · CONNECTION & SYNC</header><main class="wrap"><nav><a href="index.html">Home</a><a href="control-room.html">Control Room</a><a href="records-vault.html">Records backup</a></nav><h1>Connection and sync status</h1><div class="status" id="network">Checking device network…</div><section class="panel"><h2>Database session</h2><p id="session" class="muted">Checking Supabase session…</p><p id="time" class="muted"></p><button class="btn" id="check">Check connection again</button></section><section class="panel"><h2>Offline mode status</h2><p class="muted">The current Supabase edition reads and writes live records through Supabase. A queued offline-sales system with conflict resolution has not yet been implemented. Do not complete sales while the device is offline; reconnect first. This page does not claim that offline transactions are being synchronized.</p></section><section class="panel"><h2>Useful actions</h2><p><a class="btn" href="control-room.html">Open Control Room</a> <a class="btn" href="records-vault.html">Download records backup</a></p></section></main><script type="module">import{supabase}from"./supabase.js";const $=id=>document.getElementById(id);async function check(){const online=navigator.onLine;$("network").textContent=online?"Device internet connection: Online":"Device internet connection: Offline";$("network").style.color=online?"#16733b":"#a20c2c";if(!online){$("session").textContent="Cannot check Supabase until internet is restored.";return}const{data,error}=await supabase.auth.getSession();if(error){$("session").textContent="Session check failed: "+error.message;return}if(!data.session){$("session").textContent="No signed-in session. Sign in again.";return}const{data:userData,error:userError}=await supabase.auth.getUser();$("session").textContent=userError?"Session exists, but account check failed: "+userError.message:"Supabase session active for "+(userData.user?.email||"signed-in user")+". ";$("time").textContent="Last connection check: "+new Date().toLocaleString("en-KE")} $("check").onclick=check;window.addEventListener("online",check);window.addEventListener("offline",check);check()</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c90024">
+<title>System Health & Sync | MABROUK TRADER'S</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffafa;color:#25181b;font:14px Arial,sans-serif}
+.top{background:#c90024;color:#fff;padding:16px 20px;font-weight:900}
+.wrap{max-width:1100px;margin:auto;padding:18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}nav a{color:#ad0020;text-decoration:none;font-weight:bold;padding:8px}
+h1{margin:8px 0}h2{font-size:17px;margin:0 0 12px}
+.muted{color:#776d6f;line-height:1.55;font-size:13px}
+.panel{background:#fff;border:1px solid #eadfe1;border-radius:12px;padding:16px;margin:14px 0}
+.status{padding:12px;border-radius:9px;background:#fff0f2;color:#8f112b;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:1px solid #eee;border-radius:10px;padding:13px;background:#fff}
+.tile b{display:block;font-size:19px;color:#c90024;margin-top:7px}
+.tile small{color:#776d6f}
+.btn{display:inline-block;padding:11px 15px;background:#c90024;color:#fff;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:wait}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.check{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #eee;border-radius:9px;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;background:#999;flex:0 0 10px;margin-top:4px}
+.dot.good{background:#18834a}.dot.bad{background:#c90024}.dot.warn{background:#bd7a00}
+.check strong{display:block;margin-bottom:4px}.check small{color:#776d6f;line-height:1.45;display:block;overflow-wrap:anywhere}
+.goodText{color:#16733b}.badText{color:#a20c2c}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.checks{grid-template-columns:1fr}.wrap{padding:12px}}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+</style>
+<script type="module" src="./auth.js"></script>
+</head>
+<body>
+<header class="top">MABROUK TRADER'S · SYSTEM HEALTH</header>
+<main class="wrap">
+<nav id="nav"></nav>
+<h1>System health & connection centre</h1>
+<p class="muted">Read-only diagnostics for your signed-in account and selected company. These checks do not create, edit or delete business records.</p>
+<div class="status" id="status" role="status" aria-live="polite">Preparing diagnostics…</div>
+<section class="grid">
+<div class="tile">Device internet<b id="internet">—</b><small>Phone or computer connection</small></div>
+<div class="tile">Supabase account<b id="account">—</b><small>Authenticated session</small></div>
+<div class="tile">Active workspace<b id="workspace">—</b><small>Company membership</small></div>
+</section>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<div><h2>Live database checks</h2><p class="muted">The system checks that the main business datasets can be read under your current account permissions.</p></div>
+<button class="btn" id="check">↻ Run checks</button>
+</div>
+<div class="checks" id="checks" aria-live="polite"><div class="check"><span class="dot"></span><div><strong>Waiting for check</strong><small>Tap Run checks to begin.</small></div></div></div>
+</section>
+<section class="panel">
+<h2>Important operating notes</h2>
+<p class="muted">MABROUK currently uses live Supabase records. Keep the device online before recording sales, purchases, payments or stock changes. A safe offline-sales queue with conflict resolution has not yet been implemented, so this page does not claim that offline sales will synchronize later.</p>
+<p class="muted">A green result means the current account could read the tested dataset. It does not replace a full checkout, payment, refund, staff-invitation or two-device acceptance test.</p>
+</section>
+<section class="panel">
+<h2>Useful actions</h2>
+<p><a class="btn" href="control-room.html">Open Control Room</a> <a class="btn" href="records-vault.html">Open Records Backup</a></p>
+</section>
+</main>
+<script type="module">
+import{getWorkspace,supabase,nav}from"./workspace.js";
+const $=id=>document.getElementById(id);
+$("nav").innerHTML=nav("sync-center.html");
+let running=false;
+const datasets=[
+  {table:"products",label:"Products & inventory",critical:true},
+  {table:"sales",label:"Sales & invoices",critical:true},
+  {table:"customers",label:"Customer records",critical:true},
+  {table:"payments",label:"Payments & collections",critical:true},
+  {table:"stock_movements",label:"Stock movement history",critical:false},
+  {table:"customer_message_outbox",label:"Customer SMS outbox",critical:false}
+];
+function render(results){
+  $("checks").innerHTML=results.map(r=>'<div class="check"><span class="dot '+r.state+'"></span><div><strong>'+r.label+'</strong><small>'+r.detail+'</small></div></div>').join("");
+}
+async function runChecks(){
+  if(running)return;
+  running=true;$("check").disabled=true;$("check").textContent="Checking…";
+  $("internet").textContent=navigator.onLine?"Online":"Offline";
+  $("internet").className=navigator.onLine?"goodText":"badText";
+  $("account").textContent="Checking…";$("workspace").textContent="Checking…";
+  $("status").textContent="Checking your secure session and company data…";
+  const results=[];
+  try{
+    if(!navigator.onLine)throw new Error("This device is offline. Reconnect before testing Supabase.");
+    const{data:{session},error:sessionError}=await supabase.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!session?.user)throw new Error("No active sign-in session. Sign in again.");
+    const{data:user,error:userError}=await supabase.auth.getUser();
+    if(userError||!user)throw userError||new Error("The signed-in account could not be verified.");
+    $("account").textContent="Active";$("account").className="goodText";
+    const w=await getWorkspace();
+    if(!w.company){
+      $("workspace").textContent="No company";$("workspace").className="badText";
+      throw new Error("Your account has no active company workspace. Create a company or ask the platform owner to assign you.");
+    }
+    $("workspace").textContent=w.company.name;
+    $("workspace").className="goodText";
+    const checks=await Promise.all(datasets.map(async item=>{
+      const{count,error}=await supabase.from(item.table).select("id",{count:"exact",head:true}).eq("company_id",w.company.id);
+      if(error)return{label:item.label,state:item.critical?"bad":"warn",detail:item.critical?"Read failed: "+error.message:"Not available to this role or check failed: "+error.message};
+      return{label:item.label,state:"good",detail:Number(count||0).toLocaleString("en-KE")+" record(s) visible in this company."};
+    }));
+    results.push(...checks);render(results);
+    const failed=checks.filter(x=>x.state==="bad").length;
+    const restricted=checks.filter(x=>x.state==="warn").length;
+    $("status").textContent=failed?"Some essential datasets could not be checked. Review the red results below.":restricted?"Core business datasets are reachable. Some optional records are restricted or unavailable to this staff role.":"Connection healthy. All tested business datasets are reachable for this account.";
+    $("status").className="status "+(failed?"badText":"goodText");
+  }catch(error){
+    if(results.length)render(results);
+    $("status").textContent="Check incomplete: "+(error?.message||String(error));
+    $("status").className="status badText";
+    if(!$("account").textContent||$("account").textContent==="Checking…")$("account").textContent="Not verified";
+  }finally{
+    $("check").disabled=false;$("check").textContent="↻ Run checks";
+    running=false;
+    $("lastCheck")?.remove();
+    const stamp=document.createElement("p");stamp.id="lastCheck";stamp.className="muted";stamp.textContent="Last checked: "+new Date().toLocaleString("en-KE",{timeZone:"Africa/Nairobi"});
+    $("checks").after(stamp);
+  }
+}
+$("check").addEventListener("click",runChecks);
+window.addEventListener("online",()=>{$("internet").textContent="Online";$("internet").className="goodText";runChecks()});
+window.addEventListener("offline",()=>{$("internet").textContent="Offline";$("internet").className="badText";$("status").textContent="Device offline. Reconnect before recording transactions.";$("status").className="status badText"});
+runChecks();
+</script>
+</body>
+</html>
