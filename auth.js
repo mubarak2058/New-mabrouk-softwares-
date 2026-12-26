@@ -42,7 +42,7 @@ const pagePermission={
   "discounts.html":"discounts.read","payments.html":"payments.read","transaction-verification.html":"pos.mpesa.verify",
   "returns.html":"refunds.read","savings.html":"savings.read","reports.html":"reports.read",
   "users.html":"users.read","settings.html":"settings.read","control-room.html":"control_room.manage",
-  "messaging.html":"messaging.send","records-vault.html":"records.backup","sync-center.html":"settings.read"
+  "messaging.html":"control_room.manage","records-vault.html":"control_room.manage","sync-center.html":"control_room.manage"
 };
 if(session&&!isLogin){
   try{
