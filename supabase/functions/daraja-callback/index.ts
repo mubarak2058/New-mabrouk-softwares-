@@ -49,14 +49,13 @@ Deno.serve(async (req: Request) => {
       if (sale?.customer_id) {
         const { data: customer } = await admin.from("customers")
           .select("name,phone,email").eq("id", sale.customer_id).eq("company_id", sale.company_id).maybeSingle();
-        if (customer && (customer.phone || customer.email)) {
+        if (customer?.phone) {
           const paid = Number(sale.amount_paid || 0);
           const total = Number(sale.total || 0);
           const name = customer.name || sale.customer_name || "Customer";
           const message = "Dear " + name + ", thank you for shopping with " + (sale.companies?.name || "MABROUK TRADER'S") + "! Invoice: " + sale.invoice_number + ". Amount paid: KSh " + paid.toFixed(2) + ". Invoice total: KSh " + total.toFixed(2) + ". Balance: KSh " + Math.max(0, total - paid).toFixed(2) + ". We appreciate your business.";
           const rows: any[] = [];
-          if (customer.phone) rows.push({ company_id: sale.company_id, sale_id: sale.id, invoice_number: sale.invoice_number, channel: "sms", recipient: customer.phone, customer_name: name, message });
-          if (customer.email) rows.push({ company_id: sale.company_id, sale_id: sale.id, invoice_number: sale.invoice_number, channel: "email", recipient: customer.email, customer_name: name, message });
+          rows.push({ company_id: sale.company_id, sale_id: sale.id, invoice_number: sale.invoice_number, channel: "sms", recipient: customer.phone, customer_name: name, message });
           const { error: queueError } = await admin.from("customer_message_outbox").upsert(rows, { onConflict: "sale_id,channel", ignoreDuplicates: true });
           if (!queueError) {
             const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
