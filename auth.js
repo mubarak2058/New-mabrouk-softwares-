@@ -31,7 +31,7 @@ if(session&&!isLogin){
   window.__mtClearUnsavedChanges=()=>{mtHasUnsavedChanges=false;};
 }
 
-document.documentElement.classList.add("mt-auth-ready");
+if(isLogin)document.documentElement.classList.add("mt-public-page");
 const brandStyles=document.createElement("link");brandStyles.rel="stylesheet";brandStyles.href="./premium.css?v=2026-12-26-brand";document.head.append(brandStyles);
 if(!session&&!isLogin) redirectLogin();
 
@@ -59,6 +59,7 @@ if(session&&!isLogin){
     // Filter every link to a protected module, including the POS top bar, side menu and dashboard shortcuts.
     const canOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();const permission=pagePermission[file];return !permission||isOwner||activeMembership?.permissions?.[permission]===true;};
     document.querySelectorAll("a[href]").forEach(link=>{if(!canOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
+    if(allowed)document.documentElement.classList.add("mt-access-granted");
 
   }catch(error){
     console.warn("Access permission check failed:",error);
