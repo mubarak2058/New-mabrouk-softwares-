@@ -37,6 +37,11 @@ export function showStatus(id, message, good=false) {
   el.style.color = good ? "#16733b" : "#a20c2c";
 }
 export function nav(active="") {
-  const links = [["index.html","Home"],["dashboard.html","Dashboard"],["holidays.html","National Holidays"],["pos.html","POS"],["inventory.html","Inventory"],["stock-adjustments.html","Stock Adjustments"],["purchases.html","Purchases"],["customers.html","Customers"],["sales.html","Sales"],["debts.html","Debts"],["expenses.html","Expenses"],["discounts.html","Discounts"],["payments.html","Payments"],["transaction-verification.html","Verify M-Pesa"],["returns.html","Returns"],["savings.html","Savings"],["reports.html","Reports"],["users.html","Users"],["settings.html","Settings"],["control-room.html","Control Room"],["messaging.html","Messaging"],["records-vault.html","Records Backup"],["sync-center.html","Sync Status"]];
-  return links.map(([href,label]) => '<a '+(active===href?'aria-current="page" ':'')+'href="'+href+'">'+label+'</a>').join("");
+  const links = [["index.html","Home",null],["dashboard.html","Dashboard","reports.read"],["holidays.html","National Holidays","reports.read"],["pos.html","POS","pos.open"],["inventory.html","Inventory","products.read"],["stock-adjustments.html","Stock Adjustments","stock.write"],["purchases.html","Purchases","purchases.read"],["customers.html","Customers","customers.read"],["sales.html","Sales","sales.read"],["debts.html","Debts","credit.read"],["expenses.html","Expenses","expenses.read"],["discounts.html","Discounts","discounts.read"],["payments.html","Payments","payments.read"],["transaction-verification.html","Verify M-Pesa","pos.mpesa.verify"],["returns.html","Returns","refunds.read"],["savings.html","Savings","savings.read"],["reports.html","Reports","reports.read"],["users.html","Users","users.read"],["settings.html","Settings","settings.read"],["control-room.html","Control Room","control_room.manage"],["messaging.html","Messaging","messaging.send"],["records-vault.html","Records Backup","records.backup"],["sync-center.html","Sync Status","settings.read"]];
+  const memberships=Array.isArray(window.__mtMemberships)?window.__mtMemberships:[];
+  const selected=localStorage.getItem("mt_supabase_company");
+  const member=memberships.find(m=>m.company_id===selected)||memberships[0]||null;
+  const owner=String(member?.role||"").toLowerCase()==="owner";
+  return links.filter(([, ,permission])=>!permission||owner||member?.permissions?.[permission]===true)
+    .map(([href,label]) => '<a '+(active===href?'aria-current="page" ':'')+'href="'+href+'">'+label+'</a>').join("");
 }
