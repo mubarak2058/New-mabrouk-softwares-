@@ -36,13 +36,13 @@ const brandStyles=document.createElement("link");brandStyles.rel="stylesheet";br
 if(!session&&!isLogin) redirectLogin();
 
 const pagePermission={
-  "dashboard.html":"reports.read","holidays.html":"reports.read","pos.html":"pos.open","inventory.html":"stock.read",
+  "index.html":"pos.open","dashboard.html":"reports.read","holidays.html":"reports.read","pos.html":"pos.open","inventory.html":"stock.read",
   "stock-adjustments.html":"stock.write","purchases.html":"purchases.read","customers.html":"customers.read",
   "sales.html":"sales.read","debts.html":"credit.read","expenses.html":"expenses.read",
-  "discounts.html":"discounts.read","payments.html":"payments.read","transaction-verification.html":"pos.mpesa.verify",
+  "discounts.html":"discounts.read","payments.html":"payments.read","payment-verification.html":"pos.mpesa.verify","transaction-verification.html":"pos.mpesa.verify",
   "returns.html":"refunds.read","savings.html":"savings.read","reports.html":"reports.read",
   "users.html":"users.read","settings.html":"settings.read","control-room.html":"control_room.manage",
-  "messaging.html":"control_room.manage","records-vault.html":"control_room.manage","sync-center.html":"control_room.manage"
+  "platform-control-room.html":"control_room.manage","messaging.html":"control_room.manage","records-vault.html":"control_room.manage","sync-center.html":"control_room.manage"
 };
 if(session&&!isLogin){
   try{
@@ -52,8 +52,13 @@ if(session&&!isLogin){
     window.__mtMemberships=data||[];
     activeMembership=(data||[]).find(m=>m.company_id===savedCompany)||(data||[])[0]||null;
     const required=pagePermission[page];
-    const allowed=!required||String(activeMembership?.role||"").toLowerCase()==="owner"||activeMembership?.permissions?.[required]===true;
-    if(!allowed)location.replace("./index.html?access=denied");
+    const isOwner=String(activeMembership?.role||"").toLowerCase()==="owner";
+    const allowed=!!activeMembership&&(!required||isOwner||activeMembership?.permissions?.[required]===true);
+    if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
+    // Filter every link to a protected module, including the POS top bar, side menu and dashboard shortcuts.
+    const canOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();const permission=pagePermission[file];return !permission||isOwner||activeMembership?.permissions?.[permission]===true;};
+    document.querySelectorAll("a[href]").forEach(link=>{if(!canOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
+
   }catch(error){
     console.warn("Access permission check failed:",error);
     if(page!=="index.html")location.replace("./login.html");
@@ -138,7 +143,7 @@ table{max-width:100%;border-collapse:collapse}
   const header=document.querySelector("header");
   if(header){header.insertBefore(toggle,header.firstChild);if(!isPOS)header.insertBefore(expand,toggle.nextSibling);}
   else{document.body.insertBefore(toggle,document.body.firstChild);if(!isPOS)document.body.insertBefore(expand,toggle.nextSibling);}
-  const visibleLinks=links.filter(([href])=>!pagePermission[href]||activeMembership?.role==="owner"||activeMembership?.permissions?.[pagePermission[href]]===true);
+  const visibleLinks=links.filter(([href])=>!pagePermission[href]||String(activeMembership?.role||"").toLowerCase()==="owner"||activeMembership?.permissions?.[pagePermission[href]]===true);
   const shade=document.createElement("div");shade.id="mtMenuShade";
   const drawer=document.createElement("aside");drawer.id="mtSideMenu";drawer.setAttribute("aria-label","Main navigation");
   drawer.innerHTML='<div class="mt-menu-head"><span class="mt-menu-title">MABROUK SOFTWARES</span><button class="mt-menu-close" type="button" aria-label="Close menu">×</button></div>'+
