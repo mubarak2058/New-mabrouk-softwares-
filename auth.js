@@ -344,7 +344,22 @@ document.addEventListener("click",async event=>{
   const link=event.target.closest("[data-logout]");
   if(!link)return;
   event.preventDefault();
-  await stopStaffPresence();
-  await supabase.auth.signOut();
-  location.replace("./login.html");
+  if(link.dataset.loggingOut==="true")return;
+  link.dataset.loggingOut="true";
+  const originalText=link.textContent;
+  link.textContent="Signing out…";
+  try{
+    try{await stopStaffPresence();}catch(presenceError){console.warn("Presence close failed during logout:",presenceError);}
+    const {error}=await supabase.auth.signOut({scope:"local"});
+    if(error)throw error;
+    const {data,error:sessionError}=await supabase.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(data?.session)throw new Error("Your session is still active. Please try signing out again.");
+    location.replace("./login.html?loggedout=1");
+  }catch(error){
+    console.error("Secure logout failed:",error);
+    link.dataset.loggingOut="false";
+    link.textContent=originalText;
+    alert("Logout could not be confirmed. Your account is still protected. Check your internet connection and try again. "+(error?.message||""));
+  }
 });
