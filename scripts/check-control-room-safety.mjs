@@ -25,7 +25,11 @@ const checks = [
   ["Cart is displayed directly below product search", pos.indexOf('id="cart"') > pos.indexOf('id="search"') && pos.indexOf('id="cart"') < pos.indexOf('id="products"')],
   ["Duplicate M-Pesa attempts are sent to the manager alert function", pos.includes('rpc("report_duplicate_mpesa_attempt"')],
   ["Customer invoice messages are queued and sent through the protected Edge Function", pos.includes('customer_message_outbox') && pos.includes('functions.invoke("send-customer-messages"')],
-  ["Audit log writes are restricted to guarded server-side functions", auditMigration.includes("revoke insert, update, delete") && auditMigration.includes("grant select on table public.audit_logs to authenticated")]
+  ["Audit log writes are restricted to guarded server-side functions", auditMigration.includes("revoke insert, update, delete") && auditMigration.includes("grant select on table public.audit_logs to authenticated")],
+  ["Cashiers are blocked from staff, settings and control-room pages even by direct URL", auth.includes("const cashierBlocked=isCashier&&cashierHiddenPages.has(page)") && auth.includes("!cashierBlocked") && auth.includes('"users.html","settings.html","control-room.html"')],
+  ["All signed-in staff receive a greeting using their profile name when available", auth.includes('from("profiles").select("full_name")') && auth.includes("Welcome to MABROUK")],
+  ["POS keeps a manual Print Receipt button and automatic printing after a completed sale", pos.includes('id="printReceipt"') && pos.includes("autoPrintWindow.print()") && !/Print Last Receipt/i.test(pos)],
+  ["Staff roles and individual permissions remain editable by the Owner", read("users.html").includes("data-role-save") && read("users.html").includes('rpc("update_company_member"')]
 ];
 
 let failed = 0;
