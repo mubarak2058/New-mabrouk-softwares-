@@ -173,9 +173,17 @@ table{max-width:100%;border-collapse:collapse}
 if(session&&!isLogin){
   const hour=Number(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Africa/Nairobi"}).format(new Date()));
   const salutation=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
+  let profileName="";
+  try{
+    const {data:staffProfile,error:profileError}=await supabase.from("profiles").select("full_name").eq("id",session.user.id).maybeSingle();
+    if(profileError)throw profileError;
+    profileName=String(staffProfile?.full_name||"").trim();
+  }catch(profileError){
+    console.warn("Personal greeting could not load the staff profile name:",profileError.message);
+  }
   const metadataName=session.user.user_metadata?.full_name||session.user.user_metadata?.name||"";
   const emailName=(session.user.email||"").split("@")[0].replace(/[._-]+/g," ").trim();
-  const displayName=(metadataName||emailName||"there").replace(/\b\w/g,ch=>ch.toUpperCase());
+  const displayName=(profileName||metadataName||emailName||"there").replace(/\b\w/g,ch=>ch.toUpperCase());
   const greeting=document.createElement("div");
   greeting.id="mtWelcomeGreeting";
   greeting.setAttribute("role","status");
