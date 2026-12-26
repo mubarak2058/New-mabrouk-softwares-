@@ -137,6 +137,28 @@ table{max-width:100%;border-collapse:collapse}
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
 }
 
+/* Friendly welcome greeting whenever a signed-in team member opens a page. */
+if(session&&!isLogin){
+  const hour=Number(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Africa/Nairobi"}).format(new Date()));
+  const salutation=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
+  const metadataName=session.user.user_metadata?.full_name||session.user.user_metadata?.name||"";
+  const emailName=(session.user.email||"").split("@")[0].replace(/[._-]+/g," ").trim();
+  const displayName=(metadataName||emailName||"there").replace(/\b\w/g,ch=>ch.toUpperCase());
+  const greeting=document.createElement("div");
+  greeting.id="mtWelcomeGreeting";
+  greeting.setAttribute("role","status");
+  greeting.setAttribute("aria-live","polite");
+  const safeName=String(displayName).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  greeting.innerHTML='<span class="mt-welcome-mark" aria-hidden="true">✦</span><span class="mt-welcome-copy"><strong>'+salutation+', '+safeName+'!</strong><small>Welcome to MABROUK TRADER’S. Wishing you a smooth and successful day.</small></span><button type="button" aria-label="Dismiss welcome message">×</button>';
+  const greetingStyle=document.createElement("style");
+  greetingStyle.textContent="#mtWelcomeGreeting{position:fixed;z-index:11980;top:12px;left:12px;right:12px;max-width:620px;margin:auto;display:flex;align-items:center;gap:12px;padding:13px 15px;background:#fff;color:#28191d;border:1px solid #f0c5ce;border-left:5px solid #c90024;border-radius:13px;box-shadow:0 9px 32px rgba(65,0,15,.16);font:14px Arial,sans-serif;animation:mtWelcomeIn .28s ease-out}#mtWelcomeGreeting .mt-welcome-mark{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#fff0f2;color:#c90024;font-size:21px}#mtWelcomeGreeting .mt-welcome-copy{flex:1;line-height:1.4}#mtWelcomeGreeting strong{display:block;color:#c90024;font-size:15px}#mtWelcomeGreeting small{display:block;color:#716469;margin-top:3px;font-size:12px}#mtWelcomeGreeting button{border:0;background:#fff0f2;color:#9e0020;border-radius:8px;padding:4px 10px;font-size:21px;cursor:pointer}@keyframes mtWelcomeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:480px){#mtWelcomeGreeting{top:7px;left:7px;right:7px;padding:10px 11px}#mtWelcomeGreeting small{font-size:11px}}@media(prefers-reduced-motion:reduce){#mtWelcomeGreeting{animation:none}}";
+  document.head.append(greetingStyle);
+  const mountGreeting=()=>{if(!document.body.contains(greeting))document.body.append(greeting);};
+  if(document.body)mountGreeting();else document.addEventListener("DOMContentLoaded",mountGreeting,{once:true});
+  greeting.querySelector("button").addEventListener("click",()=>greeting.remove());
+  window.setTimeout(()=>greeting.remove(),6500);
+}
+
 /* Automatic company-country holiday notice on every authenticated page. */
 if(session&&!isLogin&&activeMembership){
   (async()=>{
