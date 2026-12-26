@@ -1,44 +1,98 @@
 <!doctype html>
-<html lang="en"><head><style id="mt-access-gate">html:not(.mt-access-granted):not(.mt-public-page) body{visibility:hidden!important}html:not(.mt-access-granted):not(.mt-public-page){background:#fff}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Staff & Access Control | MABROUK SOFTWARES</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c90024">
+<title>Staff Management | MABROUK SOFTWARES</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#faf8f8;color:#25181b;font:14px Arial,sans-serif}.top{background:#c90024;color:white;padding:16px 20px;font-weight:900}.wrap{max-width:1350px;margin:auto;padding:18px}nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}nav a{color:#ad0020;text-decoration:none;font-weight:700;padding:8px;border-radius:6px}nav a[aria-current=page]{background:#ffe9ed}.panel{background:white;border:1px solid #eadfe1;border-radius:11px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.field label{display:block;font-weight:700;font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;background:white}.btn{padding:10px 14px;background:#c90024;color:white;border:0;border-radius:7px;font-weight:700;cursor:pointer}.btn.alt{background:white;color:#333;border:1px solid #ddd}.btn:disabled{opacity:.5}.status{padding:11px;border-radius:7px;background:#fff0f2;margin:12px 0;color:#8f112b}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#fff0f2;border-radius:8px;padding:13px}.stat b{display:block;color:#c90024;font-size:21px;margin-top:6px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;font-size:13px}th{color:#75676a;background:#fffafa}.muted{color:#776d6f;font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap}.danger{background:#9c001d}.permission-panel{background:#fffafb;border:1px solid #f0dfe2;border-radius:9px;padding:13px;margin:5px 0 12px}.permission-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.permission-group{border:1px solid #eee;border-radius:8px;padding:11px;background:white}.permission-group h4{margin:0 0 9px;color:#9e0925}.permission-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid #f5eeee;font-size:12px}.permission-item input{margin:1px 0 0;accent-color:#c90024}.owner-note{background:#fff0f2;padding:10px;border-radius:8px;margin:10px 0;color:#87001d;font-size:12px}
-.presence-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.presence-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.presence-dot.online{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}
-.presence-dot.offline{background:#9ca3af}
+*{box-sizing:border-box}
+body{margin:0;background:#fff8f9;color:#24171a;font:14px Arial,sans-serif}
+.top{min-height:58px;background:#c90024;color:#fff;padding:15px 18px;font-weight:900;font-size:17px;display:flex;align-items:center;gap:12px}
+.wrap{max-width:1350px;margin:auto;padding:18px}
+h1{font-size:23px;margin:8px 0}
+h2{font-size:17px;margin:0 0 12px}
+.muted{color:#776d70;font-size:12px;line-height:1.5}
+.status{padding:11px 13px;border-radius:8px;background:#fff0f2;margin:12px 0;color:#8f112b;line-height:1.5}
+.status.good{background:#edf9f0;color:#176b36}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat,.panel{background:#fff;border:1px solid #eee1e4;border-radius:11px;box-shadow:0 3px 12px #35000b08}
+.stat{padding:13px}.stat span{display:block;color:#776d70;font-size:12px}.stat b{display:block;color:#c90024;font-size:22px;margin-top:7px}
+.panel{padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.field label{display:block;font-weight:700;font-size:12px;margin-bottom:6px}
+.field input,.field select,.actions select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#24171a}
+.btn{padding:10px 14px;background:#c90024;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+.btn.alt{background:#fff;color:#9d0020;border:1px solid #e8bdc5}
+.btn.danger{background:#9c001d}
+.btn:disabled{opacity:.55;cursor:wait}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #f0e8ea;font-size:13px;vertical-align:top}
+th{background:#fff4f6;color:#7b3545;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.actions select{width:auto;min-width:145px}
+.owner-note{background:#fff0f2;padding:11px;border-radius:8px;margin:10px 0;color:#87001d;font-size:12px;line-height:1.5}
+.permission-panel{background:#fffafb;border:1px solid #f0dfe2;border-radius:9px;padding:13px;margin:8px 0}
+.permission-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.permission-group{border:1px solid #eee;border-radius:8px;padding:11px;background:#fff}
+.permission-group h4{margin:0 0 9px;color:#9e0925}
+.permission-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid #f5eeee;font-size:12px}
+.permission-item input{margin:1px 0 0;accent-color:#c90024}
+details summary{cursor:pointer;color:#9e0925}
 .presence-status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:800}
 .presence-status.online{background:#e7f8ed;color:#176b36}
 .presence-status.offline{background:#f1f1f1;color:#666}
-#presenceRows td{vertical-align:middle}
-
-@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.permission-groups{grid-template-columns:1fr}.wrap{padding:12px}}@media(max-width:420px){.grid{grid-template-columns:1fr}}
-</style><script type="module" src="./auth.js"></script></head>
-<body><header class="top">MABROUK SOFTWARES · STAFF & ACCESS CONTROL</header>
-<main class="wrap"><nav id="nav"></nav><h1>Staff management & permissions</h1>
-<p class="muted">Choose exactly what each staff member can open, view, create, edit, approve, or manage.</p>
-<div class="status" id="status">Loading…</div>
-<div class="stats"><div class="stat">Team members<b id="count">0</b></div><div class="stat">Active<b id="active">0</b></div><div class="stat">Suspended<b id="suspended">0</b></div><div class="stat">My role<b id="myrole">—</b></div></div>
-<section class="panel"><h2>Create staff account</h2><div class="grid">
-<div class="field"><label>Full name</label><input id="name" autocomplete="name"></div>
-<div class="field"><label>Email address *</label><input id="email" type="email" required autocomplete="email"></div>
-<div class="field"><label>Role label</label><select id="role"><option value="cashier">Cashier</option><option value="stock_controller">Stock controller</option><option value="accountant">Accountant</option><option value="manager">Manager</option><option value="admin">Administrator (Owner controls access)</option></select></div>
-</div><p class="muted">New accounts receive no permissions until you grant them below. The role is only a job title; it does not automatically unlock features.</p>
-<button class="btn" id="create">Create account & send email</button></section>
-<section class="panel"><h2>Company team and access controls</h2>
-<div class="owner-note"><b>Owner protection:</b> Your Owner account has full access and cannot be suspended or edited here. Only the Owner can grant or change permissions. All other accounts start with access denied.</div>
-<div class="tablewrap"><table><thead><tr><th>Staff member</th><th>Role</th><th>Status</th><th>Access controls</th></tr></thead><tbody id="rows"></tbody></table></div>
-</section>
-<section class="panel" id="presencePanel">
- <div class="presence-head"><div><h2 style="margin:0 0 6px">Live staff monitor</h2><p class="muted" style="margin:0">Shows active sessions from phones and computers. Refreshes automatically every 15 seconds.</p></div><div class="stat">Online now<b id="presenceOnline">0</b></div></div>
- <div class="tablewrap" style="margin-top:14px"><table style="min-width:760px"><thead><tr><th>Status</th><th>Staff member</th><th>Device</th><th>Active page</th><th>Session duration</th><th>Last seen</th></tr></thead><tbody id="presenceRows"><tr><td colspan="6">Loading staff activity…</td></tr></tbody></table></div>
- <p class="muted" style="margin:10px 0 0">A staff member is shown as online when their browser has checked in within the last 75 seconds. Closing a tab or losing connection may take up to 75 seconds to show as offline.</p>
-</section></main>
+.presence-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.presence-dot.online{background:#16a34a}.presence-dot.offline{background:#9ca3af}
+@media(max-width:700px){.wrap{padding:12px}.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.permission-groups{grid-template-columns:1fr}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.top{font-size:15px}.panel{padding:13px}}
+</style>
+<script type="module" src="./auth.js?v=staff-reload-20261226"></script>
+</head>
+<body>
+<header class="top">MABROUK SOFTWARES · STAFF MANAGEMENT</header>
+<main class="wrap">
+ <div class="panel-head"><div><h1>Staff management & permissions</h1><p class="muted">Manage team accounts, assign roles and control exactly which parts of the business each person can use.</p></div><button class="btn alt" id="refresh">Refresh staff</button></div>
+ <div class="status" id="status" role="status">Connecting to your company…</div>
+ <p class="muted" id="companyLabel"></p>
+ <div class="stats">
+  <div class="stat"><span>Team members</span><b id="count">—</b></div>
+  <div class="stat"><span>Active</span><b id="active">—</b></div>
+  <div class="stat"><span>Suspended</span><b id="suspended">—</b></div>
+  <div class="stat"><span>My role</span><b id="myrole">—</b></div>
+ </div>
+ <section class="panel">
+  <h2>Create staff account</h2>
+  <div class="grid">
+   <div class="field"><label for="name">Full name</label><input id="name" autocomplete="name" placeholder="Staff member's full name"></div>
+   <div class="field"><label for="email">Email address *</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
+   <div class="field"><label for="role">Role label</label><select id="role"><option value="cashier">Cashier</option><option value="stock_controller">Stock controller</option><option value="accountant">Accountant</option><option value="manager">Manager</option><option value="admin">Administrator</option></select></div>
+  </div>
+  <p class="muted">The invitation email directs the staff member to set up their sign-in. New accounts start with access denied until you grant permissions below.</p>
+  <button class="btn" id="create">Create account & send email</button>
+ </section>
+ <section class="panel">
+  <h2>Company team and access controls</h2>
+  <div class="owner-note"><b>Owner protection:</b> The Owner has full access and cannot be suspended, edited or deleted from this page. Only the Owner can grant or change staff permissions.</div>
+  <div class="tablewrap"><table><thead><tr><th>Staff member</th><th>Role</th><th>Status</th><th>Access controls</th></tr></thead><tbody id="rows"><tr><td colspan="4">Loading team…</td></tr></tbody></table></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><div><h2 style="margin-bottom:5px">Live staff monitor</h2><p class="muted" style="margin:0">Shows active staff sessions from phones and computers. Refreshes automatically every 15 seconds.</p></div><div class="stat"><span>Online now</span><b id="presenceOnline">—</b></div></div>
+  <div class="tablewrap" style="margin-top:14px"><table style="min-width:760px"><thead><tr><th>Status</th><th>Staff member</th><th>Device</th><th>Active page</th><th>Session duration</th><th>Last seen</th></tr></thead><tbody id="presenceRows"><tr><td colspan="6">Loading staff activity…</td></tr></tbody></table></div>
+  <p class="muted">A staff member is online when their browser has checked in within the last 75 seconds. Closing a tab or losing connection may take up to 75 seconds to show as offline.</p>
+ </section>
+</main>
 <script type="module">
-import{getWorkspace,supabase,esc,nav,showStatus}from"./workspace.js";
-const $=id=>document.getElementById(id);
-$("nav").innerHTML=nav("users.html");
-const GROUPS=[
+import { supabase } from "./supabase.js";
+const $ = id => document.getElementById(id);
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const timeout = (promise, label) => {
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out. Please refresh and try again.")),12000);})]).finally(()=>clearTimeout(timer));
+};
+const GROUPS = [
  {title:"POS access & sales",items:[["pos.open","Open POS"],["sales.read","View sales history"],["sales.write","Create or edit sales records"],["pos.sales.read","View POS sales"],["pos.sales.create","Complete sales"],["pos.prices.view","View selling prices"],["pos.prices.change","Change selling prices"],["pos.discount.apply","Apply discounts at checkout"],["pos.discount.approve","Approve special discounts"],["pos.refund.request","Request refunds"],["pos.refund.approve","Approve refunds"],["pos.receipts.print","Print receipts"],["pos.receipts.reprint","Reprint old receipts"],["pos.till.open","Open cash till"],["pos.till.close","Close cash till"],["pos.till.view_totals","View till totals"]]},
  {title:"POS payment methods",items:[["pos.payment.cash","Accept cash"],["pos.payment.mpesa","Accept M-Pesa"],["pos.payment.card","Accept card"],["pos.payment.bank","Accept bank payments"],["pos.payment.split","Use split payments"],["pos.payment.credit","Sell on customer credit"],["pos.payment.other","Use other payment methods"],["pos.mpesa.verify","Verify M-Pesa transactions"]]},
  {title:"Products & stock",items:[["products.read","View products"],["products.write","Add or edit products"],["stock.read","View stock levels"],["stock.write","Adjust stock"],["stock.approve","Approve stock adjustments"],["purchases.read","View purchases"],["purchases.write","Create or edit purchases"],["suppliers.read","View suppliers"],["suppliers.write","Add or edit suppliers"]]},
@@ -47,24 +101,54 @@ const GROUPS=[
  {title:"Reports & expenses",items:[["reports.read","View reports"],["reports.sales","View sales reports"],["reports.profits","View profit reports"],["reports.costs","View costs"],["reports.write","Manage report records"],["expenses.read","View expenses"],["expenses.write","Add or edit expenses"]]},
  {title:"Staff, settings & records",items:[["users.read","View staff directory"],["settings.read","View settings"],["settings.write","Change settings"],["records.backup","Create backups"],["records.restore","Restore backups"],["messaging.send","Send customer messages"],["control_room.manage","Use Control Room"]]}
 ];
-const ALL_KEYS=GROUPS.flatMap(g=>g.items.map(x=>x[0]));
-let w,members=[],profiles=[];
-function render(){
- $("count").textContent=members.length;$("active").textContent=members.filter(m=>m.status==="active").length;
- $("suspended").textContent=members.filter(m=>m.status==="suspended").length;$("myrole").textContent=w.member?.role||"—";
- const owner=w.member?.role==="owner";
- $("rows").innerHTML=members.map(m=>{
-  const p=profiles.find(x=>x.id===m.user_id)||{},isOwner=m.role==="owner";
-  const identity="<b>"+esc(p.full_name||"Team member")+"</b><br><span class='muted'>"+esc(p.email||"Staff account")+"</span>";
-  if(isOwner)return "<tr><td>"+identity+"</td><td>Owner</td><td>Protected</td><td><b>Full access</b></td></tr>";
-  const controls=owner?
-   "<details><summary><b>Set permissions</b> · "+ALL_KEYS.filter(k=>m.permissions?.[k]===true).length+" allowed</summary><div class='permission-panel'><p class='muted'>Tick only the features this person is allowed to use. Unticked permissions are denied. Save permissions when finished. Some advanced till, reprint and approval controls are prepared for the next workflow update.</p><div class='permission-groups'>"+GROUPS.map(g=>"<div class='permission-group'><h4>"+esc(g.title)+"</h4>"+g.items.map(([key,label])=>"<label class='permission-item'><input type='checkbox' data-perm='"+key+"' data-member='"+m.id+"' "+(m.permissions?.[key]===true?"checked":"")+"><span>"+esc(label)+"</span></label>").join("")+"</div>").join("")+"</div><div class='actions' style='margin-top:12px'><button class='btn' data-save='"+m.id+"'>Save permissions</button><button class='btn alt' data-alloff='"+m.id+"'>Deny all</button></div></div></details><div class='actions' style='margin-top:8px'><select data-role='"+m.id+"'><option value='cashier' "+(m.role==="cashier"?"selected":"")+">Cashier</option><option value='stock_controller' "+(m.role==="stock_controller"?"selected":"")+">Stock controller</option><option value='accountant' "+(m.role==="accountant"?"selected":"")+">Accountant</option><option value='manager' "+(m.role==="manager"?"selected":"")+">Manager</option><option value='admin' "+(m.role==="admin"?"selected":"")+">Administrator (Owner controls access)</option></select><button class='btn alt' data-role-save='"+m.id+"'>Save role</button><button class='btn "+(m.status==="active"?"danger":"")+"' data-toggle='"+m.id+"'>"+(m.status==="active"?"Suspend":"Activate")+"</button><button class='btn alt' data-remove='"+m.id+"'>Remove from company</button><button class='btn danger' data-delete-account='"+m.id+"'>Delete login account</button></div>":
-   "<span class='muted'>Only the Owner can change access.</span>";
-  return "<tr><td>"+identity+"</td><td>"+esc(m.role)+"</td><td>"+esc(m.status)+"</td><td>"+controls+"</td></tr>";
- }).join("")||"<tr><td colspan='4'>No team members found.</td></tr>";
+const ALL_KEYS = GROUPS.flatMap(group => group.items.map(item => item[0]));
+let user=null, company=null, myMembership=null, members=[], profiles=[];
+let presenceBusy=false, teamBusy=false;
+function setStatus(message,good=false){$("status").textContent=message;$("status").classList.toggle("good",good);}
+function formatRole(role){return ({owner:"Owner",admin:"Administrator",manager:"Manager",cashier:"Cashier",stock_controller:"Stock controller",accountant:"Accountant"})[role]||String(role||"Staff");}
+function profileFor(id){return profiles.find(profile=>profile.id===id)||{};}
+function renderTeam(){
+ $("count").textContent=members.length;
+ $("active").textContent=members.filter(member=>member.status==="active").length;
+ $("suspended").textContent=members.filter(member=>member.status==="suspended").length;
+ $("myrole").textContent=formatRole(myMembership?.role);
+ const isOwner=myMembership?.role==="owner";
+ $("create").disabled=!isOwner;
+ $("rows").innerHTML=members.map(member=>{
+  const profile=profileFor(member.user_id);
+  const identity="<b>"+escapeHtml(profile.full_name||profile.email||"Team member")+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span>";
+  if(member.role==="owner")return "<tr><td>"+identity+"</td><td>Owner</td><td>Protected</td><td><b>Full access</b></td></tr>";
+  let controls="<span class='muted'>Only the Owner can change access.</span>";
+  if(isOwner){
+   const permissionCount=ALL_KEYS.filter(key=>member.permissions?.[key]===true).length;
+   const groups=GROUPS.map(group=>"<div class='permission-group'><h4>"+escapeHtml(group.title)+"</h4>"+group.items.map(([key,label])=>"<label class='permission-item'><input type='checkbox' data-perm='"+key+"' data-member='"+member.id+"' "+(member.permissions?.[key]===true?"checked":"")+"><span>"+escapeHtml(label)+"</span></label>").join("")+"</div>").join("");
+   controls="<details><summary><b>Set permissions</b> · "+permissionCount+" allowed</summary><div class='permission-panel'><p class='muted'>Select the features this person may use. Unticked features remain denied. Save when finished.</p><div class='permission-groups'>"+groups+"</div><div class='actions'><button class='btn' data-save='"+member.id+"'>Save permissions</button><button class='btn alt' data-alloff='"+member.id+"'>Deny all</button></div></div></details><div class='actions'><select data-role='"+member.id+"'><option value='cashier' "+(member.role==="cashier"?"selected":"")+">Cashier</option><option value='stock_controller' "+(member.role==="stock_controller"?"selected":"")+">Stock controller</option><option value='accountant' "+(member.role==="accountant"?"selected":"")+">Accountant</option><option value='manager' "+(member.role==="manager"?"selected":"")+">Manager</option><option value='admin' "+(member.role==="admin"?"selected":"")+">Administrator</option></select><button class='btn alt' data-role-save='"+member.id+"'>Save role</button><button class='btn "+(member.status==="active"?"danger":"alt")+"' data-toggle='"+member.id+"'>"+(member.status==="active"?"Suspend":"Activate")+"</button><button class='btn alt' data-remove='"+member.id+"'>Remove from company</button><button class='btn danger' data-delete-account='"+member.id+"'>Delete login</button></div>";
+  }
+  return "<tr><td>"+identity+"</td><td>"+escapeHtml(formatRole(member.role))+"</td><td>"+escapeHtml(member.status)+"</td><td>"+controls+"</td></tr>";
+ }).join("")||"<tr><td colspan='4'>No team members found for this company.</td></tr>";
 }
-let presenceBusy=false;
-function elapsedLabel(ms){
+async function loadTeam(){
+ if(teamBusy||!company)return;
+ teamBusy=true;
+ try{
+  const result=await timeout(supabase.from("company_memberships").select("id,user_id,role,status,permissions,created_at").eq("company_id",company.id).order("created_at"),"Staff directory");
+  if(result.error)throw result.error;
+  members=result.data||[];
+  const ids=[...new Set(members.map(member=>member.user_id).filter(Boolean))];
+  if(ids.length){
+   const profileResult=await timeout(supabase.from("profiles").select("id,full_name,email,phone").in("id",ids),"Staff profiles");
+   if(profileResult.error)throw profileResult.error;
+   profiles=profileResult.data||[];
+  }else profiles=[];
+  renderTeam();
+  setStatus("Staff directory loaded successfully for "+company.name+".",true);
+  loadPresence();
+ }catch(error){
+  setStatus("Staff list could not load: "+(error.message||"Unknown error"));
+  $("rows").innerHTML="<tr><td colspan='4'>"+escapeHtml(error.message||"Unable to load staff.")+"</td></tr>";
+ }finally{teamBusy=false}
+}
+function durationLabel(ms){
  const seconds=Math.max(0,Math.floor(ms/1000));
  if(seconds<60)return seconds+" sec";
  const minutes=Math.floor(seconds/60);
@@ -73,110 +157,136 @@ function elapsedLabel(ms){
  if(hours<24)return hours+" hr "+(minutes%60)+" min";
  return Math.floor(hours/24)+" day "+(hours%24)+" hr";
 }
-function lastSeenLabel(value){
- const age=Math.max(0,Date.now()-new Date(value).getTime());
- if(age<10000)return "Just now";
- return elapsedLabel(age)+" ago";
-}
 function renderPresence(rows){
  const now=Date.now();
- const activeMembers=new Set(members.filter(m=>m.status==="active").map(m=>m.user_id));
- const visible=(rows||[]).filter(p=>activeMembers.has(p.user_id));
- const online=visible.filter(p=>now-new Date(p.last_seen).getTime()<=75000);
- $("presenceOnline").textContent=String(new Set(online.map(p=>p.user_id)).size);
- $("presenceRows").innerHTML=visible.length?visible.map(p=>{
-  const person=profiles.find(x=>x.id===p.user_id)||{};
-  const name=person.full_name||person.email||"Staff member";
-  const isOnline=now-new Date(p.last_seen).getTime()<=75000;
-  const sessionAge=Math.max(0,now-new Date(p.session_started_at).getTime());
-  return "<tr><td><span class='presence-status "+(isOnline?"online":"offline")+""><span class='presence-dot "+(isOnline?"online":"offline")+"'></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td><td><b>"+esc(name)+"</b><br><span class='muted'>"+esc(person.email||"")+"</span></td><td>"+esc(p.device_label||"Unknown device")+"</td><td>"+esc(p.active_page||"Other")+"</td><td>"+elapsedLabel(sessionAge)+"</td><td>"+lastSeenLabel(p.last_seen)+"</td></tr>";
+ const activeIds=new Set(members.filter(member=>member.status==="active").map(member=>member.user_id));
+ const visible=(rows||[]).filter(row=>activeIds.has(row.user_id));
+ const online=visible.filter(row=>now-new Date(row.last_seen).getTime()<=75000);
+ $("presenceOnline").textContent=String(new Set(online.map(row=>row.user_id)).size);
+ $("presenceRows").innerHTML=visible.length?visible.map(row=>{
+  const profile=profileFor(row.user_id);
+  const isOnline=now-new Date(row.last_seen).getTime()<=75000;
+  return "<tr><td><span class='presence-status "+(isOnline?"online":"offline")+""><span class='presence-dot "+(isOnline?"online":"offline")+""></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td><td><b>"+escapeHtml(profile.full_name||profile.email||"Staff member")+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span></td><td>"+escapeHtml(row.device_label||"Unknown device")+"</td><td>"+escapeHtml(row.active_page||"Other")+"</td><td>"+durationLabel(now-new Date(row.session_started_at).getTime())+"</td><td>"+durationLabel(now-new Date(row.last_seen).getTime())+" ago</td></tr>";
  }).join(""):"<tr><td colspan='6'>No staff activity recorded in the last 24 hours.</td></tr>";
 }
 async function loadPresence(){
- if(presenceBusy||!w?.company?.id)return;
+ if(presenceBusy||!company)return;
  presenceBusy=true;
  try{
   const since=new Date(Date.now()-24*60*60*1000).toISOString();
-  const{data,error}=await supabase.from("staff_presence").select("id,user_id,session_started_at,last_seen,active_page,device_label").eq("company_id",w.company.id).gt("last_seen",since).order("last_seen",{ascending:false}).limit(150);
-  if(error)throw error;
-  renderPresence(data||[]);
+  const result=await timeout(supabase.from("staff_presence").select("id,user_id,session_started_at,last_seen,active_page,device_label").eq("company_id",company.id).gt("last_seen",since).order("last_seen",{ascending:false}).limit(150),"Live staff monitor");
+  if(result.error)throw result.error;
+  renderPresence(result.data||[]);
  }catch(error){
-  $("presenceRows").innerHTML="<tr><td colspan='6'>Live staff monitoring is unavailable: "+esc(error.message||"Unable to load activity.")+"</td></tr>";
   $("presenceOnline").textContent="—";
-  console.warn("Live staff monitor failed:",error);
+  $("presenceRows").innerHTML="<tr><td colspan='6'>Live monitoring is unavailable: "+escapeHtml(error.message||"Unable to load activity.")+"</td></tr>";
  }finally{presenceBusy=false}
 }
-async function load(){
- const{data,error}=await supabase.from("company_memberships").select("id,user_id,role,status,permissions,created_at").eq("company_id",w.company.id).order("created_at");
- if(error)throw error;members=data||[];const ids=members.map(m=>m.user_id);
- if(ids.length){const p=await supabase.from("profiles").select("id,full_name,email,phone").in("id",ids);if(p.error)throw p.error;profiles=p.data||[]}
- render();
- await loadPresence();
+async function boot(){
+ const auth=await timeout(supabase.auth.getUser(),"Sign-in check");
+ if(auth.error)throw auth.error;
+ user=auth.data?.user;
+ if(!user){location.replace("./login.html");return;}
+ const membershipResult=await timeout(supabase.from("company_memberships").select("id,company_id,role,status,permissions,created_at").eq("user_id",user.id).eq("status","active").order("created_at"),"Company access check");
+ if(membershipResult.error)throw membershipResult.error;
+ const memberships=membershipResult.data||[];
+ if(!memberships.length){setStatus("This login has no active company membership. Ask the platform owner to restore access.");return;}
+ const savedCompany=localStorage.getItem("mt_supabase_company");
+ myMembership=memberships.find(item=>item.company_id===savedCompany)||memberships[0];
+ const companyResult=await timeout(supabase.from("companies").select("id,name,currency,status").eq("id",myMembership.company_id).maybeSingle(),"Company details");
+ if(companyResult.error)throw companyResult.error;
+ company=companyResult.data;
+ if(!company||company.status!=="active"){setStatus("Your company workspace is unavailable or suspended. Contact the platform owner.");return;}
+ localStorage.setItem("mt_supabase_company",company.id);
+ $("companyLabel").textContent="Company: "+company.name;
+ await loadTeam();
+ if(myMembership.role!=="owner")setStatus("Staff directory loaded. Only the Owner can create accounts or change access.",true);
 }
-async function saveMember(m,role,status,permissions){
- const{error}=await supabase.rpc("update_company_member",{p_company_id:w.company.id,p_member_id:m.id,p_role:role,p_status:status,p_permissions:permissions});
- if(error)throw error;
-}
-$("create").onclick=async()=>{
- if(w.member?.role!=="owner")return showStatus("status","Only the Owner can create staff accounts.");
- const email=$("email").value.trim().toLowerCase();if(!email)return showStatus("status","Enter a valid email address.");
- const b=$("create");b.disabled=true;
- try{const{data,error}=await supabase.functions.invoke("create-staff-account",{body:{company_id:w.company.id,email,full_name:$("name").value.trim(),role:$("role").value,redirect_to:location.origin+location.pathname.replace("users.html","login.html")}});
- if(error)throw error;if(data?.error)throw new Error(data.error);$("email").value="";$("name").value="";await load();showStatus("status",data?.message||"Staff account created. All permissions start denied.",true)}
- catch(e){showStatus("status","Staff account not created: "+e.message)}finally{b.disabled=false}
-};
- $("rows").onclick=async e=>{
- const deleteAccount=e.target.closest("[data-delete-account]");
- if(deleteAccount){
-  const m=members.find(x=>x.id===deleteAccount.dataset.deleteAccount);
-  if(!m||w.member?.role!=="owner")return;
-  const p=profiles.find(x=>x.id===m.user_id)||{};
-  const label=p.full_name||p.email||"this staff member";
-  if(m.role==="owner")return showStatus("status","Owner accounts are protected. Transfer ownership first.");
-  if(!confirm("PERMANENTLY delete the login account for "+label+"? Their sign-in will stop and their company memberships will be removed. Sales, receipts, payments and other business records will be retained with staff-name snapshots. This cannot be undone."))return;
-  deleteAccount.disabled=true;
-  try{
-   const{data,error}=await supabase.functions.invoke("delete-staff-account",{body:{company_id:w.company.id,member_id:m.id}});
-   if(error)throw error;
-   if(data?.error)throw new Error(data.error);
-   await load();
-   showStatus("status",data?.message||"Login account deleted. Historical records were preserved.",true);
-  }catch(err){showStatus("status","Account was not deleted: "+err.message);deleteAccount.disabled=false}
-  return;
- }
- const remove=e.target.closest("[data-remove]");
- if(remove){
-  const m=members.find(x=>x.id===remove.dataset.remove);
-  if(!m||w.member?.role!=="owner")return;
-  const p=profiles.find(x=>x.id===m.user_id)||{};
-  const label=p.full_name||p.email||"this staff member";
-  if(!confirm("Remove "+label+" from this company? They will lose access to this company's workspace. Historical sales and records will be kept. Their global login account will NOT be deleted."))return;
-  remove.disabled=true;
-  try{
-   const{error}=await supabase.rpc("remove_company_member",{p_company_id:w.company.id,p_member_id:m.id});
-   if(error)throw error;
-   await load();
-   showStatus("status",label+" was removed from this company. Historical records were preserved.",true);
-  }catch(err){showStatus("status","Could not remove staff member: "+err.message);remove.disabled=false}
-  return;
- }
- const toggle=e.target.closest("[data-toggle]");
- if(toggle){const m=members.find(x=>x.id===toggle.dataset.toggle);if(!m||w.member?.role!=="owner")return;
-  const status=m.status==="active"?"suspended":"active";if(!confirm("Change this staff account to "+status+"?"))return;
-  try{await saveMember(m,m.role,status,m.permissions||{});await load();showStatus("status","Staff access updated.",true)}catch(err){showStatus("status",err.message)}return}
- const alloff=e.target.closest("[data-alloff]");
- if(alloff){document.querySelectorAll("input[data-member='"+alloff.dataset.alloff+"']").forEach(x=>x.checked=false);return}
- const save=e.target.closest("[data-save]");
- if(save){const m=members.find(x=>x.id===save.dataset.save);if(!m||w.member?.role!=="owner")return;
-  const permissions={};document.querySelectorAll("input[data-member='"+m.id+"']").forEach(x=>permissions[x.dataset.perm]=x.checked);
-  save.disabled=true;try{await saveMember(m,m.role,m.status,permissions);await load();showStatus("status","Permissions saved. Unchecked features are denied.",true)}catch(err){showStatus("status","Permissions not saved: "+err.message)}finally{save.disabled=false}return}
- const roleSave=e.target.closest("[data-role-save]");
- if(roleSave){const m=members.find(x=>x.id===roleSave.dataset.roleSave);if(!m||w.member?.role!=="owner")return;
-  const role=document.querySelector("[data-role='"+m.id+"']").value;
-  try{await saveMember(m,role,m.status,m.permissions||{});await load();showStatus("status","Staff role updated. Existing permissions were preserved.",true)}catch(err){showStatus("status","Role not changed: "+err.message)}
- }
-};
-try{w=await getWorkspace();if(!w.company)showStatus("status","Create a company on Home first.");else{await load();showStatus("status",w.member?.role==="owner"?"Owner control active. Staff access is denied unless you allow it.":"You can view the staff directory, but only the Owner can change permissions.",true);if(w.member?.role!=="owner")$("create").disabled=true}}
-catch(e){showStatus("status",e.message)}
-if(w?.company)setInterval(loadPresence,15000);
-</script></body></html>
+$("create").addEventListener("click",async()=>{
+ if(myMembership?.role!=="owner")return setStatus("Only the Owner can create staff accounts.");
+ const email=$("email").value.trim().toLowerCase();
+ if(!email||!$("email").checkValidity())return setStatus("Enter a valid staff email address.");
+ const button=$("create");button.disabled=true;
+ try{
+  const result=await timeout(supabase.functions.invoke("create-staff-account",{body:{company_id:company.id,email,full_name:$("name").value.trim(),role:$("role").value,redirect_to:location.origin+location.pathname.replace("users.html","login.html")}}),"Create staff account");
+  if(result.error)throw result.error;
+  if(result.data?.error)throw new Error(result.data.error);
+  $("email").value="";$("name").value="";
+  await loadTeam();
+  setStatus(result.data?.message||"Staff invitation created. All permissions start denied.",true);
+ }catch(error){setStatus("Staff account was not created: "+(error.message||"Unknown error"));}
+ finally{button.disabled=false;}
+});
+$("rows").addEventListener("click",async event=>{
+ const deleteButton=event.target.closest("[data-delete-account]");
+ const removeButton=event.target.closest("[data-remove]");
+ const toggleButton=event.target.closest("[data-toggle]");
+ const saveButton=event.target.closest("[data-save]");
+ const denyButton=event.target.closest("[data-alloff]");
+ const roleButton=event.target.closest("[data-role-save]");
+ if(myMembership?.role!=="owner")return;
+ try{
+  if(deleteButton){
+   const member=members.find(item=>item.id===deleteButton.dataset.deleteAccount);
+   if(!member||member.role==="owner")return;
+   const profile=profileFor(member.user_id);
+   const label=profile.full_name||profile.email||"this staff member";
+   if(!confirm("Permanently delete the login account for "+label+"? Historical sales and business records will be retained. This cannot be undone."))return;
+   deleteButton.disabled=true;
+   const result=await timeout(supabase.functions.invoke("delete-staff-account",{body:{company_id:company.id,member_id:member.id}}),"Delete staff login");
+   if(result.error)throw result.error;
+   if(result.data?.error)throw new Error(result.data.error);
+   await loadTeam();setStatus(result.data?.message||"Staff login deleted. Historical records were preserved.",true);return;
+  }
+  if(removeButton){
+   const member=members.find(item=>item.id===removeButton.dataset.remove);
+   if(!member||member.role==="owner")return;
+   const profile=profileFor(member.user_id);
+   if(!confirm("Remove "+(profile.full_name||profile.email||"this staff member")+" from this company? Their login account and historical business records will be kept."))return;
+   removeButton.disabled=true;
+   const result=await timeout(supabase.rpc("remove_company_member",{p_company_id:company.id,p_member_id:member.id}),"Remove staff member");
+   if(result.error)throw result.error;
+   await loadTeam();setStatus("Staff member removed from this company. Historical records were preserved.",true);return;
+  }
+  if(toggleButton){
+   const member=members.find(item=>item.id===toggleButton.dataset.toggle);
+   if(!member||member.role==="owner")return;
+   const nextStatus=member.status==="active"?"suspended":"active";
+   if(!confirm("Change this staff account to "+nextStatus+"?"))return;
+   const result=await timeout(supabase.rpc("update_company_member",{p_company_id:company.id,p_member_id:member.id,p_role:member.role,p_status:nextStatus,p_permissions:member.permissions||{}}),"Update staff status");
+   if(result.error)throw result.error;
+   await loadTeam();setStatus("Staff status updated.",true);return;
+  }
+  if(denyButton){
+   document.querySelectorAll("input[data-member='"+denyButton.dataset.alloff+"']").forEach(input=>input.checked=false);
+   return;
+  }
+  if(saveButton){
+   const member=members.find(item=>item.id===saveButton.dataset.save);
+   if(!member||member.role==="owner")return;
+   const permissions={};
+   document.querySelectorAll("input[data-member='"+member.id+"']").forEach(input=>permissions[input.dataset.perm]=input.checked);
+   saveButton.disabled=true;
+   const result=await timeout(supabase.rpc("update_company_member",{p_company_id:company.id,p_member_id:member.id,p_role:member.role,p_status:member.status,p_permissions:permissions}),"Save staff permissions");
+   if(result.error)throw result.error;
+   await loadTeam();setStatus("Staff permissions saved.",true);return;
+  }
+  if(roleButton){
+   const member=members.find(item=>item.id===roleButton.dataset.roleSave);
+   if(!member||member.role==="owner")return;
+   const role=document.querySelector("[data-role='"+member.id+"']").value;
+   const result=await timeout(supabase.rpc("update_company_member",{p_company_id:company.id,p_member_id:member.id,p_role:role,p_status:member.status,p_permissions:member.permissions||{}}),"Save staff role");
+   if(result.error)throw result.error;
+   await loadTeam();setStatus("Staff role updated. Existing permissions were preserved.",true);
+  }
+ }catch(error){setStatus("Staff change failed: "+(error.message||"Unknown error"));}
+});
+$("refresh").addEventListener("click",async()=>{
+ await loadTeam();
+ if(company)await loadPresence();
+});
+try{await boot();}catch(error){console.error("Staff management load failed:",error);setStatus("Staff management could not connect: "+(error.message||"Unknown error")+". Refresh the page to retry.");}
+setInterval(()=>{if(company&&!document.hidden)loadPresence();},15000);
+</script>
+</body>
+</html>
