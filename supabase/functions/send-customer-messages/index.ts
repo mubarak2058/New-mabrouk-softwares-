@@ -68,6 +68,10 @@ Deno.serve(async (req: Request) => {
     userId = userData.user.id;
   }
 
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
   let body: { sale_id?: string };
   try {
     body = await req.json();
@@ -89,7 +93,7 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
     if (!membership) return json({ error: "Company access denied." }, 403);
 
-    const apiKey = (Deno.env.get("SOZURI_API_KEY") || "").trim();
+    const apiKey = (Deno.env.get("SOZURI_API_KEY") || "").trim().replace(/^Bearer\s+/i, "");
     const project = (
       Deno.env.get("SOZURI_PROJECT") ||
       Deno.env.get("SOZURI_PROJECT_NAME") ||
@@ -159,10 +163,6 @@ Deno.serve(async (req: Request) => {
 
   const saleId = String(body.sale_id || "").trim();
   if (!saleId) return json({ error: "sale_id is required." }, 400);
-
-  const admin = createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 
   const { data: sale, error: saleError } = await admin
     .from("sales")
