@@ -234,8 +234,81 @@ $("complete").onclick=async()=>{
 $("print").onclick=async()=>{if(!(await readPermission("pos.receipts.print")))return showStatus("status","Receipt printing is not allowed for this account.");if(!lastReceipt)return;const win=window.open("","_blank","width=420,height=650");if(!win)return showStatus("status","Allow pop-ups to print your receipt.");win.document.write("<!doctype html><html><head><title>Receipt</title><style>body{font:14px Arial;padding:16px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid #ddd}</style></head><body><h2>MABROUK TRADER'S</h2><p>"+esc(receiptHeader)+"</p><p>Invoice: "+esc(lastReceipt.invoice)+"<br>"+lastReceipt.date.toLocaleString("en-KE")+(lastReceipt.customer?"<br>Customer: "+esc(lastReceipt.customer):"")+" </p><table>"+lastReceipt.items.map(x=>"<tr><td>"+esc(x.name)+" × "+x.qty+"</td><td>"+money(x.qty*x.price)+"</td></tr>").join("")+"</table><p>Subtotal: "+money(lastReceipt.subtotal)+"<br>Discount: "+money(lastReceipt.discount)+"</p><h3>Total: "+money(lastReceipt.total)+"</h3><p>Payment: "+esc(lastReceipt.method.toUpperCase())+"<br>Paid: "+money(lastReceipt.paid)+(lastReceipt.pending>0?"<br>M-Pesa pending verification: "+money(lastReceipt.pending):"")+"<br>Change: "+money(lastReceipt.change)+"</p><p>"+esc(receiptFooter||"Thank you for shopping with us.")+"</p></body></html>");win.document.close();win.focus();win.print()};
 window.addEventListener("beforeunload",event=>{const hasPosWork=cart.length>0||$("customerName").value.trim()!==""||$("notes").value.trim()!==""||Number($("discount").value||0)>0;if(!hasPosWork)return;event.preventDefault();event.returnValue="";});
 function greetUser(){const hour=new Date().getHours();const greeting=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";const profileName=w?.user?.user_metadata?.full_name||w?.user?.user_metadata?.name||"";const firstName=String(profileName).trim().split(/\s+/)[0];$("welcomeText").textContent=greeting+(firstName?", "+firstName:"")+". Welcome to MABROUK TRADER’S POS Pro — ready for today’s sales?";}
-let welcomeSpeechStarted=false;function speakWelcome(){if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){showStatus("status","This browser does not support spoken greetings. Open POS in Chrome and enable Android text-to-speech.");return false}try{const synth=window.speechSynthesis;synth.cancel();const line=new SpeechSynthesisUtterance("السلام عليكم... أهلاً وسهلاً بكم في مبروك بي أو إس.");line.lang="ar-SA";line.rate=0.86;line.pitch=0.96;line.volume=1;const voices=synth.getVoices();const voice=voices.find(v=>/^ar-SA$/i.test(v.lang))||voices.find(v=>/^ar(-|$)/i.test(v.lang));if(voice)line.voice=voice;line.onstart=()=>{welcomeSpeechStarted=true;sessionStorage.setItem("mabrouk_welcome_spoken_v2","1");showStatus("status","Saudi Arabic welcome is playing.",true)};line.onend=()=>{welcomeSpeechStarted=false};line.onerror=event=>{welcomeSpeechStarted=false;console.warn("Welcome speech error:",event.error);showStatus("status","Arabic voice could not play. Check Android Text-to-speech and media volume.")};synth.speak(line);return true}catch(error){console.warn("Welcome voice unavailable:",error);showStatus("status","Could not start the welcome voice. Check phone sound settings.");return false}}
-let welcomeGestureSeen=false;const welcomeGesture=()=>{welcomeGestureSeen=true;if(!sessionStorage.getItem("mabrouk_welcome_spoken_v2"))speakWelcome();document.removeEventListener("pointerdown",welcomeGesture,true);document.removeEventListener("keydown",welcomeGesture,true)};document.addEventListener("pointerdown",welcomeGesture,true);document.addEventListener("keydown",welcomeGesture,true);function startWelcomeGreeting(){if(sessionStorage.getItem("mabrouk_welcome_spoken_v2")==="1")return;speakWelcome();if("speechSynthesis" in window)window.speechSynthesis.onvoiceschanged=()=>{if(welcomeGestureSeen&&!sessionStorage.getItem("mabrouk_welcome_spoken_v2"))speakWelcome()}}
-$("replayWelcome").textContent="🔊 Tap to hear Saudi welcome";$("replayWelcome").addEventListener("click",()=>{welcomeGestureSeen=true;speakWelcome()});
+let welcomeSpeechStarted=false;
+let welcomeGestureSeen=false;
+let welcomeVoiceRefreshBound=false;
+function selectArabicWelcomeVoice(voices){
+ const arabic=voices.filter(v=>/^ar(?:-|$)/i.test(v.lang||""));
+ if(!arabic.length)return null;
+ const score=v=>{
+  const name=(v.name||"").toLowerCase(),lang=(v.lang||"").toLowerCase();
+  let n=0;
+  if(lang==="ar-sa")n+=100;
+  if(/saudi|saudi arabia/.test(name))n+=80;
+  if(/google/.test(name))n+=35;
+  if(/enhanced|natural|premium/.test(name))n+=25;
+  if(/microsoft|online/.test(name))n+=10;
+  if(/compact|legacy/.test(name))n-=20;
+  return n;
+ };
+ return arabic.sort((a,b)=>score(b)-score(a))[0];
+}
+function speakWelcome(){
+ if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+  showStatus("status","Arabic voice is not supported in this browser. Use Chrome with an Arabic text-to-speech voice installed.");return false;
+ }
+ try{
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const line=new SpeechSynthesisUtterance("السلام عليكم ورحمة الله وبركاته. يا هلا ومرحبا بكم في مبروك بي أو إس.");
+  const voice=selectArabicWelcomeVoice(synth.getVoices());
+  if(voice){line.voice=voice;line.lang=voice.lang||"ar-SA";}
+  else line.lang="ar-SA";
+  line.rate=0.94;
+  line.pitch=0.92;
+  line.volume=1;
+  line.onstart=()=>{
+   welcomeSpeechStarted=true;
+   sessionStorage.setItem("mabrouk_welcome_spoken_v3","1");
+   const voiceName=voice?.name? " · "+voice.name:"";
+   showStatus("status","Saudi Arabic welcome is playing"+voiceName+".",true);
+  };
+  line.onend=()=>{welcomeSpeechStarted=false};
+  line.onerror=event=>{
+   welcomeSpeechStarted=false;
+   console.warn("Welcome speech error:",event.error);
+   showStatus("status","Arabic voice could not play. Check Android Text-to-speech and media volume.");
+  };
+  synth.speak(line);
+  return true;
+ }catch(error){
+  console.warn("Welcome voice unavailable:",error);
+  showStatus("status","Could not start the welcome voice. Check phone sound settings.");
+  return false;
+ }
+}
+const welcomeGesture=()=>{
+ welcomeGestureSeen=true;
+ if(sessionStorage.getItem("mabrouk_welcome_spoken_v3")!=="1")speakWelcome();
+ document.removeEventListener("pointerdown",welcomeGesture,true);
+ document.removeEventListener("keydown",welcomeGesture,true);
+};
+document.addEventListener("pointerdown",welcomeGesture,true);
+document.addEventListener("keydown",welcomeGesture,true);
+function startWelcomeGreeting(){
+ if(sessionStorage.getItem("mabrouk_welcome_spoken_v3")==="1")return;
+ if("speechSynthesis" in window&&!welcomeVoiceRefreshBound){
+  welcomeVoiceRefreshBound=true;
+  window.speechSynthesis.addEventListener?.("voiceschanged",()=>{
+   if(welcomeGestureSeen&&sessionStorage.getItem("mabrouk_welcome_spoken_v3")!=="1")speakWelcome();
+  });
+ }
+ // Browsers often block speech until the first tap. The first tap then starts it.
+}
+$("replayWelcome").textContent="🔊 Hear Saudi welcome";
+$("replayWelcome").addEventListener("click",()=>{
+ welcomeGestureSeen=true;
+ speakWelcome();
+});
 showStatus("status","Connecting to your MABROUK workspace…",true);const startupTimeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("Connection is taking too long. Check your internet, then tap Refresh POS.")),12000));try{w=await Promise.race([getWorkspace(),startupTimeout]);if(!w.company){showStatus("status","No active company found. Return to Home and select your company.");}else{greetUser();startWelcomeGreeting();await load();subscribeRealtime();try{await loadPosPermissions();$("method").dispatchEvent(new Event("change"));}catch(permissionError){$("complete").disabled=true;showStatus("status","Products loaded, but checkout permission needs attention: "+permissionError.message)}window.addEventListener("focus",()=>load().catch(e=>showStatus("status","Product refresh failed: "+e.message)));document.addEventListener("visibilitychange",()=>{if(!document.hidden)load().catch(e=>showStatus("status","Product refresh failed: "+e.message))});window.setInterval(()=>{if(!document.hidden)load().catch(e=>console.warn("POS background refresh:",e.message))},20000)}}catch(e){showStatus("status","POS startup failed: "+e.message);console.error("POS startup failed:",e)}
 </script></body></html>
