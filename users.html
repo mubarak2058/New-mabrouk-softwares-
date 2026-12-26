@@ -3,6 +3,15 @@
 <title>Staff & Access Control | MABROUK SOFTWARES</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf8f8;color:#25181b;font:14px Arial,sans-serif}.top{background:#c90024;color:white;padding:16px 20px;font-weight:900}.wrap{max-width:1350px;margin:auto;padding:18px}nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}nav a{color:#ad0020;text-decoration:none;font-weight:700;padding:8px;border-radius:6px}nav a[aria-current=page]{background:#ffe9ed}.panel{background:white;border:1px solid #eadfe1;border-radius:11px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.field label{display:block;font-weight:700;font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;background:white}.btn{padding:10px 14px;background:#c90024;color:white;border:0;border-radius:7px;font-weight:700;cursor:pointer}.btn.alt{background:white;color:#333;border:1px solid #ddd}.btn:disabled{opacity:.5}.status{padding:11px;border-radius:7px;background:#fff0f2;margin:12px 0;color:#8f112b}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#fff0f2;border-radius:8px;padding:13px}.stat b{display:block;color:#c90024;font-size:21px;margin-top:6px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;font-size:13px}th{color:#75676a;background:#fffafa}.muted{color:#776d6f;font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap}.danger{background:#9c001d}.permission-panel{background:#fffafb;border:1px solid #f0dfe2;border-radius:9px;padding:13px;margin:5px 0 12px}.permission-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.permission-group{border:1px solid #eee;border-radius:8px;padding:11px;background:white}.permission-group h4{margin:0 0 9px;color:#9e0925}.permission-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid #f5eeee;font-size:12px}.permission-item input{margin:1px 0 0;accent-color:#c90024}.owner-note{background:#fff0f2;padding:10px;border-radius:8px;margin:10px 0;color:#87001d;font-size:12px}
+.presence-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.presence-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.presence-dot.online{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}
+.presence-dot.offline{background:#9ca3af}
+.presence-status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.presence-status.online{background:#e7f8ed;color:#176b36}
+.presence-status.offline{background:#f1f1f1;color:#666}
+#presenceRows td{vertical-align:middle}
+
 @media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.permission-groups{grid-template-columns:1fr}.wrap{padding:12px}}@media(max-width:420px){.grid{grid-template-columns:1fr}}
 </style><script type="module" src="./auth.js"></script></head>
 <body><header class="top">MABROUK SOFTWARES · STAFF & ACCESS CONTROL</header>
@@ -19,6 +28,11 @@
 <section class="panel"><h2>Company team and access controls</h2>
 <div class="owner-note"><b>Owner protection:</b> Your Owner account has full access and cannot be suspended or edited here. Only the Owner can grant or change permissions. All other accounts start with access denied.</div>
 <div class="tablewrap"><table><thead><tr><th>Staff member</th><th>Role</th><th>Status</th><th>Access controls</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section class="panel" id="presencePanel">
+ <div class="presence-head"><div><h2 style="margin:0 0 6px">Live staff monitor</h2><p class="muted" style="margin:0">Shows active sessions from phones and computers. Refreshes automatically every 15 seconds.</p></div><div class="stat">Online now<b id="presenceOnline">0</b></div></div>
+ <div class="tablewrap" style="margin-top:14px"><table style="min-width:760px"><thead><tr><th>Status</th><th>Staff member</th><th>Device</th><th>Active page</th><th>Session duration</th><th>Last seen</th></tr></thead><tbody id="presenceRows"><tr><td colspan="6">Loading staff activity…</td></tr></tbody></table></div>
+ <p class="muted" style="margin:10px 0 0">A staff member is shown as online when their browser has checked in within the last 75 seconds. Closing a tab or losing connection may take up to 75 seconds to show as offline.</p>
 </section></main>
 <script type="module">
 import{getWorkspace,supabase,esc,nav,showStatus}from"./workspace.js";
@@ -49,11 +63,55 @@ function render(){
   return "<tr><td>"+identity+"</td><td>"+esc(m.role)+"</td><td>"+esc(m.status)+"</td><td>"+controls+"</td></tr>";
  }).join("")||"<tr><td colspan='4'>No team members found.</td></tr>";
 }
+let presenceBusy=false;
+function elapsedLabel(ms){
+ const seconds=Math.max(0,Math.floor(ms/1000));
+ if(seconds<60)return seconds+" sec";
+ const minutes=Math.floor(seconds/60);
+ if(minutes<60)return minutes+" min";
+ const hours=Math.floor(minutes/60);
+ if(hours<24)return hours+" hr "+(minutes%60)+" min";
+ return Math.floor(hours/24)+" day "+(hours%24)+" hr";
+}
+function lastSeenLabel(value){
+ const age=Math.max(0,Date.now()-new Date(value).getTime());
+ if(age<10000)return "Just now";
+ return elapsedLabel(age)+" ago";
+}
+function renderPresence(rows){
+ const now=Date.now();
+ const activeMembers=new Set(members.filter(m=>m.status==="active").map(m=>m.user_id));
+ const visible=(rows||[]).filter(p=>activeMembers.has(p.user_id));
+ const online=visible.filter(p=>now-new Date(p.last_seen).getTime()<=75000);
+ $("presenceOnline").textContent=String(new Set(online.map(p=>p.user_id)).size);
+ $("presenceRows").innerHTML=visible.length?visible.map(p=>{
+  const person=profiles.find(x=>x.id===p.user_id)||{};
+  const name=person.full_name||person.email||"Staff member";
+  const isOnline=now-new Date(p.last_seen).getTime()<=75000;
+  const sessionAge=Math.max(0,now-new Date(p.session_started_at).getTime());
+  return "<tr><td><span class='presence-status "+(isOnline?"online":"offline")+""><span class='presence-dot "+(isOnline?"online":"offline")+"'></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td><td><b>"+esc(name)+"</b><br><span class='muted'>"+esc(person.email||"")+"</span></td><td>"+esc(p.device_label||"Unknown device")+"</td><td>"+esc(p.active_page||"Other")+"</td><td>"+elapsedLabel(sessionAge)+"</td><td>"+lastSeenLabel(p.last_seen)+"</td></tr>";
+ }).join(""):"<tr><td colspan='6'>No staff activity recorded in the last 24 hours.</td></tr>";
+}
+async function loadPresence(){
+ if(presenceBusy||!w?.company?.id)return;
+ presenceBusy=true;
+ try{
+  const since=new Date(Date.now()-24*60*60*1000).toISOString();
+  const{data,error}=await supabase.from("staff_presence").select("id,user_id,session_started_at,last_seen,active_page,device_label").eq("company_id",w.company.id).gt("last_seen",since).order("last_seen",{ascending:false}).limit(150);
+  if(error)throw error;
+  renderPresence(data||[]);
+ }catch(error){
+  $("presenceRows").innerHTML="<tr><td colspan='6'>Live staff monitoring is unavailable: "+esc(error.message||"Unable to load activity.")+"</td></tr>";
+  $("presenceOnline").textContent="—";
+  console.warn("Live staff monitor failed:",error);
+ }finally{presenceBusy=false}
+}
 async function load(){
  const{data,error}=await supabase.from("company_memberships").select("id,user_id,role,status,permissions,created_at").eq("company_id",w.company.id).order("created_at");
  if(error)throw error;members=data||[];const ids=members.map(m=>m.user_id);
  if(ids.length){const p=await supabase.from("profiles").select("id,full_name,email,phone").in("id",ids);if(p.error)throw p.error;profiles=p.data||[]}
  render();
+ await loadPresence();
 }
 async function saveMember(m,role,status,permissions){
  const{error}=await supabase.rpc("update_company_member",{p_company_id:w.company.id,p_member_id:m.id,p_role:role,p_status:status,p_permissions:permissions});
@@ -102,4 +160,5 @@ $("rows").onclick=async e=>{
 };
 try{w=await getWorkspace();if(!w.company)showStatus("status","Create a company on Home first.");else{await load();showStatus("status",w.member?.role==="owner"?"Owner control active. Staff access is denied unless you allow it.":"You can view the staff directory, but only the Owner can change permissions.",true);if(w.member?.role!=="owner")$("create").disabled=true}}
 catch(e){showStatus("status",e.message)}
+if(w?.company)setInterval(loadPresence,15000);
 </script></body></html>
