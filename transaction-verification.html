@@ -5,7 +5,7 @@ function render(){const q=$("search").value.toLowerCase(),rows=pending.filter(p=
 async function queueVerifiedSaleMessage(saleId){
  const{data:sale,error:saleError}=await supabase.from("sales").select("id,company_id,invoice_number,customer_id,customer_name,total,amount_paid").eq("id",saleId).eq("company_id",w.company.id).maybeSingle();
  if(saleError)throw saleError;if(!sale?.customer_id)return " No customer contact is linked to this sale.";
- const{data:customer,error:customerError}=await supabase.from("customers").select("name,phone,email").eq("id",sale.customer_id).eq("company_id",w.company.id).maybeSingle();
+ const{data:customer,error:customerError}=await supabase.from("customers").select("name,phone").eq("id",sale.customer_id).eq("company_id",w.company.id).maybeSingle();
  if(customerError)throw customerError;if(!customer)return " Customer contact could not be loaded.";
  const paid=Number(sale.amount_paid||0),total=Number(sale.total||0),balance=Math.max(0,total-paid);
  if(paid<=0)return " No confirmed amount is available to include in a message.";
@@ -13,14 +13,17 @@ async function queueVerifiedSaleMessage(saleId){
  const message="Dear "+name+", thank you for shopping with "+(w.company.name||"MABROUK TRADER'S")+"! Invoice: "+sale.invoice_number+". Amount paid: "+money(paid)+". Invoice total: "+money(total)+". Balance: "+money(balance)+". We appreciate your business.";
  const rows=[];
  if(customer.phone)rows.push({company_id:w.company.id,sale_id:sale.id,invoice_number:sale.invoice_number,channel:"sms",recipient:customer.phone,customer_name:name,message});
- if(!rows.length)return " No phone number or email is saved for this customer.";
+ if(!rows.length)return " No phone number is saved for this customer.";
  const{error:queueError}=await supabase.from("customer_message_outbox").upsert(rows,{onConflict:"sale_id,channel",ignoreDuplicates:true});
  if(queueError)throw queueError;
  const{data:delivery,error:deliveryError}=await supabase.functions.invoke("send-customer-messages",{body:{sale_id:sale.id}});
- if(deliveryError)return " Message queued; delivery service could not run.";
- if(delivery?.setup_required)return " Message queued; SMS/email provider credentials still need configuration.";
- if(Number(delivery?.sent||0)>0)return " Customer message sent.";
- return " Customer message queued for delivery.";
+ if(deliveryError)return " SMS queued; delivery service error: "+deliveryError.message;
+ if(delivery?.setup_required)return " SMS queued; missing Supabase secrets: "+(delivery.missing||[]).join(", ");
+ if(delivery?.already_sent)return " SMS was already accepted by Sozuri for this invoice.";
+ if(Number(delivery?.sent||0)>0)return " SMS accepted by Sozuri; final handset delivery is not yet confirmed.";
+ if(delivery?.failed)return " SMS failed: "+(delivery.error||"Sozuri rejected the request.");
+ if(delivery?.skipped)return " SMS not sent: "+(delivery.reason||"Not eligible yet.");
+ return " SMS remains queued for delivery.";
 }
 $("rows").onclick=async e=>{
  const b=e.target.closest("[data-id]");if(!b)return;
