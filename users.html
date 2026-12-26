@@ -166,7 +166,7 @@ function renderPresence(rows){
  $("presenceRows").innerHTML=visible.length?visible.map(row=>{
   const profile=profileFor(row.user_id);
   const isOnline=now-new Date(row.last_seen).getTime()<=75000;
-  return "<tr><td><span class='presence-status "+(isOnline?"online":"offline")+""><span class='presence-dot "+(isOnline?"online":"offline")+""></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td><td><b>"+escapeHtml(profile.full_name||profile.email||"Staff member")+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span></td><td>"+escapeHtml(row.device_label||"Unknown device")+"</td><td>"+escapeHtml(row.active_page||"Other")+"</td><td>"+durationLabel(now-new Date(row.session_started_at).getTime())+"</td><td>"+durationLabel(now-new Date(row.last_seen).getTime())+" ago</td></tr>";
+  return "<tr><td><span class='presence-status "+(isOnline?"online":"offline")+"'><span class='presence-dot "+(isOnline?"online":"offline")+"'></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td><td><b>"+escapeHtml(profile.full_name||profile.email||"Staff member")+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span></td><td>"+escapeHtml(row.device_label||"Unknown device")+"</td><td>"+escapeHtml(row.active_page||"Other")+"</td><td>"+durationLabel(now-new Date(row.session_started_at).getTime())+"</td><td>"+durationLabel(now-new Date(row.last_seen).getTime())+" ago</td></tr>";
  }).join(""):"<tr><td colspan='6'>No staff activity recorded in the last 24 hours.</td></tr>";
 }
 async function loadPresence(){
