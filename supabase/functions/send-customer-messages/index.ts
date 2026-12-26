@@ -140,6 +140,8 @@ Deno.serve(async (req: Request) => {
           sender_id_configured: true,
           message_type: messageType,
           error: providerMessage || ("Sozuri authentication check returned HTTP " + check.status),
+          provider_http_status: check.status,
+          provider_error_code: result?.error_code || null,
         }, 200);
       }
       return json({
@@ -256,7 +258,7 @@ Deno.serve(async (req: Request) => {
     ". Invoice total: KSh " + money(total) + ". Balance: KSh " + money(balance) +
     ". We appreciate your business. Karibu tena!";
 
-  const apiKey = (Deno.env.get("SOZURI_API_KEY") || "").trim();
+  const apiKey = (Deno.env.get("SOZURI_API_KEY") || "").trim().replace(/^Bearer\s+/i, "");
   const project = (
     Deno.env.get("SOZURI_PROJECT") ||
     Deno.env.get("SOZURI_PROJECT_NAME") ||
