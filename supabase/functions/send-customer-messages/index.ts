@@ -75,6 +75,88 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Invalid request body." }, 400);
   }
 
+  const action = String((body as { action?: string }).action || "");
+  if (action === "check_config") {
+    if (!userId) return json({ error: "Sign in as a company user to check SMS settings." }, 401);
+    const companyId = String((body as { company_id?: string }).company_id || "").trim();
+    if (!companyId) return json({ error: "company_id is required for this check." }, 400);
+    const { data: membership } = await admin
+      .from("company_memberships")
+      .select("id")
+      .eq("company_id", companyId)
+      .eq("user_id", userId)
+      .eq("status", "active")
+      .maybeSingle();
+    if (!membership) return json({ error: "Company access denied." }, 403);
+
+    const apiKey = (Deno.env.get("SOZURI_API_KEY") || "").trim();
+    const project = (
+      Deno.env.get("SOZURI_PROJECT") ||
+      Deno.env.get("SOZURI_PROJECT_NAME") ||
+      ""
+    ).trim();
+    const senderRaw = (
+      Deno.env.get("SOZURI_SENDER_ID") ||
+      Deno.env.get("SOZURI_FROM") ||
+      ""
+    ).trim();
+    const sender = senderRaw || "Sozuri";
+    const messageType = (Deno.env.get("SOZURI_MESSAGE_TYPE") || "transactional").trim().toLowerCase();
+    const missing: string[] = [];
+    if (!apiKey) missing.push("SOZURI_API_KEY");
+    if (!project) missing.push("SOZURI_PROJECT (exact Sozuri project name, not the ID)");
+    if (!senderRaw) missing.push("SOZURI_SENDER_ID");
+    if (!["transactional", "promotional"].includes(messageType)) {
+      return json({ configured: false, credentials_valid: false, error: "SOZURI_MESSAGE_TYPE must be transactional or promotional." }, 500);
+    }
+    if (missing.length) {
+      return json({ configured: false, credentials_valid: false, missing, sender_id_configured: Boolean(senderRaw), message_type: messageType }, 200);
+    }
+
+    try {
+      const authTestUrl = new URL("https://sozuri.net/api/v1/messaging/authtest");
+      authTestUrl.searchParams.set("project", project);
+      const check = await fetch(authTestUrl.toString(), {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + apiKey,
+          "Accept": "application/json",
+        },
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await check.json().catch(() => ({}));
+      const providerMessage = String(
+        result?.messageData?.message || result?.message || result?.error || ""
+      ).trim();
+      const valid = check.ok && /success\.\s*project found/i.test(providerMessage);
+      if (!valid) {
+        return json({
+          configured: true,
+          credentials_valid: false,
+          sender_id_configured: true,
+          message_type: messageType,
+          error: providerMessage || ("Sozuri authentication check returned HTTP " + check.status),
+        }, 200);
+      }
+      return json({
+        configured: true,
+        credentials_valid: true,
+        sender_id_configured: true,
+        message_type: messageType,
+        sender_id: sender,
+        note: "Sozuri API key and project are valid. This check sends no SMS and does not test sender approval or handset delivery.",
+      });
+    } catch (error) {
+      return json({
+        configured: true,
+        credentials_valid: false,
+        sender_id_configured: true,
+        message_type: messageType,
+        error: error instanceof Error ? error.message : "Could not reach Sozuri authentication check.",
+      }, 502);
+    }
+  }
+
   const saleId = String(body.sale_id || "").trim();
   if (!saleId) return json({ error: "sale_id is required." }, 400);
 
