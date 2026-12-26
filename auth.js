@@ -149,7 +149,7 @@ table{max-width:100%;border-collapse:collapse}
   const header=document.querySelector("header");
   if(header){header.insertBefore(toggle,header.firstChild);if(!isPOS)header.insertBefore(expand,toggle.nextSibling);}
   else{document.body.insertBefore(toggle,document.body.firstChild);if(!isPOS)document.body.insertBefore(expand,toggle.nextSibling);}
-  const visibleLinks=links.filter(([href])=>{const permission=pagePermission[href];return !!permission&&(String(activeMembership?.role||"").toLowerCase()==="owner"||activeMembership?.permissions?.[permission]===true);});
+  const visibleLinks=links.filter(([href])=>canOpen(href));
   const shade=document.createElement("div");shade.id="mtMenuShade";
   const drawer=document.createElement("aside");drawer.id="mtSideMenu";drawer.setAttribute("aria-label","Main navigation");
   drawer.innerHTML='<div class="mt-menu-head"><span class="mt-menu-title">MABROUK SOFTWARES</span><button class="mt-menu-close" type="button" aria-label="Close menu">×</button></div>'+
