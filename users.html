@@ -58,7 +58,7 @@ function render(){
   const identity="<b>"+esc(p.full_name||"Team member")+"</b><br><span class='muted'>"+esc(p.email||"Staff account")+"</span>";
   if(isOwner)return "<tr><td>"+identity+"</td><td>Owner</td><td>Protected</td><td><b>Full access</b></td></tr>";
   const controls=owner?
-   "<details><summary><b>Set permissions</b> · "+ALL_KEYS.filter(k=>m.permissions?.[k]===true).length+" allowed</summary><div class='permission-panel'><p class='muted'>Tick only the features this person is allowed to use. Unticked permissions are denied. Save permissions when finished. Some advanced till, reprint and approval controls are prepared for the next workflow update.</p><div class='permission-groups'>"+GROUPS.map(g=>"<div class='permission-group'><h4>"+esc(g.title)+"</h4>"+g.items.map(([key,label])=>"<label class='permission-item'><input type='checkbox' data-perm='"+key+"' data-member='"+m.id+"' "+(m.permissions?.[key]===true?"checked":"")+"><span>"+esc(label)+"</span></label>").join("")+"</div>").join("")+"</div><div class='actions' style='margin-top:12px'><button class='btn' data-save='"+m.id+"'>Save permissions</button><button class='btn alt' data-alloff='"+m.id+"'>Deny all</button></div></div></details><div class='actions' style='margin-top:8px'><select data-role='"+m.id+"'><option value='cashier' "+(m.role==="cashier"?"selected":"")+">Cashier</option><option value='stock_controller' "+(m.role==="stock_controller"?"selected":"")+">Stock controller</option><option value='accountant' "+(m.role==="accountant"?"selected":"")+">Accountant</option><option value='manager' "+(m.role==="manager"?"selected":"")+">Manager</option><option value='admin' "+(m.role==="admin"?"selected":"")+">Administrator (Owner controls access)</option></select><button class='btn alt' data-role-save='"+m.id+"'>Save role</button><button class='btn "+(m.status==="active"?"danger":"")+"' data-toggle='"+m.id+"'>"+(m.status==="active"?"Suspend":"Activate")+"</button><button class='btn danger' data-remove='"+m.id+"'>Remove user</button></div>":
+   "<details><summary><b>Set permissions</b> · "+ALL_KEYS.filter(k=>m.permissions?.[k]===true).length+" allowed</summary><div class='permission-panel'><p class='muted'>Tick only the features this person is allowed to use. Unticked permissions are denied. Save permissions when finished. Some advanced till, reprint and approval controls are prepared for the next workflow update.</p><div class='permission-groups'>"+GROUPS.map(g=>"<div class='permission-group'><h4>"+esc(g.title)+"</h4>"+g.items.map(([key,label])=>"<label class='permission-item'><input type='checkbox' data-perm='"+key+"' data-member='"+m.id+"' "+(m.permissions?.[key]===true?"checked":"")+"><span>"+esc(label)+"</span></label>").join("")+"</div>").join("")+"</div><div class='actions' style='margin-top:12px'><button class='btn' data-save='"+m.id+"'>Save permissions</button><button class='btn alt' data-alloff='"+m.id+"'>Deny all</button></div></div></details><div class='actions' style='margin-top:8px'><select data-role='"+m.id+"'><option value='cashier' "+(m.role==="cashier"?"selected":"")+">Cashier</option><option value='stock_controller' "+(m.role==="stock_controller"?"selected":"")+">Stock controller</option><option value='accountant' "+(m.role==="accountant"?"selected":"")+">Accountant</option><option value='manager' "+(m.role==="manager"?"selected":"")+">Manager</option><option value='admin' "+(m.role==="admin"?"selected":"")+">Administrator (Owner controls access)</option></select><button class='btn alt' data-role-save='"+m.id+"'>Save role</button><button class='btn "+(m.status==="active"?"danger":"")+"' data-toggle='"+m.id+"'>"+(m.status==="active"?"Suspend":"Activate")+"</button><button class='btn alt' data-remove='"+m.id+"'>Remove from company</button><button class='btn danger' data-delete-account='"+m.id+"'>Delete login account</button></div>":
    "<span class='muted'>Only the Owner can change access.</span>";
   return "<tr><td>"+identity+"</td><td>"+esc(m.role)+"</td><td>"+esc(m.status)+"</td><td>"+controls+"</td></tr>";
  }).join("")||"<tr><td colspan='4'>No team members found.</td></tr>";
@@ -125,7 +125,25 @@ $("create").onclick=async()=>{
  if(error)throw error;if(data?.error)throw new Error(data.error);$("email").value="";$("name").value="";await load();showStatus("status",data?.message||"Staff account created. All permissions start denied.",true)}
  catch(e){showStatus("status","Staff account not created: "+e.message)}finally{b.disabled=false}
 };
-$("rows").onclick=async e=>{
+ $("rows").onclick=async e=>{
+ const deleteAccount=e.target.closest("[data-delete-account]");
+ if(deleteAccount){
+  const m=members.find(x=>x.id===deleteAccount.dataset.deleteAccount);
+  if(!m||w.member?.role!=="owner")return;
+  const p=profiles.find(x=>x.id===m.user_id)||{};
+  const label=p.full_name||p.email||"this staff member";
+  if(m.role==="owner")return showStatus("status","Owner accounts are protected. Transfer ownership first.");
+  if(!confirm("PERMANENTLY delete the login account for "+label+"? Their sign-in will stop and their company memberships will be removed. Sales, receipts, payments and other business records will be retained with staff-name snapshots. This cannot be undone."))return;
+  deleteAccount.disabled=true;
+  try{
+   const{data,error}=await supabase.functions.invoke("delete-staff-account",{body:{company_id:w.company.id,member_id:m.id}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   await load();
+   showStatus("status",data?.message||"Login account deleted. Historical records were preserved.",true);
+  }catch(err){showStatus("status","Account was not deleted: "+err.message);deleteAccount.disabled=false}
+  return;
+ }
  const remove=e.target.closest("[data-remove]");
  if(remove){
   const m=members.find(x=>x.id===remove.dataset.remove);
