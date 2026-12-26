@@ -12,7 +12,7 @@ async function readPermission(key){
 async function loadPosPermissions(){
  const keys=["pos.open","sales.write","products.read","customers.read","discounts.read","pos.sales.read","pos.sales.create","pos.prices.view","pos.prices.change","pos.discount.apply","pos.payment.cash","pos.payment.mpesa","pos.payment.card","pos.payment.bank","pos.payment.split","pos.payment.credit","pos.payment.other","pos.receipts.print"];
  // The active membership is already fetched by auth.js/getWorkspace. Use it directly instead of firing 18 permission RPCs during POS startup.
- const member=w?.member||{};const grants=member.permissions||{};const owner=String(member.role||"").toLowerCase()==="owner";
+ const member=(window.__mtMemberships||[]).find(m=>m.company_id===w.company.id)||w?.member||{};const grants=member.permissions||{};const owner=String(member.role||"").toLowerCase()==="owner";
  posPermissions=Object.fromEntries(keys.map(key=>[key,owner||grants[key]===true]));
  if(!posPermissions["pos.open"])throw new Error("POS access denied. Enable POS access for this staff account in Staff Management.");
  if(!posPermissions["pos.sales.create"]||!posPermissions["sales.write"]){$("complete").disabled=true;$("complete").title="The Owner has not allowed this account to complete sales."}
