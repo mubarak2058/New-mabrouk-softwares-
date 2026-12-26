@@ -152,19 +152,22 @@ $("complete").onclick=async()=>{
   const normalized=digits.startsWith("0")?"254"+digits.slice(1):(digits.startsWith("7")||digits.startsWith("1"))?"254"+digits:digits;
   if(!/^254[17][0-9]{8}$/.test(normalized)){$("mpesaPhone").focus();showStatus("status","Enter a valid Kenyan Safaricom number (07XXXXXXXX or 2547XXXXXXXX) for the automatic M-Pesa request.");return;}
  }
- if(!(await readPermission("pos.sales.create"))||!(await readPermission("sales.write")))return showStatus("status","The Owner has not allowed this account to complete sales.");
  if(!cart.length)return showStatus("status","Add products before checkout.");
+ // Open during the original tap so mobile browsers permit printing after the sale saves.
+ const autoPrintWindow=window.open("","_blank","width=420,height=650");
+ const stopCheckout=message=>{if(autoPrintWindow&&!autoPrintWindow.closed)autoPrintWindow.close();showStatus("status",message);};
+ if(!(await readPermission("pos.sales.create"))||!(await readPermission("sales.write")))return stopCheckout("The Owner has not allowed this account to complete sales.");
  const method=$("method").value,amount=Number($("paid").value||0),discount=Number($("discount").value||0);
- if(method==="split" && !(await readPermission("pos.payment.split")))return showStatus("status","Split payments are not allowed for this account.");
- if(method!=="split" && !(await readPermission("pos.payment."+method)))return showStatus("status","The Owner has not allowed this payment method.");
- if(method==="split"){for(const line of splitLines){if(!(await readPermission("pos.payment."+line.method)))return showStatus("status","The Owner has not allowed "+line.method+" payments.");}}
- if(discount>0 && !(await readPermission("pos.discount.apply")))return showStatus("status","Discount permission is required.");
- if(!Number.isFinite(discount)||discount<0||discount>subtotal())return showStatus("status","Discount must be between zero and the cart subtotal.");
- if(method!=="split"&&method!=="credit"&&(!Number.isFinite(amount)||amount<=0))return showStatus("status","Enter a valid amount received.");
+ if(method==="split" && !(await readPermission("pos.payment.split")))return stopCheckout("Split payments are not allowed for this account.");
+ if(method!=="split" && !(await readPermission("pos.payment."+method)))return stopCheckout("The Owner has not allowed this payment method.");
+ if(method==="split"){for(const line of splitLines){if(!(await readPermission("pos.payment."+line.method)))return stopCheckout("The Owner has not allowed "+line.method+" payments.");}}
+ if(discount>0 && !(await readPermission("pos.discount.apply")))return stopCheckout("Discount permission is required.");
+ if(!Number.isFinite(discount)||discount<0||discount>subtotal())return stopCheckout("Discount must be between zero and the cart subtotal.");
+ if(method!=="split"&&method!=="credit"&&(!Number.isFinite(amount)||amount<=0))return stopCheckout("Enter a valid amount received.");
  const splitSum=splitLines.reduce((a,x)=>a+Number(x.amount||0),0);
- if(method==="split"&&(splitLines.length<2||splitLines.some(x=>!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)||Math.round(splitSum*100)!==Math.round(total()*100)))return showStatus("status","Split payment lines must add up exactly to the discounted sale total.");
+ if(method==="split"&&(splitLines.length<2||splitLines.some(x=>!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)||Math.round(splitSum*100)!==Math.round(total()*100)))return stopCheckout("Split payment lines must add up exactly to the discounted sale total.");
  const mpesaCodes=method==="split"?splitLines.filter(x=>x.method==="mpesa").map(x=>x.reference):method==="mpesa"?[$("mpesaReference").value]:[];
- for(const code of mpesaCodes){if(await alertDuplicateMpesaCode(code))return;}
+ for(const code of mpesaCodes){if(await alertDuplicateMpesaCode(code))return stopCheckout("This M-Pesa code has already been used. The sale was not completed.");}
  const selectedCustomer=customers.find(c=>c.id===$("customer").value),customer=selectedCustomer&&selectedCustomer.name.trim().toLowerCase()===customerName.toLowerCase()?selectedCustomer:null,invoice="MT-"+Date.now()+"-"+Math.floor(Math.random()*90+10);
  const saleTotal=total(),saleSubtotal=subtotal();
  $("complete").disabled=true;
@@ -230,11 +233,16 @@ $("complete").onclick=async()=>{
    deliverySummary=" SMS not sent: select a customer with a saved phone number.";
   }
   lastReceipt={invoice,customer:customerName,items:cart.map(x=>({...x})),subtotal:saleSubtotal,discount,total:saleTotal,paid:completedPaid,pending:pendingMpesa,method,change:method==="cash"?Math.max(0,amount-saleTotal):0,date:new Date()};
+  if(autoPrintWindow&&!autoPrintWindow.closed&&posPermissions["pos.receipts.print"]){
+   autoPrintWindow.document.write("<!doctype html><html><head><meta charset='utf-8'><title>MABROUK Receipt</title><style>body{font:14px Arial,sans-serif;padding:16px;color:#111}h2{text-align:center}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid #ddd}.right{text-align:right}</style></head><body><h2>MABROUK TRADER'S</h2><p>"+esc(receiptHeader)+"</p><p>Invoice: "+esc(lastReceipt.invoice)+"<br>"+lastReceipt.date.toLocaleString("en-KE")+(lastReceipt.customer?"<br>Customer: "+esc(lastReceipt.customer):"")+"</p><table>"+lastReceipt.items.map(x=>"<tr><td>"+esc(x.name)+" × "+x.qty+"</td><td class='right'>"+money(x.qty*x.price)+"</td></tr>").join("")+"</table><p>Subtotal: "+money(lastReceipt.subtotal)+"<br>Discount: "+money(lastReceipt.discount)+"</p><h3>Total: "+money(lastReceipt.total)+"</h3><p>Payment: "+esc(lastReceipt.method.toUpperCase())+"<br>Paid: "+money(lastReceipt.paid)+(lastReceipt.pending>0?"<br>M-Pesa pending verification: "+money(lastReceipt.pending):"")+"<br>Change: "+money(lastReceipt.change)+"</p><p>"+esc(receiptFooter||"Thank you for shopping with us.")+"</p></body></html>");
+   autoPrintWindow.document.close();autoPrintWindow.focus();setTimeout(()=>{try{autoPrintWindow.print()}catch(printError){console.warn("Automatic receipt printing failed:",printError)}},350);
+  }else if(autoPrintWindow&&!autoPrintWindow.closed){autoPrintWindow.close();}
+  else if(!autoPrintWindow){showStatus("status","Sale saved. Allow pop-ups for this site to print receipts automatically.",true);}
   cart=[];$("customer").value="";$("customerName").value="";$("mpesaPhone").value="";$("paid").value="0";$("discount").value="0";$("discount").readOnly=false;$("discountRule").value="";appliedRule=null;$("notes").value="";$("mpesaReference").value="";
   $("method").value="cash";$("splitBox").hidden=true;$("mpesaBox").hidden=true;window.__mtClearUnsavedChanges?.();
   $("splitLines").innerHTML="";$("print").hidden=!posPermissions["pos.receipts.print"];const nextMethod=["cash","mpesa","card","bank","split","credit"].find(x=>posPermissions[x==="split"?"pos.payment.split":"pos.payment."+x]);if(nextMethod){$("method").value=nextMethod;$("method").dispatchEvent(new Event("change"))}renderCart();await load();
   showStatus("status",(pendingMpesa>0?"Sale saved. M-Pesa amount is pending confirmation. ":"Sale saved: ")+invoice+" · "+(queuedMessageCount>0?"SMS queue recorded. ":"")+deliverySummary+stkSummary+" · Change "+money(lastReceipt.change),true);
- }catch(e){const msg=String(e.message||e);if(/payments_company_mpesa_reference_unique|payments_mpesa_reference_global_unique|duplicate key value violates unique constraint|unique constraint.*mpesa/i.test(msg)){for(const code of mpesaCodes){await alertDuplicateMpesaCode(code,"pos-checkout-race").catch(()=>{});}showStatus("status","⚠ DUPLICATE M-PESA CODE: this confirmation code has already been recorded. The manager has been alerted. The sale was not completed.");}else showStatus("status","Sale not saved: "+msg)}
+ }catch(e){if(autoPrintWindow&&!autoPrintWindow.closed)autoPrintWindow.close();const msg=String(e.message||e);if(/payments_company_mpesa_reference_unique|payments_mpesa_reference_global_unique|duplicate key value violates unique constraint|unique constraint.*mpesa/i.test(msg)){for(const code of mpesaCodes){await alertDuplicateMpesaCode(code,"pos-checkout-race").catch(()=>{});}showStatus("status","⚠ DUPLICATE M-PESA CODE: this confirmation code has already been recorded. The manager has been alerted. The sale was not completed.");}else showStatus("status","Sale not saved: "+msg)}
  finally{$("complete").disabled=!(posPermissions["pos.sales.create"]&&posPermissions["sales.write"])}
 };
 $("print").onclick=async()=>{if(!(await readPermission("pos.receipts.print")))return showStatus("status","Receipt printing is not allowed for this account.");if(!lastReceipt)return;const win=window.open("","_blank","width=420,height=650");if(!win)return showStatus("status","Allow pop-ups to print your receipt.");win.document.write("<!doctype html><html><head><title>Receipt</title><style>body{font:14px Arial;padding:16px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid #ddd}</style></head><body><h2>MABROUK TRADER'S</h2><p>"+esc(receiptHeader)+"</p><p>Invoice: "+esc(lastReceipt.invoice)+"<br>"+lastReceipt.date.toLocaleString("en-KE")+(lastReceipt.customer?"<br>Customer: "+esc(lastReceipt.customer):"")+" </p><table>"+lastReceipt.items.map(x=>"<tr><td>"+esc(x.name)+" × "+x.qty+"</td><td>"+money(x.qty*x.price)+"</td></tr>").join("")+"</table><p>Subtotal: "+money(lastReceipt.subtotal)+"<br>Discount: "+money(lastReceipt.discount)+"</p><h3>Total: "+money(lastReceipt.total)+"</h3><p>Payment: "+esc(lastReceipt.method.toUpperCase())+"<br>Paid: "+money(lastReceipt.paid)+(lastReceipt.pending>0?"<br>M-Pesa pending verification: "+money(lastReceipt.pending):"")+"<br>Change: "+money(lastReceipt.change)+"</p><p>"+esc(receiptFooter||"Thank you for shopping with us.")+"</p></body></html>");win.document.close();win.focus();win.print()};
