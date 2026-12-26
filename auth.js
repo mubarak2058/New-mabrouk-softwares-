@@ -36,7 +36,7 @@ const brandStyles=document.createElement("link");brandStyles.rel="stylesheet";br
 if(!session&&!isLogin) redirectLogin();
 
 const pagePermission={
-  "dashboard.html":"reports.read","holidays.html":"reports.read","pos.html":"pos.open","inventory.html":"products.read",
+  "dashboard.html":"reports.read","holidays.html":"reports.read","pos.html":"pos.open","inventory.html":"stock.read",
   "stock-adjustments.html":"stock.write","purchases.html":"purchases.read","customers.html":"customers.read",
   "sales.html":"sales.read","debts.html":"credit.read","expenses.html":"expenses.read",
   "discounts.html":"discounts.read","payments.html":"payments.read","transaction-verification.html":"pos.mpesa.verify",
@@ -52,7 +52,7 @@ if(session&&!isLogin){
     window.__mtMemberships=data||[];
     activeMembership=(data||[]).find(m=>m.company_id===savedCompany)||(data||[])[0]||null;
     const required=pagePermission[page];
-    const allowed=!required||activeMembership?.role==="owner"||activeMembership?.permissions?.[required]===true;
+    const allowed=!required||String(activeMembership?.role||"").toLowerCase()==="owner"||activeMembership?.permissions?.[required]===true;
     if(!allowed)location.replace("./index.html?access=denied");
   }catch(error){
     console.warn("Access permission check failed:",error);
