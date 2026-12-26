@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node scripts/check-control-room-safety.mjs && node scripts/check-site-integrity.mjs"
+    "test": "node scripts/check-pos-module-syntax.mjs && node scripts/check-control-room-safety.mjs && node scripts/check-site-integrity.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",
