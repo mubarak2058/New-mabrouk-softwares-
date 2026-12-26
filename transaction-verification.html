@@ -13,7 +13,6 @@ async function queueVerifiedSaleMessage(saleId){
  const message="Dear "+name+", thank you for shopping with "+(w.company.name||"MABROUK TRADER'S")+"! Invoice: "+sale.invoice_number+". Amount paid: "+money(paid)+". Invoice total: "+money(total)+". Balance: "+money(balance)+". We appreciate your business.";
  const rows=[];
  if(customer.phone)rows.push({company_id:w.company.id,sale_id:sale.id,invoice_number:sale.invoice_number,channel:"sms",recipient:customer.phone,customer_name:name,message});
- if(customer.email)rows.push({company_id:w.company.id,sale_id:sale.id,invoice_number:sale.invoice_number,channel:"email",recipient:customer.email,customer_name:name,message});
  if(!rows.length)return " No phone number or email is saved for this customer.";
  const{error:queueError}=await supabase.from("customer_message_outbox").upsert(rows,{onConflict:"sale_id,channel",ignoreDuplicates:true});
  if(queueError)throw queueError;
