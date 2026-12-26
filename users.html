@@ -116,7 +116,8 @@ function renderTeam(){
  $("create").disabled=!isOwner;
  $("rows").innerHTML=members.map(member=>{
   const profile=profileFor(member.user_id);
-  const identity="<b>"+escapeHtml(profile.full_name||profile.email||"Team member")+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span>";
+  const fallbackName="Staff member "+String(member.user_id||member.id).slice(0,8);
+  const identity="<b>"+escapeHtml(profile.full_name||profile.email||fallbackName)+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span>";
   if(member.role==="owner")return "<tr><td>"+identity+"</td><td>Owner</td><td>Protected</td><td><b>Full access</b></td></tr>";
   let controls="<span class='muted'>Only the Owner can change access.</span>";
   if(isOwner){
@@ -135,13 +136,24 @@ async function loadTeam(){
   if(result.error)throw result.error;
   members=result.data||[];
   const ids=[...new Set(members.map(member=>member.user_id).filter(Boolean))];
+  let profileWarning=false;
   if(ids.length){
-   const profileResult=await timeout(supabase.from("profiles").select("id,full_name,email,phone").in("id",ids),"Staff profiles");
-   if(profileResult.error)throw profileResult.error;
-   profiles=profileResult.data||[];
+   try{
+    const profileResult=await timeout(supabase.from("profiles").select("id,full_name,email,phone").in("id",ids),"Staff profiles");
+    if(profileResult.error)throw profileResult.error;
+    profiles=profileResult.data||[];
+    if(profiles.length<ids.length)profileWarning=true;
+   }catch(profileError){
+    // A profile lookup must never hide the company membership directory.
+    console.warn("Staff profile details unavailable; showing membership records:",profileError);
+    profiles=[];
+    profileWarning=true;
+   }
   }else profiles=[];
   renderTeam();
-  setStatus("Staff directory loaded successfully for "+company.name+".",true);
+  setStatus(profileWarning
+   ?"Staff directory loaded for "+company.name+". Some names or email details could not be retrieved."
+   :"Staff directory loaded successfully for "+company.name+".",!profileWarning);
   loadPresence();
  }catch(error){
   setStatus("Staff list could not load: "+(error.message||"Unknown error"));
@@ -166,7 +178,7 @@ function renderPresence(rows){
  $("presenceRows").innerHTML=visible.length?visible.map(row=>{
   const profile=profileFor(row.user_id);
   const isOnline=now-new Date(row.last_seen).getTime()<=75000;
-  return "<tr><td><span class='presence-status "+(isOnline?"online":"offline")+"'><span class='presence-dot "+(isOnline?"online":"offline")+"'></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td><td><b>"+escapeHtml(profile.full_name||profile.email||"Staff member")+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span></td><td>"+escapeHtml(row.device_label||"Unknown device")+"</td><td>"+escapeHtml(row.active_page||"Other")+"</td><td>"+durationLabel(now-new Date(row.session_started_at).getTime())+"</td><td>"+durationLabel(now-new Date(row.last_seen).getTime())+" ago</td></tr>";
+  return "<tr><td><span class='presence-status "+(isOnline?"online":"offline")+"'><span class='presence-dot "+(isOnline?"online":"offline")+"'></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td><td><b>"+escapeHtml(profile.full_name||profile.email||("Staff member "+String(row.user_id||"").slice(0,8)))+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span></td><td>"+escapeHtml(row.device_label||"Unknown device")+"</td><td>"+escapeHtml(row.active_page||"Other")+"</td><td>"+durationLabel(now-new Date(row.session_started_at).getTime())+"</td><td>"+durationLabel(now-new Date(row.last_seen).getTime())+" ago</td></tr>";
  }).join(""):"<tr><td colspan='6'>No staff activity recorded in the last 24 hours.</td></tr>";
 }
 async function loadPresence(){
