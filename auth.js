@@ -37,7 +37,7 @@ const brandStyles=document.createElement("link");brandStyles.rel="stylesheet";br
 if(!session&&!isLogin) redirectLogin();
 
 const pagePermission={
-  "index.html":"pos.open","dashboard.html":"reports.read","holidays.html":"reports.read","pos.html":"pos.open","inventory.html":"stock.read",
+  "index.html":null,"dashboard.html":"reports.read","holidays.html":"reports.read","pos.html":"pos.open","inventory.html":"stock.read",
   "stock-adjustments.html":"stock.write","purchases.html":"purchases.read","customers.html":"customers.read",
   "sales.html":"sales.read","debts.html":"credit.read","expenses.html":"expenses.read",
   "discounts.html":"discounts.read","payments.html":"payments.read","payment-verification.html":"pos.mpesa.verify","transaction-verification.html":"pos.mpesa.verify",
@@ -59,10 +59,10 @@ if(session&&!isLogin){
     // Cashiers must not see or open administration, staff, or system-control pages.
     const cashierHiddenPages=new Set(["inventory.html","purchases.html","dashboard.html","reports.html","expenses.html","discounts.html","stock-adjustments.html","returns.html","payments.html","transaction-verification.html","payment-verification.html","messaging.html","records-vault.html","users.html","settings.html","control-room.html","platform-control-room.html","sync-center.html"]);
     const cashierBlocked=isCashier&&cashierHiddenPages.has(page);
-    const allowed=publicPages.has(page)||!!activeMembership&&!!required&&!cashierBlocked&&(isOwner||activeMembership?.permissions?.[required]===true);
+    const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&!cashierBlocked&&(isOwner||activeMembership?.permissions?.[required]===true);
     if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
     // Filter every link to a protected module, including the POS top bar, side menu and dashboard shortcuts.
-    const canOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(isCashier&&cashierHiddenPages.has(file))return false;const permission=pagePermission[file];return !!permission&&(isOwner||activeMembership?.permissions?.[permission]===true)||["login.html","welcome.html","404.html"].includes(file);};
+    const canOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(file==="index.html")return true;if(isCashier&&cashierHiddenPages.has(file))return false;const permission=pagePermission[file];return !!permission&&(isOwner||activeMembership?.permissions?.[permission]===true)||["login.html","welcome.html","404.html"].includes(file);};
     document.querySelectorAll("a[href]").forEach(link=>{if(!canOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
     if(allowed)document.documentElement.classList.add("mt-access-granted");
 
