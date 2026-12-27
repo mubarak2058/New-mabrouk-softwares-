@@ -18,6 +18,13 @@ const salesPage = read("sales.html");
 const realtimeMigration = read("supabase/migrations/20261227040000_publish_sale_items_and_refunds_realtime.sql");
 const purchasesPage = read("purchases.html");
 const purchaseRealtimeMigration = read("supabase/migrations/20261227040048_publish_purchase_items_and_suppliers_realtime.sql");
+const debtsPage = read("debts.html");
+const expensesPage = read("expenses.html");
+const discountsPage = read("discounts.html");
+const paymentsPage = read("payments.html");
+const savingsPage = read("savings.html");
+const returnsPage = read("returns.html");
+const verificationPage = read("transaction-verification.html");
 const auditMigration = read("supabase/migrations/20261225182328_lock_audit_logs_to_server_writes.sql");
 
 const checks = [
@@ -52,7 +59,14 @@ const checks = [
   ["Sales History listens for live refund changes", salesPage.includes('"refunds"') && salesPage.includes("postgres_changes")],
   ["Realtime publication contains the sale-line and refund tables used by live screens", realtimeMigration.includes("ADD TABLE public.sale_items, public.refunds")],
   ["Purchases refresh when another authorized user changes suppliers, purchases, items or payments", purchasesPage.includes("function subscribeLive()") && purchasesPage.includes('["products","suppliers","purchases","purchase_items","payments"]')],
-  ["Realtime publication contains the tables used by live Purchases", purchaseRealtimeMigration.includes("ADD TABLE public.purchase_items, public.suppliers")]
+  ["Realtime publication contains the tables used by live Purchases", purchaseRealtimeMigration.includes("ADD TABLE public.purchase_items, public.suppliers")],
+  ["Debts refreshes live sales and payment changes", debtsPage.includes('subscribeLive(["sales","payments"]')],
+  ["Expenses refreshes live expense changes", expensesPage.includes('subscribeLive(["expenses"]')],
+  ["Discounts refreshes live discount changes", discountsPage.includes('subscribeLive(["discounts"]')],
+  ["Payments refreshes live payment changes", paymentsPage.includes('subscribeLive(["payments"]')],
+  ["Savings refreshes live account and ledger changes", savingsPage.includes('subscribeLive(["savings_accounts","savings_transactions"]')],
+  ["Returns refreshes live sales, refund and stock changes", returnsPage.includes('subscribeLive(["sales","refunds","sale_items","stock_movements"]')],
+  ["M-Pesa verification refreshes live payment and sale changes", verificationPage.includes('subscribeLive(["payments","sales"]')]
 ];
 
 let failed = 0;
