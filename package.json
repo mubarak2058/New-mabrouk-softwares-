@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node scripts/check-inline-scripts.mjs && node scripts/check-pos-module-syntax.mjs && node scripts/check-control-room-safety.mjs && node scripts/check-site-integrity.mjs && node scripts/check-transaction-safety.mjs"
+    "test": "node scripts/check-inline-scripts.mjs && node scripts/check-pos-module-syntax.mjs && node scripts/check-control-room-safety.mjs && node scripts/check-site-integrity.mjs && node scripts/check-transaction-safety.mjs && node scripts/check-payment-concurrency.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "pg": "^8.16.3"
   }
 }
