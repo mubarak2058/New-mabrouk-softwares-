@@ -1,6 +1,8 @@
 /* Shared MABROUK TRADER'S navigation.
    Adds consistent page navigation without touching business logic or stored data. */
 (() => {
+  // auth.js owns the authenticated navigation; do not create a competing drawer or menu button.
+  if (document.getElementById('mtSideMenu') || document.getElementById('mtMenuToggle')) return;
   const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (document.querySelector('.sidebar')) return;
   const oldHomeNav = document.querySelector('.layout > aside');
