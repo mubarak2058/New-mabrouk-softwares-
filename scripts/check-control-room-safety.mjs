@@ -16,6 +16,8 @@ const recordsVault = read("records-vault.html");
 const dashboard = read("dashboard.html");
 const salesPage = read("sales.html");
 const realtimeMigration = read("supabase/migrations/20261227040000_publish_sale_items_and_refunds_realtime.sql");
+const purchasesPage = read("purchases.html");
+const purchaseRealtimeMigration = read("supabase/migrations/20261227040048_publish_purchase_items_and_suppliers_realtime.sql");
 const auditMigration = read("supabase/migrations/20261225182328_lock_audit_logs_to_server_writes.sql");
 
 const checks = [
@@ -48,7 +50,9 @@ const checks = [
   ["Records Vault clearly states that its manual export is not an automatic backup or restore tool", recordsVault.includes("not an automatic scheduled backup or a restore tool")],
   ["Dashboard listens for live sales line-item changes", dashboard.includes('table:"sale_items"') && dashboard.includes("postgres_changes")],
   ["Sales History listens for live refund changes", salesPage.includes('"refunds"') && salesPage.includes("postgres_changes")],
-  ["Realtime publication contains the sale-line and refund tables used by live screens", realtimeMigration.includes("ADD TABLE public.sale_items, public.refunds")]
+  ["Realtime publication contains the sale-line and refund tables used by live screens", realtimeMigration.includes("ADD TABLE public.sale_items, public.refunds")],
+  ["Purchases refresh when another authorized user changes suppliers, purchases, items or payments", purchasesPage.includes("function subscribeLive()") && purchasesPage.includes('["products","suppliers","purchases","purchase_items","payments"]')],
+  ["Realtime publication contains the tables used by live Purchases", purchaseRealtimeMigration.includes("ADD TABLE public.purchase_items, public.suppliers")]
 ];
 
 let failed = 0;

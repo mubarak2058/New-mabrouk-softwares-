@@ -29,7 +29,7 @@
 <script type="module">
 import{getWorkspace,supabase,money,esc,nav,showStatus}from"./workspace.js";
 const $=id=>document.getElementById(id);$("nav").innerHTML=nav("purchases.html");
-let w=null,products=[],suppliers=[],purchases=[],purchaseItems=[],payments=[],cart=[];
+let w=null,products=[],suppliers=[],purchases=[],purchaseItems=[],payments=[],cart=[];let liveChannel=null,liveRefreshTimer=null;
 const n=v=>Number(v||0),qtyFmt=v=>n(v).toLocaleString(undefined,{maximumFractionDigits:3});
 function notice(t,ok=false){$("status").textContent=t;$("status").className="notice"+(ok?" ok":"");$("cloudStatus").textContent=ok?"☁ Supabase connected":"Purchase status"}
 function total(){return cart.reduce((a,x)=>a+x.quantity*x.unit_cost,0)}
@@ -43,6 +43,19 @@ function renderHistory(){
  const list=purchases.filter(p=>{const s=suppliers.find(x=>x.id===p.supplier_id);const its=itemsFor(p.id);const hay=[p.invoice_number,s?.name,...its.map(x=>x.product_name)].join(" ").toLowerCase();const d=String(p.purchased_at||"").slice(0,10);return(!q||hay.includes(q))&&(!from||d>=from)&&(!to||d<=to)});
  $("historyCount").textContent="Showing "+list.length+" of "+purchases.length+" purchase records.";
  $("history").innerHTML=list.map(p=>{const s=suppliers.find(x=>x.id===p.supplier_id),pending=pendingFor(p.id),due=Math.max(0,n(p.total)-n(p.amount_paid)-pending),its=itemsFor(p.id),names=its.map(x=>x.product_name+" × "+qtyFmt(x.quantity)).join(", "),paymentLabel=pending>0?(due>0?"M-Pesa pending":"Verification pending"):due<=0?"Paid":n(p.amount_paid)>0?"Partially paid":"Unpaid",paymentClass=pending>0?"warn":due<=0?"good":n(p.amount_paid)>0?"warn":"bad";return"<tr><td>"+esc(p.invoice_number||"No invoice")+"</td><td>"+esc(s?.name||"Walk-in / Other")+"</td><td>"+new Date(p.purchased_at).toLocaleDateString("en-KE")+"</td><td>"+esc(names||"—")+"</td><td>"+money(p.total)+"</td><td>"+money(p.amount_paid)+"</td><td>"+money(pending)+"</td><td>"+money(due)+"</td><td><span class='badge "+paymentClass+"'>"+paymentLabel+"</span></td><td>"+(due>0?"<button class='btn' data-pay='"+p.id+"'>Pay supplier</button>":"")+(pending>0?" <a href='transaction-verification.html' style='color:#a90020;font-weight:700'>Verify M-Pesa</a>":"")+"</td></tr>"}).join("")||"<tr><td colspan='10' style='text-align:center;padding:25px'>No purchase records match.</td></tr>";
+}
+function subscribeLive(){
+ if(liveChannel)supabase.removeChannel(liveChannel);
+ liveChannel=supabase.channel("purchases-live-"+w.company.id);
+ for(const table of ["products","suppliers","purchases","purchase_items","payments"]){
+  liveChannel.on("postgres_changes",{event:"*",schema:"public",table,filter:"company_id=eq."+w.company.id},()=>{
+   clearTimeout(liveRefreshTimer);
+   liveRefreshTimer=setTimeout(()=>load().catch(e=>notice("Live purchase refresh failed: "+e.message)),450);
+  });
+ }
+ liveChannel.subscribe(status=>{
+  if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")notice("Live purchase updates reconnecting. Refresh the page to retry.");
+ });
 }
 async function load(){
  const [pr,sr,pu]=await Promise.all([
@@ -68,5 +81,6 @@ $("history").onclick=async e=>{const b=e.target.closest("[data-pay]");if(!b)retu
 $("search").oninput=renderHistory;$("from").onchange=renderHistory;$("to").onchange=renderHistory;$("clearFilters").onclick=()=>{$("search").value="";$("from").value="";$("to").value="";renderHistory()};
 $("exportBtn").onclick=()=>{const headers=["Invoice","Supplier","Date","Products","Total","Amount Paid","Pending M-Pesa","Balance","Status"];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=purchases.map(p=>{const s=suppliers.find(x=>x.id===p.supplier_id),pending=pendingFor(p.id),due=Math.max(0,n(p.total)-n(p.amount_paid)-pending);return[p.invoice_number,s?.name||"Walk-in",p.purchased_at,itemsFor(p.id).map(x=>x.product_name+" x "+x.quantity).join("; "),p.total,p.amount_paid,pending,due,p.status]});const csv="\uFEFF"+[headers,...rows].map(x=>x.map(cell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="MABROUK-TRADERS-purchases-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url)};
 const d=new Date();$("date").value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-try{w=await getWorkspace();if(!w.company){notice("No company workspace yet. Create your company from Home before recording purchases.");$("history").innerHTML="<tr><td colspan='10'>No company selected.</td></tr>"}else await load()}catch(e){notice("Purchases could not load: "+e.message)}
+try{w=await getWorkspace();if(!w.company){notice("No company workspace yet. Create your company from Home before recording purchases.");$("history").innerHTML="<tr><td colspan='10'>No company selected.</td></tr>"}else{await load();subscribeLive()}}catch(e){notice("Purchases could not load: "+e.message)}
+window.addEventListener("pagehide",()=>{if(liveChannel)supabase.removeChannel(liveChannel);clearTimeout(liveRefreshTimer)});
 </script></body></html>
