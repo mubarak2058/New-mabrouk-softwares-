@@ -27,7 +27,7 @@ const $=id=>document.getElementById(id);$("nav").innerHTML=nav("customers.html")
 let w=null,customers=[],customerSummaries=new Map(),profileSales=[],profilePayments=[],editing=null,channel=null,refreshTimer=null;
 const n=v=>Number(v||0),fmtDate=v=>v?new Date(v).toLocaleDateString("en-KE"):"—";
 const PAGE_SIZE=500;
-function notice(t,ok=false){$("status").textContent=t;$("status").className="notice"+(ok?" ok":"");$("cloudStatus").textContent=ok?"☁ Supabase connected":"Customer status"}
+function notice(t,ok=false){$("status").textContent=t;$("status").className="notice"+(ok?" ok":"");const failed=/could not load|not saved|failed|error|connection issue/i.test(t);$("cloudStatus").textContent=ok?"☁ Supabase connected":failed?"☁ Connection needs attention":"☁ Connecting to Supabase…"}
 function summaryFor(customerId){return customerSummaries.get(customerId)||{}}
 function pendingFor(saleId){return profilePayments.filter(p=>p.sale_id===saleId&&p.status==="pending").reduce((a,p)=>a+n(p.amount),0)}
 function balanceFor(s){return Math.max(0,n(s.total)-n(s.amount_paid)-pendingFor(s.id))}
