@@ -27,7 +27,7 @@ const returnsPage = read("returns.html");
 const verificationPage = read("transaction-verification.html");
 const usersPage = read("users.html");
 const controlRoomPage = read("control-room.html");
-const staffControlRealtimeMigration = read("supabase/migrations/20261227040120_publish_staff_and_control_room_realtime.sql");
+const staffControlRealtimeMigration = read("supabase/migrations/20261227040629_publish_staff_and_control_room_realtime.sql");
 const auditMigration = read("supabase/migrations/20261225182328_lock_audit_logs_to_server_writes.sql");
 
 const checks = [
