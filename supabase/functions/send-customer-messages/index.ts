@@ -36,6 +36,12 @@ function money(value: number): string {
   return value.toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function canSendMessages(membership: { role?: string; permissions?: Record<string, unknown> } | null): boolean {
+  return Boolean(membership && (
+    membership.role === "owner" || membership.permissions?.["messaging.send"] === true
+  ));
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -84,14 +90,15 @@ Deno.serve(async (req: Request) => {
     if (!userId) return json({ error: "Sign in as a company user to check SMS settings." }, 401);
     const companyId = String((body as { company_id?: string }).company_id || "").trim();
     if (!companyId) return json({ error: "company_id is required for this check." }, 400);
-    const { data: membership } = await admin
+    const { data: membership, error: membershipError } = await admin
       .from("company_memberships")
-      .select("id")
+      .select("id,role,permissions")
       .eq("company_id", companyId)
       .eq("user_id", userId)
       .eq("status", "active")
       .maybeSingle();
-    if (!membership) return json({ error: "Company access denied." }, 403);
+    if (membershipError) return json({ error: "Could not verify company permissions." }, 500);
+    if (!canSendMessages(membership)) return json({ error: "You do not have permission to check messaging settings." }, 403);
 
     const apiKey = (Deno.env.get("SOZURI_API_KEY") || "").trim().replace(/^Bearer\s+/i, "");
     const project = (
@@ -178,14 +185,15 @@ Deno.serve(async (req: Request) => {
   }
 
   if (userId) {
-    const { data: membership } = await admin
+    const { data: membership, error: membershipError } = await admin
       .from("company_memberships")
-      .select("id")
+      .select("id,role,permissions")
       .eq("company_id", sale.company_id)
       .eq("user_id", userId)
       .eq("status", "active")
       .maybeSingle();
-    if (!membership) return json({ error: "Company access denied." }, 403);
+    if (membershipError) return json({ error: "Could not verify company permissions." }, 500);
+    if (!canSendMessages(membership)) return json({ error: "You do not have permission to send customer messages." }, 403);
   }
 
   const paid = Number(sale.amount_paid || 0);
