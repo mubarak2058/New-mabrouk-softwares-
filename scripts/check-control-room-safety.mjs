@@ -13,6 +13,9 @@ const pos = read("pos.html");
 const staffPage = read("users.html");
 const staffFunction = read("supabase/functions/create-staff-account/index.ts");
 const recordsVault = read("records-vault.html");
+const dashboard = read("dashboard.html");
+const salesPage = read("sales.html");
+const realtimeMigration = read("supabase/migrations/20261227040000_publish_sale_items_and_refunds_realtime.sql");
 const auditMigration = read("supabase/migrations/20261225182328_lock_audit_logs_to_server_writes.sql");
 
 const checks = [
@@ -42,7 +45,10 @@ const checks = [
   ["The Owner sets and confirms the initial staff password", staffPage.includes('id="password"') && staffPage.includes('id="passwordConfirm"') && staffPage.includes('password!==passwordConfirm')],
   ["New staff passwords are created through Supabase Auth and are not stored in business rows", staffFunction.includes("admin.auth.admin.createUser") && staffFunction.includes("password: initialPassword") && staffFunction.includes("email_confirm: true")],
   ["Records Vault backup includes company message history and duplicate M-Pesa alerts", recordsVault.includes("\"customer_message_outbox\"") && recordsVault.includes("\"mpesa_duplicate_alerts\"") && recordsVault.includes("backup_format_version:2")],
-  ["Records Vault clearly states that its manual export is not an automatic backup or restore tool", recordsVault.includes("not an automatic scheduled backup or a restore tool")]
+  ["Records Vault clearly states that its manual export is not an automatic backup or restore tool", recordsVault.includes("not an automatic scheduled backup or a restore tool")],
+  ["Dashboard listens for live sales line-item changes", dashboard.includes('table:"sale_items"') && dashboard.includes("postgres_changes")],
+  ["Sales History listens for live refund changes", salesPage.includes('"refunds"') && salesPage.includes("postgres_changes")],
+  ["Realtime publication contains the sale-line and refund tables used by live screens", realtimeMigration.includes("ADD TABLE public.sale_items, public.refunds")]
 ];
 
 let failed = 0;
