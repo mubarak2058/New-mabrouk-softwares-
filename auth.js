@@ -57,15 +57,12 @@ if(session&&!isLogin){
     const required=pagePermission[page];
     const publicPages=new Set(["login.html","welcome.html","404.html"]);
     const isOwner=String(activeMembership?.role||"").toLowerCase()==="owner";
-    const isCashier=String(activeMembership?.role||"").toLowerCase()==="cashier";
-    // Cashiers must not see or open administration, staff, or system-control pages.
-    // Cashiers get only the Home landing page and POS. POS data access remains governed by granular RLS permissions.
-    const cashierAllowedPages=new Set(["index.html","pos.html"]);
-    const cashierBlocked=isCashier&&!cashierAllowedPages.has(page);
-    const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&!cashierBlocked&&(isOwner||activeMembership?.permissions?.[required]===true);
+    // Every staff role follows the exact permissions saved on its company membership.
+    // Role names never silently remove a page that the Owner has explicitly allowed.
+    const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&(isOwner||activeMembership?.permissions?.[required]===true);
     if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
-    // Filter every link to a protected module, including the POS top bar, side menu and dashboard shortcuts.
-    mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(file==="index.html")return true;if(isCashier&&!cashierAllowedPages.has(file))return false;const permission=pagePermission[file];return !!activeMembership&&!!permission&&(isOwner||activeMembership?.permissions?.[permission]===true);};
+    // Apply the same permission check to every protected link and shortcut.
+    mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(file==="index.html")return true;const permission=pagePermission[file];return !!activeMembership&&!!permission&&(isOwner||activeMembership?.permissions?.[permission]===true);};
     document.querySelectorAll("a[href]").forEach(link=>{if(!mtCanOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
     if(allowed)document.documentElement.classList.add("mt-access-granted");
 
