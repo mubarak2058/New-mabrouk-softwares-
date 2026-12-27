@@ -43,7 +43,7 @@ const pagePermission={
   "discounts.html":"discounts.read","payments.html":"payments.read","payment-verification.html":"pos.mpesa.verify","transaction-verification.html":"pos.mpesa.verify",
   "returns.html":"refunds.read","savings.html":"savings.read","reports.html":"reports.read",
   "users.html":"users.read","settings.html":"settings.read","control-room.html":"control_room.manage",
-  "platform-control-room.html":"control_room.manage","messaging.html":"control_room.manage","records-vault.html":"control_room.manage","sync-center.html":"control_room.manage"
+  "platform-control-room.html":"control_room.manage","messaging.html":"messaging.send","records-vault.html":"records.backup","sync-center.html":"control_room.manage"
 };
 let mtMembershipCheckFailed=false;
 let mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();return ["index.html","login.html","welcome.html","404.html"].includes(file);};
