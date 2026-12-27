@@ -45,6 +45,7 @@ const pagePermission={
   "users.html":"users.read","settings.html":"settings.read","control-room.html":"control_room.manage",
   "platform-control-room.html":"control_room.manage","messaging.html":"control_room.manage","records-vault.html":"control_room.manage","sync-center.html":"control_room.manage"
 };
+let mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();return ["index.html","login.html","welcome.html","404.html"].includes(file);};
 if(session&&!isLogin){
   try{
     const{data,error}=await supabase.from("company_memberships").select("id,company_id,role,status,permissions").eq("user_id",session.user.id).eq("status","active");
@@ -63,7 +64,7 @@ if(session&&!isLogin){
     const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&!cashierBlocked&&(isOwner||activeMembership?.permissions?.[required]===true);
     if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
     // Filter every link to a protected module, including the POS top bar, side menu and dashboard shortcuts.
-    const canOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(isCashier)return cashierAllowedPages.has(file);if(file==="index.html")return true;const permission=pagePermission[file];return !!permission&&(isOwner||activeMembership?.permissions?.[permission]===true);};
+    mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(isCashier)return cashierAllowedPages.has(file);if(file==="index.html")return true;const permission=pagePermission[file];return !!permission&&(isOwner||activeMembership?.permissions?.[permission]===true);};
     document.querySelectorAll("a[href]").forEach(link=>{if(!canOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
     if(allowed)document.documentElement.classList.add("mt-access-granted");
 
@@ -163,7 +164,7 @@ table{max-width:100%;border-collapse:collapse}
   document.body.append(toggle);
   const header=document.querySelector("header");
   if(header&&!isPOS)header.insertBefore(expand,header.firstChild);
-  const visibleLinks=links.filter(([href])=>canOpen(href));
+  const visibleLinks=links.filter(([href])=>mtCanOpen(href));
   const shade=document.createElement("div");shade.id="mtMenuShade";
   const drawer=document.createElement("aside");drawer.id="mtSideMenu";drawer.setAttribute("aria-label","Main navigation");
   drawer.innerHTML='<div class="mt-menu-head"><span class="mt-menu-title">MABROUK SOFTWARES</span><button class="mt-menu-close" type="button" aria-label="Close menu">×</button></div>'+
