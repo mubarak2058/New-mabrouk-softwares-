@@ -122,7 +122,7 @@ const GROUPS = [
  {title:"Staff, settings & records",items:[["users.read","View staff directory"],["settings.read","View settings"],["settings.write","Change settings"],["records.backup","Create backups"],["records.restore","Restore backups"],["messaging.send","Send customer messages"],["control_room.manage","Use Control Room"]]}
 ];
 const ALL_KEYS = GROUPS.flatMap(group => group.items.map(item => item[0]));
-const VISIBILITY_ITEMS = [["pos.open","POS"],["products.read","Inventory & products"],["stock.read","Stock adjustments"],["purchases.read","Purchases"],["suppliers.read","Suppliers"],["customers.read","Customers"],["sales.read","Sales history"],["credit.read","Debts"],["expenses.read","Expenses"],["discounts.read","Discounts"],["payments.read","Payments"],["pos.mpesa.verify","Verify M-Pesa"],["refunds.read","Returns"],["savings.read","Savings"],["reports.read","Reports"],["users.read","Staff Management"],["settings.read","Settings"],["control_room.manage","Control Room"],["messaging.send","Messaging"],["records.backup","Records backup"],["stock.read","Sync status"]];
+const VISIBILITY_ITEMS = [["pos.open","POS"],["stock.read","Inventory"],["stock.write","Stock Adjustments"],["purchases.read","Purchases"],["suppliers.read","Suppliers"],["customers.read","Customers"],["sales.read","Sales History"],["credit.read","Debts"],["expenses.read","Expenses"],["discounts.read","Discounts"],["payments.read","Payments"],["pos.mpesa.verify","M-Pesa Verification"],["refunds.read","Returns"],["savings.read","Savings"],["reports.read","Dashboard, Holidays & Reports"],["users.read","Staff Management"],["settings.read","Settings"],["control_room.manage","Control Room, Messaging, Backup & Sync"]];
 let user=null, company=null, myMembership=null, members=[], profiles=[];
 let presenceBusy=false, teamBusy=false;
 function setStatus(message,good=false){$("status").textContent=message;$("status").classList.toggle("good",good);}
@@ -259,7 +259,7 @@ $("create").addEventListener("click",async()=>{
  finally{button.disabled=false;}
 });
 $("rows").addEventListener("change",event=>{
- const input=event.target.closest("input[data-member][data-perm]");if(!input)return;
+ const input=event.target.closest("input[data-member][data-perm],input[data-member][data-visible]");if(!input)return;
  const id=input.dataset.member,count=permissionCount(permissionDraft(id));
  const status=document.querySelector("[data-permission-status='"+id+"']");if(status)status.textContent="Unsaved changes · "+count+"/"+ALL_KEYS.length+" selected";
 });
