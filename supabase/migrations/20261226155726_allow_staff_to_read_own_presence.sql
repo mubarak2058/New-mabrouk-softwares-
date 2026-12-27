@@ -1,0 +1,1 @@
+CREATE POLICY staff_presence_read_self ON public.staff_presence FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));
