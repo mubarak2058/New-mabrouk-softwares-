@@ -81,6 +81,6 @@ export function nav(active="") {
   const selected=localStorage.getItem("mt_supabase_company");
   const member=memberships.find(m=>m.company_id===selected)||memberships[0]||null;
   const owner=String(member?.role||"").toLowerCase()==="owner";
-  return links.filter(([href, ,permission])=>!permission||owner||(member?.permissions?.[permission]===true&&member?.permissions?.["visibility."+permission]!==false))
+  return links.filter(([href, ,permission])=>!permission||owner||(member?.permissions?.[permission]===true&&member?.permissions?.["visibility."+permission]===true))
     .map(([href,label]) => '<a '+(active===href?'aria-current="page" ':'')+'href="'+href+'">'+label+'</a>').join("");
 }
