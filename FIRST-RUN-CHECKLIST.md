@@ -1,40 +1,36 @@
-# First-run and acceptance checklist
+# Deployment and live-acceptance checklist
 
-Use this checklist before relying on the new Supabase site for real transactions.
+The application is deployed through the GitHub Actions Cloudflare Worker workflow. Supabase schema and Edge Functions are managed separately from the website deployment.
 
-## One-time publishing and sign-in setup
-1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. In the Supabase dashboard for project `tjbmhdyntlhynrymduta`, open **Authentication → URL Configuration**.
-4. After GitHub Pages deploys, set the Site URL to the deployed website address and add that address (including the `/**` path) to the Redirect URLs allowlist.
-5. Confirm the Auth email provider is enabled and the sender email configuration is suitable for invitations/password reset.
+## Access and company checks
 
-## Initial owner setup
-1. Open the deployed site and register/sign in with the intended owner email.
-2. Confirm the email address if Supabase requests it.
-3. On Home, create the first company. It will create the owner membership automatically.
-4. Open Settings and check the business name, phone and receipt header/footer.
-5. Open Inventory and create one clearly marked test product with a small opening quantity.
+1. Sign in with the intended owner account and confirm the correct company is selected.
+2. Open Settings and verify the company name, phone, currency, timezone, and receipt header/footer.
+3. Confirm the owner can open permitted modules.
+4. Sign in with a cashier account and confirm it can access only Home and POS, including when a restricted URL is entered directly.
+5. Invite a separate staff account, confirm its email invitation, set its initial password through the owner-managed staff flow, and test its assigned permissions.
+6. Confirm online staff presence appears for signed-in users and that a removed/suspended member loses access.
 
 ## Transaction acceptance tests
-1. Create a test supplier and receive a small purchase. Confirm product stock rises and the weighted-average cost changes as expected.
-2. Sell one unit in POS using cash. Confirm a sale appears in Sales, stock falls by one and the printed receipt shows the correct total and change.
-3. Create a customer with a credit limit. Verify the selected customer appears in POS and the credit/debt pages before using credit sales.
-4. Test a sale discount with an owner/manager account and confirm the sale total and printed receipt match.
-5. Test split tender with cash and card. Confirm the two payment lines add up exactly to the discounted total.
-6. Test an M-Pesa payment only with an actual confirmation. Keep it pending until the exact transaction code is checked and entered in Verify M-Pesa.
-7. Test a supplier credit balance and later settlement; verify an M-Pesa supplier instalment remains pending until the code is checked.
-8. Test a savings deposit and withdrawal; check the resulting account balance and ledger.
-9. Test a full refund on a clearly marked test sale. Confirm the sale changes to refunded and stock is restored.
-10. Invite a separate staff email, accept the invitation and test that the staff role can only open permitted actions.
-11. Open the POS and Inventory on two devices signed into the same company. Change stock on one and confirm the other screen refreshes. Attempt simultaneous checkout of the last available unit and confirm stock cannot go negative.
 
-## Important current limitations
-- Do not process sales while offline. An offline write queue and conflict-resolution workflow are not implemented.
-- M-Pesa is manual transaction-code verification only. Automated Daraja STK Push/callbacks are not configured.
-- SMS and email pages open the phone's own composer; automated sends and delivery tracking are not configured.
-- Branch-level tills and branch-specific stock are not implemented yet; current isolation is by company.
-- The Records Vault export is manual. Configure Supabase's own backup/restore strategy before relying on it for disaster recovery.
-- The current Supabase database started empty. No Goldbizna Firebase records or users have been imported.
+1. Create a clearly marked test supplier and receive a small purchase. Confirm stock and average cost update correctly.
+2. Create a test product and customer. Confirm search by product name, SKU and barcode works.
+3. Make a cash sale. Confirm invoice, stock reduction, paid amount, change, salesperson and printed receipt are correct.
+4. Test a permitted discount and split tender. Confirm payment lines add up exactly to the final invoice total.
+5. Test a credit sale with a selected customer and credit limit. Confirm the remaining balance is correct.
+6. Test a supplier payment, savings deposit/withdrawal, and a full refund using clearly marked test records.
+7. For manual M-Pesa verification, leave a payment pending until the exact code is checked against the actual Safaricom confirmation or statement.
+8. Test Daraja STK Push in sandbox with configured secrets. Confirm the callback updates only the matching pending payment and that a duplicate callback cannot post it twice.
+9. Test customer SMS using a test customer and confirm the outbox status and provider response. Remember that provider acceptance is not handset delivery.
+10. Open POS and Inventory on two devices in the same company. Confirm a stock change refreshes the other device and simultaneous checkout cannot make stock negative.
 
-Do not replace an established live till with this edition until the tests above pass with real authenticated users.
+## Current limitations and safeguards
+
+- Do not process sales while a device is offline; offline transaction sync and conflict resolution are not implemented.
+- Company-level isolation is implemented; branch-level stock and tills are not.
+- Records Vault export is manual. Configure and test Supabase backup/restore before relying on it for disaster recovery.
+- The database migration source files should remain a one-to-one match with the 42 applied versions currently recorded in Supabase. Do not rename or replay applied production migrations.
+- Keep Supabase secret/service-role keys, Daraja credentials, callback tokens and Sozuri API keys in server-side Supabase secrets only.
+- Supabase Auth leaked-password protection is currently disabled and should be reviewed before wider production use.
+
+Do not make this the only live till until owner/staff permissions, payment flows, receipts, two-device use, messaging, and recovery tests have passed with authenticated accounts.
