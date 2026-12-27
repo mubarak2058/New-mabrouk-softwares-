@@ -127,6 +127,8 @@ let presenceBusy=false, teamBusy=false;
 function setStatus(message,good=false){$("status").textContent=message;$("status").classList.toggle("good",good);}
 function formatRole(role){return ({owner:"Owner",admin:"Administrator",manager:"Manager",cashier:"Cashier",stock_controller:"Stock controller",accountant:"Accountant"})[role]||String(role||"Staff");}
 function profileFor(id){return profiles.find(profile=>profile.id===id)||{};}
+function permissionDraft(memberId){const permissions={};document.querySelectorAll("input[data-member='"+memberId+"'][data-perm]").forEach(input=>permissions[input.dataset.perm]=input.checked);return permissions;}
+function permissionCount(permissions){return ALL_KEYS.filter(key=>permissions?.[key]===true).length;}
 function renderTeam(){
  $("count").textContent=members.length;
  $("active").textContent=members.filter(member=>member.status==="active").length;
@@ -141,9 +143,9 @@ function renderTeam(){
   if(member.role==="owner")return "<tr><td>"+identity+"</td><td>Owner</td><td>Protected</td><td><b>Full access</b></td></tr>";
   let controls="<span class='muted'>Only the Owner can change access.</span>";
   if(isOwner){
-   const permissionCount=ALL_KEYS.filter(key=>member.permissions?.[key]===true).length;
+   const allowedCount=permissionCount(member.permissions);
    const groups=GROUPS.map(group=>"<div class='permission-group'><h4>"+escapeHtml(group.title)+"</h4>"+group.items.map(([key,label])=>"<label class='permission-item'><input type='checkbox' data-perm='"+key+"' data-member='"+member.id+"' "+(member.permissions?.[key]===true?"checked":"")+"><span>"+escapeHtml(label)+"</span></label>").join("")+"</div>").join("");
-   controls="<div class='actions'><label for='role-"+member.id+"'><b>Assigned role:</b></label><select id='role-"+member.id+"' data-role='"+member.id+"'><option value='cashier' "+(member.role==="cashier"?"selected":"")+">Cashier</option><option value='stock_controller' "+(member.role==="stock_controller"?"selected":"")+">Stock controller</option><option value='accountant' "+(member.role==="accountant"?"selected":"")+">Accountant</option><option value='manager' "+(member.role==="manager"?"selected":"")+">Manager</option><option value='admin' "+(member.role==="admin"?"selected":"")+">Administrator</option></select><button class='btn alt' data-role-save='"+member.id+"'>Save role</button></div><details><summary><b>Set permissions</b> · "+permissionCount+" allowed</summary><div class='permission-panel'><p class='muted'>Select the features this person may use. Unticked features remain denied. Save when finished.</p><div class='permission-groups'>"+groups+"</div><div class='actions'><button class='btn' data-save='"+member.id+"'>Save permissions</button><button class='btn alt' data-alloff='"+member.id+"'>Deny all</button></div></div></details><div class='actions'><button class='btn "+(member.status==="active"?"danger":"alt")+"' data-toggle='"+member.id+"'>"+(member.status==="active"?"Suspend":"Activate")+"</button><button class='btn alt' data-remove='"+member.id+"'>Remove from company</button><button class='btn danger' data-delete-account='"+member.id+"'>Delete login</button></div>";
+   controls="<div class='actions'><label for='role-"+member.id+"'><b>Assigned role:</b></label><select id='role-"+member.id+"' data-role='"+member.id+"'><option value='cashier' "+(member.role==="cashier"?"selected":"")+">Cashier</option><option value='stock_controller' "+(member.role==="stock_controller"?"selected":"")+">Stock controller</option><option value='accountant' "+(member.role==="accountant"?"selected":"")+">Accountant</option><option value='manager' "+(member.role==="manager"?"selected":"")+">Manager</option><option value='admin' "+(member.role==="admin"?"selected":"")+">Administrator</option></select><button class='btn alt' data-role-save='"+member.id+"'>Save role</button></div><details><summary><b>Set permissions</b> · "+allowedCount+" of "+ALL_KEYS.length+" allowed</summary><div class='permission-panel'><p class='muted'>Choose exactly what this staff member can use. Changes are not active until saved.</p><div class='permission-groups'>"+groups+"</div><div class='actions'><button class='btn alt' data-allon='"+member.id+"'>Grant all</button><button class='btn alt' data-alloff='"+member.id+"'>Deny all</button><button class='btn' data-save='"+member.id+"'>Save permissions</button><span class='muted' data-permission-status='"+member.id+"'>Saved access: "+allowedCount+"/"+ALL_KEYS.length+"</span></div></div></details><div class='actions'><button class='btn "+(member.status==="active"?"danger":"alt")+"' data-toggle='"+member.id+"'>"+(member.status==="active"?"Suspend":"Activate")+"</button><button class='btn alt' data-remove='"+member.id+"'>Remove from company</button><button class='btn danger' data-delete-account='"+member.id+"'>Delete login</button></div>";
   }
   return "<tr><td>"+identity+"</td><td>"+escapeHtml(formatRole(member.role))+"</td><td>"+escapeHtml(member.status)+"</td><td>"+controls+"</td></tr>";
  }).join("")||"<tr><td colspan='4'>No team members found for this company.</td></tr>";
@@ -254,12 +256,18 @@ $("create").addEventListener("click",async()=>{
  }catch(error){setStatus("Staff account was not created: "+(error.message||"Unknown error"));}
  finally{button.disabled=false;}
 });
+$("rows").addEventListener("change",event=>{
+ const input=event.target.closest("input[data-member][data-perm]");if(!input)return;
+ const id=input.dataset.member,count=permissionCount(permissionDraft(id));
+ const status=document.querySelector("[data-permission-status='"+id+"']");if(status)status.textContent="Unsaved changes · "+count+"/"+ALL_KEYS.length+" selected";
+});
 $("rows").addEventListener("click",async event=>{
  const deleteButton=event.target.closest("[data-delete-account]");
  const removeButton=event.target.closest("[data-remove]");
  const toggleButton=event.target.closest("[data-toggle]");
  const saveButton=event.target.closest("[data-save]");
  const denyButton=event.target.closest("[data-alloff]");
+ const grantButton=event.target.closest("[data-allon]");
  const roleButton=event.target.closest("[data-role-save]");
  if(myMembership?.role!=="owner")return;
  try{
@@ -290,29 +298,36 @@ $("rows").addEventListener("click",async event=>{
    if(!member||member.role==="owner")return;
    const nextStatus=member.status==="active"?"suspended":"active";
    if(!confirm("Change this staff account to "+nextStatus+"?"))return;
-   const result=await timeout(supabase.rpc("update_company_member",{p_company_id:company.id,p_member_id:member.id,p_role:member.role,p_status:nextStatus,p_permissions:member.permissions||{}}),"Update staff status");
+   const result=await timeout(supabase.rpc("update_company_member",{p_company_id:company.id,p_member_id:member.id,p_role:member.role,p_status:nextStatus,p_permissions:permissionDraft(member.id)}),"Update staff status");
    if(result.error)throw result.error;
    await loadTeam();setStatus("Staff status updated.",true);return;
   }
+  if(grantButton){
+   const id=grantButton.dataset.allon;
+   document.querySelectorAll("input[data-member='"+id+"'][data-perm]").forEach(input=>input.checked=true);
+   const status=document.querySelector("[data-permission-status='"+id+"']");if(status)status.textContent="Unsaved changes · all permissions selected";
+   return;
+  }
   if(denyButton){
-   document.querySelectorAll("input[data-member='"+denyButton.dataset.alloff+"']").forEach(input=>input.checked=false);
+   const id=denyButton.dataset.alloff;
+   document.querySelectorAll("input[data-member='"+id+"'][data-perm]").forEach(input=>input.checked=false);
+   const status=document.querySelector("[data-permission-status='"+id+"']");if(status)status.textContent="Unsaved changes · no permissions selected";
    return;
   }
   if(saveButton){
    const member=members.find(item=>item.id===saveButton.dataset.save);
    if(!member||member.role==="owner")return;
-   const permissions={};
-   document.querySelectorAll("input[data-member='"+member.id+"']").forEach(input=>permissions[input.dataset.perm]=input.checked);
+   const permissions=permissionDraft(member.id);
    saveButton.disabled=true;
    const result=await timeout(supabase.rpc("update_company_member",{p_company_id:company.id,p_member_id:member.id,p_role:member.role,p_status:member.status,p_permissions:permissions}),"Save staff permissions");
    if(result.error)throw result.error;
-   await loadTeam();setStatus("Staff permissions saved.",true);return;
+   await loadTeam();setStatus("Staff permissions saved and verified.",true);return;
   }
   if(roleButton){
    const member=members.find(item=>item.id===roleButton.dataset.roleSave);
    if(!member||member.role==="owner")return;
    const role=document.querySelector("[data-role='"+member.id+"']").value;
-   const result=await timeout(supabase.rpc("update_company_member",{p_company_id:company.id,p_member_id:member.id,p_role:role,p_status:member.status,p_permissions:member.permissions||{}}),"Save staff role");
+   const result=await timeout(supabase.rpc("update_company_member",{p_company_id:company.id,p_member_id:member.id,p_role:role,p_status:member.status,p_permissions:permissionDraft(member.id)}),"Save staff role");
    if(result.error)throw result.error;
    await loadTeam();setStatus("Staff role updated. Existing permissions were preserved.",true);
   }
