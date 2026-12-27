@@ -232,6 +232,7 @@ if(session&&!isLogin){
       expand.setAttribute("aria-pressed",String(expanded));
       closeDrawer();
       if(expanded)document.documentElement.classList.add("mt-sidebar-collapsed");
+      else if(!compactViewport.matches)document.documentElement.classList.remove("mt-sidebar-collapsed");
       updateToggle();
     });
     compactViewport.addEventListener("change",event=>{
