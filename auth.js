@@ -68,15 +68,11 @@ if(session&&!isLogin){
 
   }catch(error){
     mtMembershipCheckFailed=true;
-    console.warn("Access permission check failed:",error);
-    // Keep signed-in Home visible during a temporary membership lookup failure.
-    // Company data remains protected by Supabase RLS; other modules stay gated.
-    if(page==="index.html"){
-      document.documentElement.classList.add("mt-access-granted");
-      document.querySelectorAll('a[href="index.html"]').forEach(link=>{link.hidden=false;link.removeAttribute("aria-hidden");link.tabIndex=0;});
-    }else{
-      location.replace("./login.html");
-    }
+    console.warn("Access permission check failed; access is denied until permissions can be verified:",error);
+    // Fail closed on every page: a lookup/network/RLS error must never grant access.
+    document.documentElement.classList.add("mt-access-denied");
+    document.documentElement.classList.remove("mt-access-granted");
+    location.replace("./login.html?access=check-failed");
   }
 }
 if(session&&!isLogin&&activeMembership&&document.documentElement.classList.contains("mt-access-granted")){
