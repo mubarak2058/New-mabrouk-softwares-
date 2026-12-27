@@ -89,8 +89,9 @@ supabase.auth.onAuthStateChange((event,next)=>{
   if(event==="SIGNED_IN"&&next&&isLogin) location.replace("./index.html");
 });
 
-/* Shared navigation and workspace sizing across authenticated modules. */
-if(session && !isLogin && !document.getElementById("mtSideMenu")){
+/* Shared navigation and responsive workspace layout.
+   POS keeps its own compact navigation and never receives the floating menu control. */
+if(session&&!isLogin){
   const isPOS=page==="pos.html";
   const links=[
     ["index.html","Home"],["dashboard.html","Dashboard"],["holidays.html","National Holidays"],["pos.html","POS"],
@@ -103,85 +104,144 @@ if(session && !isLogin && !document.getElementById("mtSideMenu")){
     ["control-room.html","Control Room"],["messaging.html","Messaging"],
     ["records-vault.html","Records Backup"],["sync-center.html","Sync Status"]
   ];
-  document.documentElement.classList.add(isPOS?"mt-pos-workspace":"mt-module-workspace");
-  const css=document.createElement("style");css.id="mtSideMenuStyles";css.textContent=`#mtMenuToggle{position:fixed!important;top:8px!important;left:8px!important;right:auto!important;bottom:auto!important;z-index:2147483647!important;pointer-events:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px;min-height:46px!important;min-width:88px!important;padding:9px 13px!important;margin:0!important;border:2px solid #c90024!important;border-radius:10px!important;background:#fff!important;color:#c90024!important;font-weight:900!important;font-size:14px!important;line-height:1.2;cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent;user-select:none;box-shadow:0 3px 14px rgba(0,0,0,.22)!important}\n#mtExpandToggle{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;margin:0 8px;border:1px solid #fff;border-radius:9px;background:#fff!important;color:#c90024!important;font-weight:800;cursor:pointer}\n#mtMenuShade{pointer-events:none;position:fixed;inset:0;background:rgba(20,0,5,.48);z-index:12000;opacity:0;visibility:hidden;transition:opacity .2s}\n#mtMenuShade.mt-open{opacity:1;visibility:visible;pointer-events:auto}\n#mtSideMenu{pointer-events:auto;position:fixed;inset:0 auto 0 0;width:260px;height:100dvh;background:#fff;z-index:12002;box-shadow:5px 0 24px rgba(30,0,8,.12);transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto}\n#mtSideMenu.mt-open{transform:translateX(0)}\n#mtSideMenu .mt-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 5px 14px;border-bottom:1px solid #f0d5da;margin-bottom:10px}\n#mtSideMenu .mt-menu-title{font-weight:900;color:#c90024;font-size:15px}\n#mtSideMenu .mt-menu-close{border:0;background:#ffe5e9;color:#780018;border-radius:8px;padding:8px 12px;font-size:20px}\n#mtSideMenu a{display:flex;align-items:center;padding:10px 12px;margin:2px 0;border-radius:9px;color:#211719;text-decoration:none;font-size:13px;font-weight:700}\n#mtSideMenu a:hover,#mtSideMenu a[aria-current=page]{background:#c90024;color:#fff}\n#mtSideMenu .mt-menu-logout{margin-top:12px;border-top:1px solid #f0d5da;padding-top:14px;color:#c90024}\nhtml.mt-module-workspace body{padding-left:260px;transition:padding-left .2s}\nhtml.mt-module-workspace.mt-expanded body{padding-left:0}\nhtml.mt-module-workspace #mtSideMenu{transform:none;box-shadow:2px 0 14px rgba(30,0,8,.08)}\nhtml.mt-module-workspace.mt-expanded #mtSideMenu{transform:translateX(-105%)}\nhtml.mt-module-workspace #mtSideMenu .mt-menu-close{display:none}\nhtml.mt-module-workspace.mt-expanded #mtSideMenu .mt-menu-close{display:block}\nhtml.mt-module-workspace nav#nav{display:none!important}\nhtml.mt-module-workspace .layout>aside:not(#mtSideMenu){display:none!important}\nhtml.mt-pos-workspace body{padding-left:0!important}\nhtml.mt-pos-workspace #mtSideMenu{transform:translateX(-105%)}\nhtml.mt-pos-workspace #mtSideMenu.mt-open{transform:translateX(0)}\n@media(max-width:760px){html.mt-module-workspace body{padding-left:0}html.mt-module-workspace #mtSideMenu{transform:translateX(-105%)}html.mt-module-workspace #mtSideMenu.mt-open{transform:translateX(0)}html.mt-module-workspace #mtSideMenu .mt-menu-close{display:block}#mtExpandToggle{font-size:12px;padding:7px 9px}}\n
-/* Device-fit layer: phones, tablets, laptops, desktops and touch screens. */
-html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh}
-*,*::before,*::after{box-sizing:border-box}
-img,video,canvas,svg{max-width:100%;height:auto}
-input,select,textarea,button{max-width:100%;min-width:0;font:inherit;touch-action:manipulation}
-input,select,textarea{width:auto}
-main,.main,.page,.content,.wrap,.container,.layout,.work{min-width:0;max-width:100%}
-.layout{grid-template-columns:minmax(0,1fr)!important}
-table{max-width:100%;border-collapse:collapse}
-.table-wrap,.tableWrap,.tablewrap,.table-box,.table-container,[style*="overflow:auto"],[style*="overflow: auto"]{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
-.cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.toolbar,.actions,.buttons,.row,.head,.page-head{min-width:0;flex-wrap:wrap}
-.card,.panel,.stat,.mini,.form-box,.table-box,.modal,.modal-card,.modalCard{min-width:0;overflow-wrap:anywhere}
-.modal,.modal-card,.modalCard,.modal-content{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
-#mtMenuToggle,#mtExpandToggle{min-height:40px;white-space:nowrap}
-#mtSideMenu{width:min(290px,88vw);padding-bottom:max(14px,env(safe-area-inset-bottom))}
-@media(max-width:1100px){
- html.mt-module-workspace body{padding-left:0!important}
- html.mt-module-workspace #mtSideMenu{transform:translateX(-105%)}
- html.mt-module-workspace #mtSideMenu.mt-open{transform:translateX(0)}
- html.mt-module-workspace #mtSideMenu .mt-menu-close{display:block}
-}
-@media(max-width:760px){
- header,.top,.topbar{max-width:100%;height:auto;min-height:54px;flex-wrap:wrap;gap:7px;padding:8px 10px!important}
- header>* ,.top>* ,.topbar>*{min-width:0;max-width:100%}
- main,.main,.page,.content,.wrap,.container{width:100%!important;max-width:100%!important;margin-left:0!important;padding:12px!important}
- .cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .toolbar,.actions,.buttons{display:flex;flex-wrap:wrap;gap:7px}
- .toolbar>*,.actions>*{min-width:0;max-width:100%;flex:1 1 130px}
- .field,.field input,.field select,.field textarea{width:100%;min-width:0}
-}
-@media(max-width:480px){
- #mtMenuToggle{font-size:12px;padding:7px 9px;margin-right:4px}
- #mtExpandToggle{font-size:11px;padding:7px 8px;margin:0 4px}
- .cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:minmax(0,1fr)!important}
- main,.main,.page,.content,.wrap,.container{padding:9px!important}
- h1{font-size:clamp(20px,6vw,28px)}
- h2{font-size:clamp(17px,5vw,22px)}
- button,.btn,input,select,textarea{min-height:40px}
- table{font-size:12px}
- th,td{padding:7px!important}
-}
-@media(orientation:landscape) and (max-height:520px){
- header,.top,.topbar{min-height:44px;padding-top:4px!important;padding-bottom:4px!important}
- #mtSideMenu{padding-top:7px;padding-bottom:7px}
- #mtSideMenu a{padding:7px 10px}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-@media print{html,body{overflow:visible!important;width:auto!important}main,.main,.page,.content,.wrap{margin:0!important;padding:0!important;max-width:none!important}}
-@media print{#mtMenuToggle,#mtExpandToggle,#mtSideMenu,#mtMenuShade{display:none!important}html.mt-module-workspace body{padding-left:0!important}}`;
+  const css=document.createElement("style");
+  css.id="mtSideMenuStyles";
+  css.textContent=`
+    html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+    body{min-height:100vh;min-height:100dvh}
+    *,*::before,*::after{box-sizing:border-box}
+    img,video,canvas,svg{max-width:100%;height:auto}
+    input,select,textarea,button{max-width:100%;min-width:0;touch-action:manipulation}
+    main,.main,.page,.content,.wrap,.container,.layout,.work{min-width:0;max-width:100%}
+    .table-wrap,.tableWrap,.tablewrap,.table-box,.table-container,[style*="overflow:auto"],[style*="overflow: auto"]{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+    .card,.panel,.stat,.mini,.form-box,.table-box,.modal,.modal-card,.modalCard{min-width:0;overflow-wrap:anywhere}
+    .modal,.modal-card,.modalCard,.modal-content{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+    #mtMenuToggle{position:fixed!important;left:264px!important;top:50%!important;right:auto!important;bottom:auto!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:42px!important;min-height:54px!important;padding:9px 8px!important;margin:0!important;border:2px solid #c90024!important;border-radius:0 10px 10px 0!important;background:#fff!important;color:#c90024!important;font-weight:900!important;font-size:13px!important;line-height:1.2;cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent;box-shadow:3px 3px 14px rgba(0,0,0,.18)!important;transform:translateY(-50%)}
+    #mtMenuToggle span{writing-mode:vertical-rl;letter-spacing:.4px}
+    html.mt-sidebar-collapsed #mtMenuToggle{left:8px!important;border-radius:10px!important}
+    #mtExpandToggle{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 11px;margin:0 8px;border:1px solid #fff;border-radius:9px;background:#fff!important;color:#c90024!important;font-weight:800;cursor:pointer;white-space:nowrap}
+    #mtMenuShade{pointer-events:none;position:fixed;inset:0;background:rgba(20,0,5,.48);z-index:12000;opacity:0;visibility:hidden;transition:opacity .2s}
+    #mtMenuShade.mt-open{opacity:1;visibility:visible;pointer-events:auto}
+    #mtSideMenu{pointer-events:auto;position:fixed;inset:0 auto 0 0;width:260px;max-width:84vw;height:100vh;height:100dvh;background:#fff;z-index:12002;box-shadow:5px 0 24px rgba(30,0,8,.12);transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;padding:14px 12px max(14px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+    #mtSideMenu.mt-open{transform:translateX(0)}
+    #mtSideMenu .mt-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 5px 14px;border-bottom:1px solid #f0d5da;margin-bottom:10px}
+    #mtSideMenu .mt-menu-title{font-weight:900;color:#c90024;font-size:15px}
+    #mtSideMenu .mt-menu-close{border:0;background:#ffe5e9;color:#780018;border-radius:8px;padding:8px 12px;font-size:20px;cursor:pointer}
+    #mtSideMenu a{display:flex;align-items:center;min-height:40px;padding:10px 12px;margin:2px 0;border-radius:9px;color:#211719;text-decoration:none;font-size:13px;font-weight:700}
+    #mtSideMenu a:hover,#mtSideMenu a[aria-current=page]{background:#c90024;color:#fff}
+    #mtSideMenu .mt-menu-logout{margin-top:12px;border-top:1px solid #f0d5da;padding-top:14px;color:#c90024}
+    html.mt-module-workspace body{padding-left:260px!important;transition:padding-left .2s}
+    html.mt-module-workspace #mtSideMenu{transform:none;box-shadow:2px 0 14px rgba(30,0,8,.08)}
+    html.mt-module-workspace.mt-sidebar-collapsed body{padding-left:0!important}
+    html.mt-module-workspace.mt-sidebar-collapsed #mtSideMenu{transform:translateX(-105%)}
+    html.mt-module-workspace.mt-sidebar-collapsed #mtSideMenu.mt-open{transform:translateX(0)}
+    html.mt-module-workspace #mtSideMenu .mt-menu-close{display:none}
+    html.mt-module-workspace.mt-sidebar-collapsed #mtSideMenu .mt-menu-close{display:block}
+    html.mt-module-workspace nav#nav{display:none!important}
+    html.mt-module-workspace .layout>aside:not(#mtSideMenu){display:none!important}
+    html.mt-module-workspace.mt-expanded body{padding-left:0!important}
+    html.mt-module-workspace.mt-expanded #mtSideMenu{transform:translateX(-105%)!important}
+    html.mt-module-workspace.mt-expanded #mtMenuToggle{display:none!important}
+    html.mt-pos-workspace body{padding:0!important;width:100%!important;max-width:100%!important}
+    html.mt-pos-workspace #mtMenuToggle,html.mt-pos-workspace #mtSideMenu,html.mt-pos-workspace #mtMenuShade,html.mt-pos-workspace #mtExpandToggle{display:none!important}
+    @media(max-width:1100px){
+      html.mt-module-workspace body{padding-left:0!important}
+      html.mt-module-workspace #mtSideMenu{transform:translateX(-105%)}
+      html.mt-module-workspace #mtSideMenu.mt-open{transform:translateX(0)}
+      html.mt-module-workspace #mtSideMenu .mt-menu-close{display:block}
+      #mtMenuToggle{left:8px!important;border-radius:10px!important}
+    }
+    @media(max-width:760px){
+      header,.top,.topbar{max-width:100%;height:auto;min-height:54px;flex-wrap:wrap;gap:7px;padding:8px 10px!important}
+      header>*,.top>*,.topbar>*{min-width:0;max-width:100%}
+      main,.main,.page,.content,.wrap,.container{width:100%!important;max-width:100%!important;margin-left:0!important;padding:12px!important}
+      .cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      .toolbar,.actions,.buttons{display:flex;flex-wrap:wrap;gap:7px}
+      .toolbar>*,.actions>*{min-width:0;max-width:100%;flex:1 1 130px}
+      .field,.field input,.field select,.field textarea{width:100%;min-width:0}
+      #mtExpandToggle{font-size:12px;padding:7px 9px}
+    }
+    @media(max-width:480px){
+      #mtExpandToggle{font-size:11px;padding:7px 8px;margin:0 4px}
+      .cards,.stats,.summaryStrip,.grid,.gridlinks,.form-grid,.formgrid,.permission-groups,.tiles,.launch-grid,.detailGrid{grid-template-columns:minmax(0,1fr)!important}
+      main,.main,.page,.content,.wrap,.container{padding:9px!important}
+      h1{font-size:clamp(20px,6vw,28px)}
+      h2{font-size:clamp(17px,5vw,22px)}
+      button,.btn,input,select,textarea{min-height:40px}
+      table{font-size:12px}
+      th,td{padding:7px!important}
+    }
+    @media(orientation:landscape) and (max-height:520px){
+      header,.top,.topbar{min-height:44px;padding-top:4px!important;padding-bottom:4px!important}
+      #mtSideMenu{padding-top:7px;padding-bottom:7px}
+      #mtSideMenu a{min-height:34px;padding:6px 10px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    @media print{html,body{overflow:visible!important;width:auto!important}#mtMenuToggle,#mtExpandToggle,#mtSideMenu,#mtMenuShade{display:none!important}html.mt-module-workspace body{padding:0!important}main,.main,.page,.content,.wrap{margin:0!important;padding:0!important;max-width:none!important}}
+  `;
   document.head.append(css);
-  const toggle=document.createElement("button");toggle.id="mtMenuToggle";toggle.type="button";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation menu");toggle.setAttribute("aria-controls","mtSideMenu");toggle.title="Open navigation menu";toggle.innerHTML="☰ <span>Menu</span>";
-  const expand=document.createElement("button");expand.id="mtExpandToggle";expand.type="button";expand.textContent="⛶ Full screen";expand.setAttribute("aria-pressed","false");
-  // Keep one authoritative menu control above every page overlay, fixed at the upper-left.
-  document.querySelectorAll(".mt-shared-sidebar,button.mt-menu-toggle").forEach(node=>node.remove());
-  document.body.append(toggle);
-  const header=document.querySelector("header");
-  if(header&&!isPOS)header.insertBefore(expand,header.firstChild);
-  const visibleLinks=links.filter(([href])=>mtCanOpen(href));
-  const shade=document.createElement("div");shade.id="mtMenuShade";
-  const drawer=document.createElement("aside");drawer.id="mtSideMenu";drawer.setAttribute("aria-label","Main navigation");
-  drawer.innerHTML='<div class="mt-menu-head"><span class="mt-menu-title">MABROUK SOFTWARES</span><button class="mt-menu-close" type="button" aria-label="Close menu">×</button></div>'+
-    visibleLinks.map(([href,label])=>'<a href="./'+href+'" '+(page===href?'aria-current="page"':'')+'>'+label+'</a>').join("")+
-    '<a class="mt-menu-logout" href="./login.html" data-logout>⇥ Logout</a>';
-  document.body.append(shade,drawer);
-  const close=()=>{shade.classList.remove("mt-open");drawer.classList.remove("mt-open");toggle.setAttribute("aria-expanded","false");};
-  const open=()=>{shade.classList.add("mt-open");drawer.classList.add("mt-open");toggle.setAttribute("aria-expanded","true");};
-  toggle.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const shouldOpen=!drawer.classList.contains("mt-open");if(shouldOpen)open();else close();});
-  shade.addEventListener("click",close);drawer.querySelector(".mt-menu-close").addEventListener("click",close);
-  drawer.addEventListener("click",e=>{if(e.target.closest("a")&&!e.target.closest("[data-logout]"))close();});
-  if(!isPOS)expand.addEventListener("click",()=>{
-    const expanded=document.documentElement.classList.toggle("mt-expanded");
-    expand.textContent=expanded?"⛶ Exit full screen":"⛶ Full screen";
-    expand.setAttribute("aria-pressed",String(expanded));close();
-  });
-  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+
+  // Remove any legacy/duplicate navigation controls before installing the one shared control.
+  document.querySelectorAll(".mt-shared-sidebar,button.mt-menu-toggle,#mtMenuToggle,#mtSideMenu,#mtMenuShade,#mtExpandToggle").forEach(node=>node.remove());
+
+  if(isPOS){
+    document.documentElement.classList.add("mt-pos-workspace");
+    document.documentElement.classList.remove("mt-module-workspace","mt-sidebar-collapsed","mt-expanded");
+  }else{
+    document.documentElement.classList.add("mt-module-workspace");
+    const compactViewport=window.matchMedia("(max-width:1100px)");
+    if(compactViewport.matches)document.documentElement.classList.add("mt-sidebar-collapsed");
+    else document.documentElement.classList.remove("mt-sidebar-collapsed");
+
+    const visibleLinks=links.filter(([href])=>mtCanOpen(href));
+    const shade=document.createElement("div");shade.id="mtMenuShade";
+    const drawer=document.createElement("aside");drawer.id="mtSideMenu";drawer.setAttribute("aria-label","Main navigation");
+    drawer.innerHTML='<div class="mt-menu-head"><span class="mt-menu-title">MABROUK SOFTWARES</span><button class="mt-menu-close" type="button" aria-label="Close menu">×</button></div>'+
+      visibleLinks.map(([href,label])=>'<a href="./'+href+'" '+(page===href?'aria-current="page"':'')+'>'+label+'</a>').join("")+
+      '<a class="mt-menu-logout" href="./login.html" data-logout>⇥ Logout</a>';
+
+    const toggle=document.createElement("button");toggle.id="mtMenuToggle";toggle.type="button";toggle.setAttribute("aria-expanded",String(!compactViewport.matches));toggle.setAttribute("aria-label","Toggle side navigation");toggle.setAttribute("aria-controls","mtSideMenu");toggle.title="Toggle side navigation";toggle.innerHTML='☰ <span>Menu</span>';
+    const expand=document.createElement("button");expand.id="mtExpandToggle";expand.type="button";expand.textContent="⛶ Full screen";expand.setAttribute("aria-pressed","false");
+
+    const header=document.querySelector("header,.topbar,.top");
+    if(header)header.insertBefore(expand,header.firstChild);
+    document.body.append(toggle,shade,drawer);
+
+    const closeDrawer=()=>{shade.classList.remove("mt-open");drawer.classList.remove("mt-open");};
+    const updateToggle=()=>{
+      const opened=compactViewport.matches?drawer.classList.contains("mt-open"):!document.documentElement.classList.contains("mt-sidebar-collapsed");
+      toggle.setAttribute("aria-expanded",String(opened));
+    };
+    toggle.addEventListener("click",event=>{
+      event.preventDefault();event.stopPropagation();
+      if(compactViewport.matches){
+        const shouldOpen=!drawer.classList.contains("mt-open");
+        drawer.classList.toggle("mt-open",shouldOpen);shade.classList.toggle("mt-open",shouldOpen);
+      }else{
+        document.documentElement.classList.toggle("mt-sidebar-collapsed");
+      }
+      updateToggle();
+    });
+    const close=()=>{closeDrawer();updateToggle();};
+    shade.addEventListener("click",close);
+    drawer.querySelector(".mt-menu-close").addEventListener("click",close);
+    drawer.addEventListener("click",event=>{if(event.target.closest("a")&&!event.target.closest("[data-logout]"))close();});
+    expand.addEventListener("click",()=>{
+      const expanded=document.documentElement.classList.toggle("mt-expanded");
+      expand.textContent=expanded?"⛶ Exit full screen":"⛶ Full screen";
+      expand.setAttribute("aria-pressed",String(expanded));
+      closeDrawer();
+      if(expanded)document.documentElement.classList.add("mt-sidebar-collapsed");
+      updateToggle();
+    });
+    compactViewport.addEventListener("change",event=>{
+      closeDrawer();
+      if(event.matches)document.documentElement.classList.add("mt-sidebar-collapsed");
+      else if(!document.documentElement.classList.contains("mt-expanded"))document.documentElement.classList.remove("mt-sidebar-collapsed");
+      updateToggle();
+    });
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")close();});
+  }
 }
 
 /* Friendly welcome greeting whenever a signed-in team member opens a page. */
