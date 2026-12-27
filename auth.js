@@ -45,6 +45,7 @@ const pagePermission={
   "users.html":"users.read","settings.html":"settings.read","control-room.html":"control_room.manage",
   "platform-control-room.html":"control_room.manage","messaging.html":"control_room.manage","records-vault.html":"control_room.manage","sync-center.html":"control_room.manage"
 };
+let mtMembershipCheckFailed=false;
 let mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();return ["index.html","login.html","welcome.html","404.html"].includes(file);};
 if(session&&!isLogin){
   try{
@@ -64,11 +65,12 @@ if(session&&!isLogin){
     const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&!cashierBlocked&&(isOwner||activeMembership?.permissions?.[required]===true);
     if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
     // Filter every link to a protected module, including the POS top bar, side menu and dashboard shortcuts.
-    mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(isCashier)return cashierAllowedPages.has(file);if(file==="index.html")return true;const permission=pagePermission[file];return !!permission&&(isOwner||activeMembership?.permissions?.[permission]===true);};
+    mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(file==="index.html")return true;if(isCashier&&!cashierAllowedPages.has(file))return false;const permission=pagePermission[file];return !!activeMembership&&!!permission&&(isOwner||activeMembership?.permissions?.[permission]===true);};
     document.querySelectorAll("a[href]").forEach(link=>{if(!mtCanOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
     if(allowed)document.documentElement.classList.add("mt-access-granted");
 
   }catch(error){
+    mtMembershipCheckFailed=true;
     console.warn("Access permission check failed:",error);
     // Keep signed-in Home visible during a temporary membership lookup failure.
     // Company data remains protected by Supabase RLS; other modules stay gated.
@@ -135,12 +137,15 @@ if(session&&!isLogin){
     #mtSideMenu.mt-open{transform:translateX(0)}
     #mtSideMenu .mt-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 5px 14px;border-bottom:1px solid #f0d5da;margin-bottom:10px}
     #mtSideMenu .mt-menu-title{font-weight:900;color:#c90024;font-size:15px}
+    #mtSideMenu .mt-menu-notice{margin:10px 4px 12px;padding:11px 10px;border:1px solid #f0cbd2;border-radius:9px;background:#fff5f6;color:#7e1024;font-size:12px;line-height:1.5}
     #mtSideMenu .mt-menu-close{border:0;background:#ffe5e9;color:#780018;border-radius:8px;padding:8px 12px;font-size:20px;cursor:pointer}
     #mtSideMenu a{display:flex;align-items:center;min-height:40px;padding:10px 12px;margin:2px 0;border-radius:9px;color:#211719;text-decoration:none;font-size:13px;font-weight:700}
     #mtSideMenu a:hover,#mtSideMenu a[aria-current=page]{background:#c90024;color:#fff}
     #mtSideMenu .mt-menu-logout{margin-top:12px;border-top:1px solid #f0d5da;padding-top:14px;color:#c90024}
     html.mt-module-workspace body{padding-left:260px!important;transition:padding-left .2s}
     html.mt-module-workspace #mtSideMenu{transform:none;box-shadow:2px 0 14px rgba(30,0,8,.08)}
+    html.mt-module-workspace .layout{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+    html.mt-module-workspace .layout>main{min-width:0;max-width:100%!important}
     html.mt-module-workspace.mt-sidebar-collapsed body{padding-left:0!important}
     html.mt-module-workspace.mt-sidebar-collapsed #mtSideMenu{transform:translateX(-105%)}
     html.mt-module-workspace.mt-sidebar-collapsed #mtSideMenu.mt-open{transform:translateX(0)}
@@ -208,8 +213,11 @@ if(session&&!isLogin){
     drawer.innerHTML='<div class="mt-menu-head"><span class="mt-menu-title">MABROUK SOFTWARES</span><button class="mt-menu-close" type="button" aria-label="Close menu">×</button></div>'+
       visibleLinks.map(([href,label])=>'<a href="./'+href+'" '+(page===href?'aria-current="page"':'')+'>'+label+'</a>').join("")+
       '<a class="mt-menu-logout" href="./login.html" data-logout>⇥ Logout</a>';
+    const hasModuleLinks=visibleLinks.some(([href])=>href!=="index.html");
+    const menuNotice=mtMembershipCheckFailed?"Access could not be checked. Your protected modules remain hidden until the connection is restored. Refresh this page to retry.":!activeMembership?"No active company access is assigned to this login. Ask the Owner to activate your membership.":!hasModuleLinks?"No modules have been assigned to this account yet. Ask the Owner to grant access in Staff Management.":"";
+    if(menuNotice){const note=document.createElement("p");note.className="mt-menu-notice";note.setAttribute("role","status");note.textContent=menuNotice;drawer.insertBefore(note,drawer.querySelector("[data-logout]"));}
 
-    const toggle=document.createElement("button");toggle.id="mtMenuToggle";toggle.type="button";toggle.setAttribute("aria-expanded",String(!compactViewport.matches));toggle.setAttribute("aria-label","Toggle side navigation");toggle.setAttribute("aria-controls","mtSideMenu");toggle.title="Toggle side navigation";toggle.innerHTML='☰ <span>Menu</span>';
+    const toggle=document.createElement("button");toggle.id="mtMenuToggle";toggle.type="button";toggle.setAttribute("aria-expanded",String(!compactViewport.matches));toggle.setAttribute("aria-label",compactViewport.matches?"Open side navigation":"Close side navigation");toggle.setAttribute("aria-controls","mtSideMenu");toggle.title=toggle.getAttribute("aria-label");toggle.innerHTML='☰ <span>Menu</span>';
     const expand=document.createElement("button");expand.id="mtExpandToggle";expand.type="button";expand.textContent="⛶ Full screen";expand.setAttribute("aria-pressed","false");
 
     const header=document.querySelector("header,.topbar,.top");
@@ -219,7 +227,10 @@ if(session&&!isLogin){
     const closeDrawer=()=>{shade.classList.remove("mt-open");drawer.classList.remove("mt-open");};
     const updateToggle=()=>{
       const opened=compactViewport.matches?drawer.classList.contains("mt-open"):!document.documentElement.classList.contains("mt-sidebar-collapsed");
+      const label=opened?"Close side navigation":"Open side navigation";
       toggle.setAttribute("aria-expanded",String(opened));
+      toggle.setAttribute("aria-label",label);
+      toggle.title=label;
     };
     toggle.addEventListener("click",event=>{
       event.preventDefault();event.stopPropagation();
