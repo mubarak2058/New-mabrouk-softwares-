@@ -11,10 +11,10 @@ async function loadReceiptIdentity(){
  const metadataUsername=metadata.username||metadata.user_name||metadata.preferred_username||"";
  const metadataName=metadata.full_name||metadata.name||"";
  try{
-  const {data,error}=await supabase.from("profiles").select("full_name").eq("id",w.user.id).maybeSingle();
+  const {data,error}=await supabase.from("profiles").select("full_name,username").eq("id",w.user.id).maybeSingle();
   if(error)throw error;
   // Use the staff username/profile name only. Never print an email address on the receipt.
-  receiptCashier=String(metadataUsername||data?.full_name||metadataName||"Cashier").trim();
+  receiptCashier=String(data?.username||metadataUsername||data?.full_name||metadataName||"Cashier").trim();
  }catch(error){
   receiptCashier=String(metadataUsername||metadataName||"Cashier").trim();
   console.warn("Receipt cashier username could not be loaded:",error.message);
