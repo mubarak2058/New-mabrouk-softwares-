@@ -92,6 +92,15 @@ supabase.auth.onAuthStateChange((event,next)=>{
 /* Shared navigation and responsive workspace layout.
    POS keeps its own compact navigation and never receives the floating menu control. */
 if(session&&!isLogin){
+  // Apply the same Bizna-style red/white visual system to every authenticated module.
+  // This is presentation-only; it does not change data, permissions, or module logic.
+  if(!document.getElementById("mtPremiumStyles")){
+    const premium=document.createElement("link");
+    premium.id="mtPremiumStyles";
+    premium.rel="stylesheet";
+    premium.href="./premium.css?v=2026-12-27-system-wide";
+    document.head.append(premium);
+  }
   const isPOS=page==="pos.html";
   const links=[
     ["index.html","Home"],["dashboard.html","Dashboard"],["holidays.html","National Holidays"],["pos.html","POS"],
