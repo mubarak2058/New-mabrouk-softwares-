@@ -196,7 +196,7 @@ $("complete").onclick=async()=>{
  if(method==="split"&&(splitLines.length<2||splitLines.some(x=>!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)||Math.round(splitSum*100)!==Math.round(total()*100)))return stopCheckout("Split payment lines must add up exactly to the discounted sale total.");
  const mpesaCodes=method==="split"?splitLines.filter(x=>x.method==="mpesa").map(x=>x.reference):method==="mpesa"?[$("mpesaReference").value]:[];
  for(const code of mpesaCodes){if(await alertDuplicateMpesaCode(code))return stopCheckout("This M-Pesa code has already been used. The sale was not completed.");}
- const selectedCustomer=customers.find(c=>c.id===$("customer").value),customer=selectedCustomer||null,invoice="MT-"+Date.now()+"-"+Math.floor(Math.random()*90+10);
+ const selectedCustomer=customers.find(c=>c.id===$("customer").value),customer=selectedCustomer&&selectedCustomer.name.trim().toLowerCase()===customerName.toLowerCase()?selectedCustomer:null,invoice="MT-"+Date.now()+"-"+Math.floor(Math.random()*90+10);
  const saleTotal=total(),saleSubtotal=subtotal();
  $("complete").disabled=true;
  try{
