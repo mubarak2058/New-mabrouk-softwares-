@@ -159,7 +159,7 @@ table{max-width:100%;border-collapse:collapse}
   const toggle=document.createElement("button");toggle.id="mtMenuToggle";toggle.type="button";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation menu");toggle.setAttribute("aria-controls","mtSideMenu");toggle.title="Open navigation menu";toggle.innerHTML="☰ <span>Menu</span>";
   const expand=document.createElement("button");expand.id="mtExpandToggle";expand.type="button";expand.textContent="⛶ Full screen";expand.setAttribute("aria-pressed","false");
   // Keep one authoritative menu control above every page overlay, fixed at the upper-left.
-  document.querySelectorAll("button.mt-menu-toggle").forEach(node=>node.remove());
+  document.querySelectorAll(".mt-shared-sidebar,button.mt-menu-toggle").forEach(node=>node.remove());
   document.body.append(toggle);
   const header=document.querySelector("header");
   if(header&&!isPOS)header.insertBefore(expand,header.firstChild);
