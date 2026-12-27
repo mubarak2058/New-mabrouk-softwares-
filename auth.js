@@ -59,10 +59,10 @@ if(session&&!isLogin){
     const isOwner=String(activeMembership?.role||"").toLowerCase()==="owner";
     // Every staff role follows the exact permissions saved on its company membership.
     // Role names never silently remove a page that the Owner has explicitly allowed.
-    const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&(isOwner||(activeMembership?.permissions?.[required]===true&&activeMembership?.permissions?.["visibility."+required]!==false));
+    const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&(isOwner||(activeMembership?.permissions?.[required]===true&&activeMembership?.permissions?.["visibility."+required]===true));
     if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
     // Apply the same permission check to every protected link and shortcut.
-    mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(file==="index.html")return true;const permission=pagePermission[file];return !!activeMembership&&!!permission&&(isOwner||(activeMembership?.permissions?.[permission]===true&&activeMembership?.permissions?.["visibility."+permission]!==false));};
+    mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(file==="index.html")return true;const permission=pagePermission[file];return !!activeMembership&&!!permission&&(isOwner||(activeMembership?.permissions?.[permission]===true&&activeMembership?.permissions?.["visibility."+permission]===true));};
     document.querySelectorAll("a[href]").forEach(link=>{if(!mtCanOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
     if(allowed)document.documentElement.classList.add("mt-access-granted");
 
