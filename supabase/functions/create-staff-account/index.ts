@@ -35,6 +35,7 @@ Deno.serve(async (req: Request) => {
     const email = String(body?.email || "").trim().toLowerCase();
     const fullName = String(body?.full_name || "").trim();
     const role = String(body?.role || "cashier");
+    const initialPassword = typeof body?.password === "string" ? body.password : "";
 
     if (!companyId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json({ error: "A valid company and email address are required." }, 400);
@@ -42,26 +43,27 @@ Deno.serve(async (req: Request) => {
     if (!["admin", "manager", "cashier", "stock_controller", "accountant"].includes(role)) {
       return json({ error: "Select a valid staff role." }, 400);
     }
+    if (initialPassword && (initialPassword.length < 8 || initialPassword.length > 128)) {
+      return json({ error: "The initial password must be between 8 and 128 characters." }, 400);
+    }
 
     const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: membership, error: membershipError } = await admin
       .from("company_memberships")
-      .select("role,permissions,status")
+      .select("role,status")
       .eq("company_id", companyId)
       .eq("user_id", callerUser.id)
       .eq("status", "active")
       .maybeSingle();
 
     if (membershipError) throw membershipError;
-    const permissions = membership?.permissions || {};
-    const allowed = !!membership && membership.role === "owner";
-    if (!allowed) return json({ error: "You do not have permission to add staff." }, 403);
-    if (membership.role !== "owner" && role === "admin") {
-      return json({ error: "Only the company owner can create another administrator." }, 403);
+    if (!membership || membership.role !== "owner") {
+      return json({ error: "Only the active company Owner can create staff accounts." }, 403);
     }
 
     let staffUser: { id: string; email?: string } | null = null;
     let invited = false;
+    let createdWithPassword = false;
 
     const { data: usersPage, error: listError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
     if (listError) throw listError;
@@ -69,7 +71,19 @@ Deno.serve(async (req: Request) => {
 
     if (existing?.id) {
       staffUser = { id: existing.id, email: existing.email || email };
+    } else if (initialPassword) {
+      const { data: created, error: createError } = await admin.auth.admin.createUser({
+        email,
+        password: initialPassword,
+        email_confirm: true,
+        user_metadata: { full_name: fullName },
+      });
+      if (createError) throw createError;
+      if (!created.user?.id) return json({ error: "Supabase did not return the new staff account ID." }, 502);
+      staffUser = { id: created.user.id, email: created.user.email || email };
+      createdWithPassword = true;
     } else {
+      // Compatibility for an already-open older page during deployment.
       const origin = req.headers.get("origin");
       let redirectTo: string | undefined;
       if (body?.redirect_to && origin) {
@@ -79,7 +93,6 @@ Deno.serve(async (req: Request) => {
           return json({ error: "The invitation return link is invalid. Refresh the page and try again." }, 400);
         }
       }
-
       const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
         data: { full_name: fullName },
         ...(redirectTo ? { redirectTo } : {}),
@@ -94,8 +107,6 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!staffUser?.id) return json({ error: "Could not identify the staff account. No membership was created." }, 502);
-
-    // Never allow the owner to invite their own login and accidentally demote themselves.
     if (staffUser.id === callerUser.id) {
       return json({ error: "That email belongs to your owner account. Use a different email address for the staff member." }, 409);
     }
@@ -111,29 +122,40 @@ Deno.serve(async (req: Request) => {
       return json({ error: "This account is already on this company team as " + existingMembership.role + " (" + existingMembership.status + "). No changes were made." }, 409);
     }
 
-    const { error: profileError } = await admin.from("profiles").upsert({
-      id: staffUser.id,
-      email: staffUser.email || email,
-      full_name: fullName,
-    }, { onConflict: "id" });
-    if (profileError) throw profileError;
+    try {
+      const { error: profileError } = await admin.from("profiles").upsert({
+        id: staffUser.id,
+        email: staffUser.email || email,
+        full_name: fullName,
+      }, { onConflict: "id" });
+      if (profileError) throw profileError;
 
-    const { error: addError } = await admin.from("company_memberships").insert({
-      company_id: companyId,
-      user_id: staffUser.id,
-      role,
-      status: "active",
-      permissions: {},
-    });
-    if (addError) throw addError;
+      const { error: addError } = await admin.from("company_memberships").insert({
+        company_id: companyId,
+        user_id: staffUser.id,
+        role,
+        status: "active",
+        permissions: {},
+      });
+      if (addError) throw addError;
+    } catch (error) {
+      if (createdWithPassword && staffUser?.id) {
+        const { error: rollbackError } = await admin.auth.admin.deleteUser(staffUser.id);
+        if (rollbackError) console.error("Could not roll back incomplete staff account:", rollbackError.message);
+      }
+      throw error;
+    }
 
     return json({
       success: true,
-      message: invited
-        ? "Staff account created and an account-setup email has been sent."
-        : "Existing Supabase account added to this company team. They can sign in with their existing account.",
+      message: createdWithPassword
+        ? "Staff account created. You set the initial password; share it directly and securely with the staff member."
+        : invited
+          ? "Staff invitation email sent. This older page did not submit an owner-set password."
+          : "Existing Supabase account added to this company team. Its current password was not changed.",
       email,
       role,
+      password_set_by_owner: createdWithPassword,
       invited,
     });
   } catch (error) {
