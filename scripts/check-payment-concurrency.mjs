@@ -16,7 +16,7 @@ const schema = `concurrency_test_${randomUUID().replaceAll('-', '')}`;
 const admin = new Client(connectionConfig);
 await admin.connect();
 
-const q = (sql) => admin.query(sql);
+const q = (sql, params = []) => admin.query(sql, params);
 const checks = [];
 function passed(name) {
   checks.push(name);
