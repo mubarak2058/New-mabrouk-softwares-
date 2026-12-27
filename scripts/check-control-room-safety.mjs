@@ -10,6 +10,8 @@ const platform = read("platform-control-room.html");
 const auth = read("auth.js");
 const workspace = read("workspace.js");
 const pos = read("pos.html");
+const staffPage = read("users.html");
+const staffFunction = read("supabase/functions/create-staff-account/index.ts");
 const auditMigration = read("supabase/migrations/20261225182328_lock_audit_logs_to_server_writes.sql");
 
 const checks = [
@@ -35,7 +37,9 @@ const checks = [
   ["Cashiers cannot see owner dashboard figures or the unfiltered legacy sidebar", !read("index.html").includes('src="./app-nav.js"') && read("index.html").includes('panels.forEach((panel,index)=>{panel.hidden=index!==1;})')],
   ["All signed-in staff receive a greeting using their profile name when available", auth.includes('from("profiles").select("full_name")') && auth.includes("Welcome to MABROUK")],
   ["POS keeps a manual Print Receipt button and automatic printing after a completed sale", pos.includes('id="printReceipt"') && pos.includes("autoPrintWindow.print()") && !/Print Last Receipt/i.test(pos)],
-  ["Staff roles and individual permissions remain editable by the Owner", read("users.html").includes("data-role-save") && read("users.html").includes('rpc("update_company_member"')]
+  ["Staff roles and individual permissions remain editable by the Owner", read("users.html").includes("data-role-save") && read("users.html").includes('rpc("update_company_member"')],
+  ["The Owner sets and confirms the initial staff password", staffPage.includes('id="password"') && staffPage.includes('id="passwordConfirm"') && staffPage.includes('password!==passwordConfirm')],
+  ["New staff passwords are created through Supabase Auth and are not stored in business rows", staffFunction.includes("admin.auth.admin.createUser") && staffFunction.includes("password: initialPassword") && staffFunction.includes("email_confirm: true")]
 ];
 
 let failed = 0;

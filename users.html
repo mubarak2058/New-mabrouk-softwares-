@@ -69,9 +69,11 @@ details summary{cursor:pointer;color:#9e0925}
    <div class="field"><label for="name">Full name</label><input id="name" autocomplete="name" placeholder="Staff member's full name"></div>
    <div class="field"><label for="email">Email address *</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
    <div class="field"><label for="role">Assign staff role</label><select id="role"><option value="cashier">Cashier</option><option value="stock_controller">Stock controller</option><option value="accountant">Accountant</option><option value="manager">Manager</option><option value="admin">Administrator</option></select></div>
+   <div class="field"><label for="password">Initial password *</label><input id="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+   <div class="field"><label for="passwordConfirm">Confirm password *</label><input id="passwordConfirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Enter it again"></div>
   </div>
-  <p class="muted">The invitation email directs the staff member to set up their sign-in. New accounts start with access denied until you grant permissions below.</p>
-  <button class="btn" id="create">Create account & send email</button>
+  <p class="muted">You set the initial password and give it directly to the staff member. Passwords are handled by Supabase Auth and are not saved in company records. When adding an existing Supabase account, its current password stays unchanged.</p>
+  <button class="btn" id="create">Create staff account</button>
  </section>
  <section class="panel">
   <h2>Company team and access controls</h2>
@@ -217,15 +219,20 @@ async function boot(){
 $("create").addEventListener("click",async()=>{
  if(myMembership?.role!=="owner")return setStatus("Only the Owner can create staff accounts.");
  const email=$("email").value.trim().toLowerCase();
+ const password=$("password").value;
+ const passwordConfirm=$("passwordConfirm").value;
  if(!email||!$("email").checkValidity())return setStatus("Enter a valid staff email address.");
+ if(password.length<8)return setStatus("Use an initial password with at least 8 characters.");
+ if(password.length>128)return setStatus("The initial password must not exceed 128 characters.");
+ if(password!==passwordConfirm)return setStatus("The two passwords do not match.");
  const button=$("create");button.disabled=true;
  try{
-  const result=await timeout(supabase.functions.invoke("create-staff-account",{body:{company_id:company.id,email,full_name:$("name").value.trim(),role:$("role").value,redirect_to:location.origin+location.pathname.replace("users.html","login.html")}}),"Create staff account");
+  const result=await timeout(supabase.functions.invoke("create-staff-account",{body:{company_id:company.id,email,full_name:$("name").value.trim(),role:$("role").value,password}}),"Create staff account");
   if(result.error)throw result.error;
   if(result.data?.error)throw new Error(result.data.error);
-  $("email").value="";$("name").value="";
+  $("email").value="";$("name").value="";$("password").value="";$("passwordConfirm").value="";
   await loadTeam();
-  setStatus(result.data?.message||"Staff invitation created. All permissions start denied.",true);
+  setStatus(result.data?.message||"Staff account created. Share the initial password securely.",true);
  }catch(error){setStatus("Staff account was not created: "+(error.message||"Unknown error"));}
  finally{button.disabled=false;}
 });
