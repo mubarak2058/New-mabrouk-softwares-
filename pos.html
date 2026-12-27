@@ -13,16 +13,16 @@ async function readPermission(key){
  posPermissions[key]=data===true;return posPermissions[key];
 }
 async function loadPosPermissions(){
- const keys=["pos.open","sales.write","products.read","stock.read","customers.read","discounts.read","pos.sales.read","pos.sales.create","pos.prices.view","pos.prices.change","pos.discount.apply","pos.payment.cash","pos.payment.mpesa","pos.payment.card","pos.payment.bank","pos.payment.split","pos.payment.credit","pos.payment.other","pos.receipts.print"];
+ const keys=["pos.open","products.read","stock.read","customers.read","discounts.read","pos.sales.read","pos.sales.create","pos.prices.view","pos.prices.change","pos.discount.apply","pos.payment.cash","pos.payment.mpesa","pos.payment.card","pos.payment.bank","pos.payment.split","pos.payment.credit","pos.payment.other","pos.receipts.print"];
  // The active membership is already fetched by auth.js/getWorkspace. Use it directly instead of firing 18 permission RPCs during POS startup.
  const member=(window.__mtMemberships||[]).find(m=>m.company_id===w.company.id)||w?.member||{};const grants=member.permissions||{};const owner=String(member.role||"").toLowerCase()==="owner";
  posPermissions=Object.fromEntries(keys.map(key=>[key,owner||grants[key]===true]));
  // Verify critical access directly with Supabase so stale browser membership data cannot keep checkout disabled.
- const critical=["pos.open","products.read","sales.write","pos.sales.create","pos.receipts.print"];
+ const critical=["pos.open","products.read","pos.sales.create","pos.receipts.print"];
  const verified=await Promise.all(critical.map(async key=>{const result=await supabase.rpc("has_company_permission",{p_company_id:w.company.id,p_permission:key});if(result.error)throw result.error;return [key,result.data===true]}));
  verified.forEach(([key,allowed])=>{posPermissions[key]=allowed});
  if(!posPermissions["pos.open"])throw new Error("POS access denied. Enable POS access for this staff account in Staff Management.");
- const canComplete=posPermissions["pos.sales.create"]&&posPermissions["sales.write"];
+ const canComplete=posPermissions["pos.sales.create"];
  $("complete").disabled=!canComplete;
  $("complete").title=canComplete?"Ready to complete sales":"Sales permission is missing. Ask the Owner to check this cashier's sales permissions.";
  ["cash","mpesa","card","bank","split","credit"].forEach(method=>{const option=$("method").querySelector("option[value='"+method+"']");const allowed=!!posPermissions[method==="split"?"pos.payment.split":"pos.payment."+method];if(option){option.disabled=!allowed;option.hidden=!allowed;}});
@@ -184,7 +184,7 @@ $("complete").onclick=async()=>{
  // Open during the original tap so mobile browsers permit printing after the sale saves.
  const autoPrintWindow=window.open("","_blank","width=420,height=650");
  const stopCheckout=message=>{if(autoPrintWindow&&!autoPrintWindow.closed)autoPrintWindow.close();posStatus(message);};
- if(!(await readPermission("pos.sales.create"))||!(await readPermission("sales.write")))return stopCheckout("The Owner has not allowed this account to complete sales.");
+ if(!(await readPermission("pos.sales.create")))return stopCheckout("The Owner has not allowed this account to complete POS sales.");
  const method=$("method").value,amount=Number($("paid").value||0),discount=Number($("discount").value||0);
  if(method==="split" && !(await readPermission("pos.payment.split")))return stopCheckout("Split payments are not allowed for this account.");
  if(method!=="split" && !(await readPermission("pos.payment."+method)))return stopCheckout("The Owner has not allowed this payment method.");
@@ -271,7 +271,7 @@ $("complete").onclick=async()=>{
   $("splitLines").innerHTML="";const nextMethod=["cash","mpesa","card","bank","split","credit"].find(x=>posPermissions[x==="split"?"pos.payment.split":"pos.payment."+x]);if(nextMethod){$("method").value=nextMethod;$("method").dispatchEvent(new Event("change"))}renderCart();await load();
   posStatus((pendingMpesa>0?"Sale saved. M-Pesa amount is pending confirmation. ":"Sale saved: ")+invoice+" · "+(queuedMessageCount>0?"SMS queue recorded. ":"")+deliverySummary+stkSummary+" · Change "+money(lastReceipt.change),true);
  }catch(e){if(autoPrintWindow&&!autoPrintWindow.closed)autoPrintWindow.close();const msg=String(e.message||e);if(/payments_company_mpesa_reference_unique|payments_mpesa_reference_global_unique|duplicate key value violates unique constraint|unique constraint.*mpesa/i.test(msg)){for(const code of mpesaCodes){await alertDuplicateMpesaCode(code,"pos-checkout-race").catch(()=>{});}posStatus("⚠ DUPLICATE M-PESA CODE: this confirmation code has already been recorded. The manager has been alerted. The sale was not completed.");}else posStatus("Sale not saved: "+msg)}
- finally{$("complete").disabled=!(posPermissions["pos.sales.create"]&&posPermissions["sales.write"])}
+ finally{$("complete").disabled=!posPermissions["pos.sales.create"]}
 };
 $("printReceipt").onclick=async()=>{
  if(!lastReceipt)return posStatus("Complete a sale before printing its receipt.");
