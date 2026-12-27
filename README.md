@@ -1,57 +1,55 @@
-# MABROUK TRADER'S POS Pro — Supabase Edition
+# MABROUK TRADER'S POS Pro
 
-This repository is the **new, separate Supabase edition** of MABROUK TRADER'S. It does not modify or connect to the original Goldbizna Firebase site.
+## System layout
 
-## Backend
-- Supabase project: MABROUK-TRADERS
-- Project reference: `tjbmhdyntlhynrymduta`
-- Region: `ap-south-1`
-- Browser client in `supabase.js`: publishable key only
-- Authentication: Supabase Auth (email/password, password reset and invitation links)
-- Platform owner: the first account registered in this fresh project is assigned as platform owner by a database trigger; only this owner can create company workspaces and manage their status; no old Firebase UID is reused
-- Database: PostgreSQL with Row Level Security on all 20 core tables
+- Static application pages are served by the Cloudflare Worker configured in `wrangler.jsonc`.
+- GitHub Actions runs website quality checks and deploys the Worker on pushes to `main`.
+- `.assetsignore` keeps source-only folders, Supabase functions, migrations, documentation, scripts, and server files out of the public static asset bundle.
+- `auth.js` handles Supabase session checks, company membership permissions, and the shared navigation drawer.
+- `workspace.js` provides the active company workspace; `staff-presence.js` records online staff sessions.
+- `supabase.js` contains only the browser-safe Supabase URL and publishable key. Never put a Supabase secret/service-role key or Daraja/Sozuri credential in browser code.
 
-## Current screens
-- Home dashboard and company selection
-- POS with customer lookup, discounts, split tender, cash change, receipts and camera barcode scanner
-- Inventory with product creation, search, archive, stock adjustments and movement history
-- Suppliers, purchases, average-cost recalculation and supplier-balance settlement
-- Customer directory, customer credit balances and later debt collection
-- Sales history, invoice details, receipt printing and full-sale refunds
-- Payment ledger and manual M-Pesa code verification for sales and supplier purchases
-- Customer savings accounts and deposits/withdrawals
-- Business expenses and discount-rule management
-- Sales/profit/expense reports and CSV export
-- Staff invitations, company roles and staff suspension
-- Company profile, receipt header/footer, audit log and company-scoped Control Room
-- Platform Control Room for the company registry, aggregate company/member/product/sales counts, and company activation/suspension
-- Customer SMS/email compose screen (opens the device's SMS/email app)
-- Manual company records JSON export and connection/sync diagnostics
+## Live backend inventory
 
-## Transaction safety
-Checkout, purchase receiving, stock adjustment, payment collection, M-Pesa verification, savings transactions and full refunds use guarded PostgreSQL functions. The functions check the signed-in user and company permissions, write related data and audit events in a database transaction, and prevent stock going negative.
+- Supabase project: `MABROUK-TRADERS` (`tjbmhdyntlhynrymduta`), region `ap-south-1`.
+- Database: 23 public tables; Row Level Security is enabled on all 23.
+- Database migration history: all 42 applied migrations are tracked under `supabase/migrations/` using their original versions and names.
+- Deployed Edge Functions: `create-staff-account`, `delete-staff-account`, `send-customer-messages`, `daraja-stk-push`, and `daraja-callback`. Their source files are stored under `supabase/functions/<function-name>/index.ts`.
+- Company data remains company-scoped through membership permissions and database policies. Do not disable RLS or run destructive database resets against this project.
 
-Pending M-Pesa amounts are not counted as collected money. They reserve the corresponding outstanding balance until a staff member verifies the exact transaction code against the actual Safaricom confirmation or statement. Split tender supports completed payment types alongside an M-Pesa portion awaiting verification.
+## Application areas
 
-The POS includes manual sale discounts; the database checks the caller has discount permission. Credit sales require a selected customer. Pending M-Pesa amounts are separated from collectible debt balances to prevent duplicate collection.
+Home dashboard and company selection; POS and receipts; inventory, purchases and suppliers; customers and credit; sales history and refunds; payments and M-Pesa verification; savings; expenses and discounts; reports; staff management; company settings; company Control Room; platform Control Room; customer messaging; records export; and synchronization diagnostics.
 
-## Integrations not yet configured
-- Automated Safaricom Daraja STK Push and callback verification are not connected. Current M-Pesa handling is manual code verification. The included Node backend scaffold is sandbox-only and blocks production mode until durable callback validation is implemented. The included Node backend scaffold is sandbox-only and blocks production mode until durable callback validation is implemented.
-- SMS/email are composed in the phone/email app. No automatic bulk messaging or delivery tracking provider is connected.
-- Offline transaction queue and conflict-resolution sync are not implemented. Do not process sales while the device is offline.
-- Branch-specific stock/till segregation is not implemented yet; workspaces and permissions are company-scoped.
-- The records export is manual, not a scheduled backup or a tested restore system. Supabase Realtime publication is enabled for products, stock movements, sales, payments, purchases, customers, savings, expenses and discounts; POS and Inventory refresh from company-filtered product change events.
+## Transaction controls
 
-## Staff invitations and secrets
-The `create-staff-account` Supabase Edge Function sends invitation emails server-side. Never put a Supabase secret/service-role key in GitHub or browser JavaScript. In Supabase Auth settings, configure the Site URL and allowed redirect URLs to include the final Cloudflare Pages domain so confirmation, invitation and password-reset links return to this website.
+Checkout, purchasing, stock adjustments, payment collection, M-Pesa verification, savings transactions and refunds use guarded PostgreSQL functions. They validate the signed-in user's company permissions and update related records transactionally. Pending M-Pesa payments remain separate from collected amounts until verified.
 
-## Deployment
-The GitHub repository remains private. Cloudflare Pages is the planned hosting route because GitHub Pages on the current account plan does not support this private-repository deployment path. Cloudflare connection and deployment are intentionally deferred until the Supabase application setup is complete. Do not make the repository public.
+Cashier access is restricted to Home and POS at the page gate; database Row Level Security and guarded functions remain the actual data-access boundary. Do not rely on hidden navigation links as a security control.
 
-## Data separation
-This is a fresh Supabase database. Existing Goldbizna Firebase users, products, sales, receipts and other history have **not** been copied here. The original Goldbizna project remains separate and untouched.
+## Integrations and their prerequisites
+
+- **M-Pesa manual verification:** available in the application. A staff member must compare the exact transaction code against the actual Safaricom confirmation or statement.
+- **Daraja STK Push and callback:** the two Supabase Edge Functions are deployed. They require the Daraja environment secrets in Supabase, including the callback token. The deployed functions default to sandbox unless `DARAJA_ENV=production` is deliberately configured. Credentials and real payment end-to-end delivery have not been verified by the repository audit.
+- **Customer SMS:** `send-customer-messages` queues receipt messages and can send through Sozuri when its server-side secrets and approved sender are configured. Provider acceptance is not proof of handset delivery. Do not put Sozuri credentials in GitHub or browser JavaScript.
+- **Email:** account invitations and password resets use Supabase Auth email configuration. The customer compose flow may open the device's email application; this is separate from automated SMS.
+- **Offline operation:** an offline transaction queue and conflict-resolution workflow are not implemented. Do not process sales while offline.
+- **Branches/tills:** stock and permissions are company-scoped; separate branch-level tills and stock are not implemented.
+- **Backups:** Records Vault export is manual. Configure and test Supabase backups and restoration separately before relying on this system for disaster recovery.
+
+The Node `server.js` file is a sandbox-only M-Pesa scaffold; it is not the live Daraja runtime. The deployed Daraja integration lives in the Supabase Edge Functions.
+
+## Deployment and verification
+
+- Pushes to `main` trigger the Cloudflare Worker deployment and the website quality-check workflow.
+- Run `npm test` locally to execute the POS/shared-module syntax checks, Control Room and permission safety checks, and HTML local-reference integrity checks.
+- Supabase Edge Function deployment is managed separately from the Cloudflare static-site workflow. Keep each function's source in its matching `supabase/functions/<name>/` folder.
+- Keep the 42 migration files in sync with the Supabase migration history. Do not rename applied migrations or create new files using timestamps that do not match the database migration ledger.
+
+## Security review notes
+
+The latest database inspection found all 23 public tables protected by RLS and all 24 public SECURITY DEFINER functions using a fixed search path. Supabase's advisor still reports warnings for authenticated execution of guarded SECURITY DEFINER RPCs, and leaked-password protection is disabled in Auth. Review these warnings before broad production use; do not remove RPC grants without checking the application flows that depend on them.
 
 ## Before live trading
-The database currently has zero Auth users and zero company/business records. All 20 public tables have RLS enabled, anonymous table access is revoked, and the latest security scan has no critical findings. Signed-in end-to-end acceptance tests, two-device concurrency, printer testing, actual staff invitation and actual sale/purchase/refund runs remain necessary. Do not use this as the only live till until those tests pass.
 
-The Supabase linter reports 17 warnings for authenticated access to protected `SECURITY DEFINER` RPC endpoints. Their search paths are fixed, each business function enforces authentication and company permissions, and execution is revoked from public/anonymous roles. The performance advisor currently reports no warnings after foreign-key indexing. Review the RPC warnings again during production security review.
+Run authenticated end-to-end acceptance tests with an owner and at least one restricted staff account. Test staff invitations and removal, two-device stock updates, concurrent checkout of the last unit, cash change, receipts, discounts, supplier balances, refunds, M-Pesa verification, Daraja sandbox callbacks, and a test SMS. Also test the receipt printer and a backup restore. Do not use the system as the only live till until those tests pass.
