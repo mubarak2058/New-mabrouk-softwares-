@@ -34,11 +34,15 @@ Deno.serve(async (req: Request) => {
     const companyId = String(body?.company_id || "");
     const email = String(body?.email || "").trim().toLowerCase();
     const fullName = String(body?.full_name || "").trim();
+    const username = String(body?.username || "").trim();
     const role = String(body?.role || "cashier");
     const initialPassword = typeof body?.password === "string" ? body.password : "";
 
     if (!companyId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json({ error: "A valid company and email address are required." }, 400);
+    }
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/.test(username)) {
+      return json({ error: "Username must be 3–30 characters and use letters, numbers, dots, underscores or hyphens." }, 400);
     }
     if (!["admin", "manager", "cashier", "stock_controller", "accountant"].includes(role)) {
       return json({ error: "Select a valid staff role." }, 400);
@@ -76,7 +80,7 @@ Deno.serve(async (req: Request) => {
         email,
         password: initialPassword,
         email_confirm: true,
-        user_metadata: { full_name: fullName },
+        user_metadata: { full_name: fullName, username },
       });
       if (createError) throw createError;
       if (!created.user?.id) return json({ error: "Supabase did not return the new staff account ID." }, 502);
@@ -94,7 +98,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-        data: { full_name: fullName },
+        data: { full_name: fullName, username },
         ...(redirectTo ? { redirectTo } : {}),
       });
       if (inviteError) throw inviteError;
@@ -125,9 +129,10 @@ Deno.serve(async (req: Request) => {
     try {
       // Do not erase a previously saved profile name when an existing staff
       // account is added and the Owner leaves the optional name field blank.
-      const profileRecord: { id: string; email: string; full_name?: string } = {
+      const profileRecord: { id: string; email: string; full_name?: string; username: string } = {
         id: staffUser.id,
         email: staffUser.email || email,
+        username,
       };
       if (fullName) profileRecord.full_name = fullName;
       const { error: profileError } = await admin.from("profiles").upsert(
@@ -160,6 +165,7 @@ Deno.serve(async (req: Request) => {
           ? "Staff invitation email sent. This older page did not submit an owner-set password."
           : "Existing Supabase account added to this company team. Its current password was not changed.",
       email,
+      username,
       role,
       password_set_by_owner: createdWithPassword,
       invited,
