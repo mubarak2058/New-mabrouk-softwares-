@@ -65,7 +65,7 @@ if(session&&!isLogin){
     if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
     // Filter every link to a protected module, including the POS top bar, side menu and dashboard shortcuts.
     mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(isCashier)return cashierAllowedPages.has(file);if(file==="index.html")return true;const permission=pagePermission[file];return !!permission&&(isOwner||activeMembership?.permissions?.[permission]===true);};
-    document.querySelectorAll("a[href]").forEach(link=>{if(!canOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
+    document.querySelectorAll("a[href]").forEach(link=>{if(!mtCanOpen(link.getAttribute("href"))){link.hidden=true;link.setAttribute("aria-hidden","true");link.tabIndex=-1;}});
     if(allowed)document.documentElement.classList.add("mt-access-granted");
 
   }catch(error){
