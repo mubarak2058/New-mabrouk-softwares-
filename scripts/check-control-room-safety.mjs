@@ -10,7 +10,7 @@ const platform = read("platform-control-room.html");
 const auth = read("auth.js");
 const workspace = read("workspace.js");
 const pos = read("pos.html");
-const auditMigration = read("supabase/migrations/20261225210000_lock_audit_logs_to_server_writes.sql");
+const auditMigration = read("supabase/migrations/20261225182328_lock_audit_logs_to_server_writes.sql");
 
 const checks = [
   ["Company Control Room uses the signed-in Supabase workspace", control.includes('getWorkspace()') && control.includes('w.company.id')],
