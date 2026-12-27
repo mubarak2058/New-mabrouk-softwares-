@@ -24,7 +24,7 @@
 <script type="module">
 import{getWorkspace,supabase,money,esc,nav}from"./workspace.js";
 const $=id=>document.getElementById(id);$("nav").innerHTML=nav("customers.html");
-let w=null,customers=[],customerSummaries=new Map(),profileSales=[],profilePayments=[],editing=null,channel=null,refreshTimer=null,loadSequence=0,reconnectTimer=null;
+let w=null,customers=[],customerSummaries=new Map(),profileSales=[],profilePayments=[],editing=null,channel=null,refreshTimer=null,loadSequence=0,profileLoadSequence=0,reconnectTimer=null;
 const n=v=>Number(v||0),fmtDate=v=>v?new Date(v).toLocaleDateString("en-KE"):"—";
 const PAGE_SIZE=500;
 function setCloudState(text,kind=""){const el=$("cloudStatus");el.textContent=text;el.dataset.state=kind;el.title=kind==="bad"?"Live updates need a connection":kind==="ok"?"Supabase data and live updates are connected":"Connecting to Supabase";}function notice(t,ok=false){$("status").textContent=t;$("status").className="notice"+(ok?" ok":"");const failed=/could not load|not saved|failed|error|connection issue/i.test(t);if(ok)setCloudState("☁ Supabase connected","ok");else if(failed)setCloudState("☁ Connection needs attention","bad");else setCloudState("☁ Connecting to Supabase…","wait");}
@@ -78,6 +78,7 @@ $("form").onsubmit=async e=>{
 $("rows").onclick=e=>{const p=e.target.closest("[data-profile]");if(p)openProfile(p.dataset.profile);const b=e.target.closest("[data-edit]");if(b){const c=customers.find(x=>x.id===b.dataset.edit);if(!c)return;editing=c.id;$("name").value=c.name;$("phone").value=c.phone||"";$("email").value=c.email||"";$("address").value=c.address||"";$("notes").value=c.notes||"";$("creditLimit").value=c.credit_limit||0;$("formTitle").textContent="Edit customer";$("saveBtn").textContent="Update customer";$("cancelBtn").hidden=false;$("formPanel").scrollIntoView({behavior:"smooth"})}};
 async function openProfile(id){
  const c=customers.find(x=>x.id===id);if(!c)return;
+ const sequence=++profileLoadSequence;
  profileSales=[];profilePayments=[];
  $("profileTitle").textContent=c.name+" · Customer profile";
  $("profileDetail").innerHTML="<div class='detail-box'><small>History</small><b>Loading all records…</b></div>";
@@ -87,14 +88,18 @@ async function openProfile(id){
  $("profileModal").style.display="flex";
  try{
   profileSales=await fetchAllPages(()=>supabase.from("sales").select("id,customer_id,customer_name,invoice_number,total,amount_paid,payment_status,sale_status,sold_at").eq("company_id",w.company.id).eq("customer_id",c.id).order("sold_at",{ascending:false}).order("id",{ascending:false}));
+  if(sequence!==profileLoadSequence)return;
   const ids=profileSales.map(s=>s.id);
   for(let i=0;i<ids.length;i+=100){
    const batch=ids.slice(i,i+100);
    const rows=await fetchAllPages(()=>supabase.from("payments").select("id,sale_id,amount,method,reference,status,paid_at").eq("company_id",w.company.id).in("sale_id",batch).order("paid_at",{ascending:false}).order("id",{ascending:false}));
+   if(sequence!==profileLoadSequence)return;
    profilePayments.push(...rows);
   }
+  if(sequence!==profileLoadSequence)return;
   renderProfile(c);
  }catch(error){
+  if(sequence!==profileLoadSequence)return;
   $("purchaseRows").innerHTML="<tr><td colspan='5'>Could not load purchase history: "+esc(error.message)+"</td></tr>";
   $("paymentRows").innerHTML="<tr><td colspan='5'>Payment history could not be loaded.</td></tr>";
   $("creditRows").innerHTML="<tr><td colspan='6'>Credit history could not be loaded.</td></tr>";
@@ -113,7 +118,7 @@ function renderProfile(c){
  document.querySelectorAll(".tab").forEach(v=>v.classList.toggle("active",v.dataset.tab==="profilePurchases"));document.querySelectorAll(".section").forEach(v=>v.classList.toggle("show",v.id==="profilePurchases"));
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("show",x.id===b.dataset.tab))});
-$("closeProfile").onclick=()=>$("profileModal").style.display="none";$("newBtn").onclick=()=>{reset();$("formPanel").scrollIntoView({behavior:"smooth"})};$("cancelBtn").onclick=reset;$("search").oninput=render;
+$("closeProfile").onclick=()=>{profileLoadSequence++;$("profileModal").style.display="none"};$("newBtn").onclick=()=>{reset();$("formPanel").scrollIntoView({behavior:"smooth"})};$("cancelBtn").onclick=reset;$("search").oninput=render;
 $("exportBtn").onclick=()=>{const headers=["Customer","Phone","Email","Address","Credit Limit","Purchase Count","Total Spent","Outstanding Credit","Last Purchase"];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=customers.map(c=>{const x=summaryFor(c.id);return[c.name,c.phone,c.email,c.address,c.credit_limit,n(x.purchase_count),n(x.total_spent),n(x.outstanding_balance),x.last_purchase||""]});const csv="\uFEFF"+[headers,...rows].map(x=>x.map(cell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="MABROUK-TRADERS-customers-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url)};
 async function load(){
  if(!w?.company?.id)throw new Error("No active company is selected.");
