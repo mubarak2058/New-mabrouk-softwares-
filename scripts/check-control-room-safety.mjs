@@ -25,6 +25,9 @@ const paymentsPage = read("payments.html");
 const savingsPage = read("savings.html");
 const returnsPage = read("returns.html");
 const verificationPage = read("transaction-verification.html");
+const usersPage = read("users.html");
+const controlRoomPage = read("control-room.html");
+const staffControlRealtimeMigration = read("supabase/migrations/20261227040120_publish_staff_and_control_room_realtime.sql");
 const auditMigration = read("supabase/migrations/20261225182328_lock_audit_logs_to_server_writes.sql");
 
 const checks = [
@@ -66,7 +69,10 @@ const checks = [
   ["Payments refreshes live payment changes", paymentsPage.includes('subscribeLive(["payments"]')],
   ["Savings refreshes live account and ledger changes", savingsPage.includes('subscribeLive(["savings_accounts","savings_transactions"]')],
   ["Returns refreshes live sales, refund and stock changes", returnsPage.includes('subscribeLive(["sales","refunds","sale_items","stock_movements"]')],
-  ["M-Pesa verification refreshes live payment and sale changes", verificationPage.includes('subscribeLive(["payments","sales"]')]
+  ["M-Pesa verification refreshes live payment and sale changes", verificationPage.includes('subscribeLive(["payments","sales"]')],
+  ["Staff Management receives live updates for the company's online sessions", usersPage.includes('table:"staff_presence"') && usersPage.includes("subscribePresenceRealtime()")],
+  ["Control Room refreshes its company status, audit and SMS queue from Realtime", controlRoomPage.includes("subscribeControlRoomRealtime()") && controlRoomPage.includes('"customer_message_outbox"')],
+  ["Realtime publication includes staff presence, audit, memberships and message outbox", staffControlRealtimeMigration.includes("ADD TABLE public.staff_presence, public.audit_logs, public.company_memberships, public.customer_message_outbox")]
 ];
 
 let failed = 0;
