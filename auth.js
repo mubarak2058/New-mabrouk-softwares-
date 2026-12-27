@@ -154,8 +154,9 @@ if(session&&!isLogin){
     html.mt-module-workspace.mt-sidebar-collapsed #mtSideMenu .mt-menu-close{display:block}
     html.mt-module-workspace nav#nav{display:none!important}
     html.mt-module-workspace .layout>aside:not(#mtSideMenu){display:none!important}
-    html.mt-module-workspace.mt-expanded body{padding-left:var(--mt-sidebar-width,260px)!important}
-    html.mt-module-workspace.mt-expanded #mtSideMenu{transform:none!important}
+    html.mt-module-workspace.mt-expanded body{padding-left:0!important}
+    html.mt-module-workspace.mt-expanded #mtSideMenu{transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important}
+    html.mt-module-workspace.mt-expanded #mtExpandToggle{position:fixed!important;top:10px!important;right:12px!important;z-index:2147483646!important;box-shadow:0 3px 14px rgba(0,0,0,.2)!important}
     html.mt-module-workspace.mt-expanded #mtMenuToggle{display:none!important}
     html.mt-pos-workspace body{padding:0!important;width:100%!important;max-width:100%!important}
     html.mt-pos-workspace #mtMenuToggle,html.mt-pos-workspace #mtSideMenu,html.mt-pos-workspace #mtMenuShade,html.mt-pos-workspace #mtExpandToggle{display:none!important}
