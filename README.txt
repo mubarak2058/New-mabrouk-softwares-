@@ -1,9 +1,15 @@
-GOLDBIZNA M-PESA INTEGRATION
+MABROUK TRADER'S POS PRO — INTEGRATION NOTES
 
-The POS supports M-Pesa transaction-code recording and multiple/split payments in the browser.
+M-Pesa manual verification is available in the POS and payment-verification screens.
 
-Automatic retrieval of transactions arriving at a real M-Pesa Till requires a server-side Safaricom Daraja integration and callback endpoint. GitHub Pages only serves static files, so it cannot itself receive private Till callbacks.
+Daraja STK Push and callback handling are deployed as Supabase Edge Functions:
+- supabase/functions/daraja-stk-push/index.ts
+- supabase/functions/daraja-callback/index.ts
 
-Use Safaricom Daraja 3.0 to create/configure the appropriate M-Pesa API application, credentials, callback URL and production access. Never place Daraja consumer secrets in browser HTML/JavaScript.
+The functions require server-side Daraja credentials and a callback token in Supabase Edge Function secrets. The default environment is sandbox. Live payments must not be enabled until credentials, callback validation, and end-to-end payment reconciliation have been tested.
 
-Official portal: https://developer.safaricom.co.ke/
+Customer receipt SMS is handled by the send-customer-messages Supabase Edge Function and requires server-side Sozuri configuration plus an approved sender ID. Provider acceptance is not the same as handset delivery.
+
+Never put consumer secrets, passkeys, callback tokens, Sozuri API keys, Supabase secret keys, or service-role keys in browser HTML/JavaScript or committed environment files.
+
+Official Daraja portal: https://developer.safaricom.co.ke/
