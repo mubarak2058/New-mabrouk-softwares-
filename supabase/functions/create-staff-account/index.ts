@@ -126,6 +126,24 @@ Deno.serve(async (req: Request) => {
       return json({ error: "This account is already on this company team as " + existingMembership.role + " (" + existingMembership.status + "). No changes were made." }, 409);
     }
 
+    const { data: companyMembers, error: companyMembersError } = await admin
+      .from("company_memberships")
+      .select("user_id")
+      .eq("company_id", companyId);
+    if (companyMembersError) throw companyMembersError;
+    const existingIds = (companyMembers || []).map((item) => item.user_id).filter(Boolean);
+    if (existingIds.length) {
+      const { data: existingProfiles, error: existingProfilesError } = await admin
+        .from("profiles")
+        .select("username")
+        .in("id", existingIds);
+      if (existingProfilesError) throw existingProfilesError;
+      if ((existingProfiles || []).some((profile) => String(profile.username || "").toLowerCase() === username.toLowerCase())) {
+        if (createdWithPassword && staffUser?.id) await admin.auth.admin.deleteUser(staffUser.id);
+        return json({ error: "That username is already used by another staff member in this company." }, 409);
+      }
+    }
+
     try {
       // Do not erase a previously saved profile name when an existing staff
       // account is added and the Owner leaves the optional name field blank.
