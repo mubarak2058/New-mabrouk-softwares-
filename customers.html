@@ -55,8 +55,8 @@ function reset(){ $("form").reset();$("creditLimit").value="0";editing=null;$("f
 $("form").onsubmit=async e=>{
  e.preventDefault();
  if(!w?.company?.id)return notice("No active company selected. Return Home and choose your company.");
- const member=(window.__mtMemberships||[]).find(m=>m.company_id===w.company.id)||w.member||{},canWrite=String(member.role||"").toLowerCase()==="owner"||member.permissions?.["customers.write"]===true;
- if(!canWrite)return notice("This staff account does not have Customers → Write permission. Ask the company owner to enable it in Staff Management.");
+ // Let Supabase evaluate the current database policy at save time. This avoids
+ // stale browser membership data blocking a valid owner save; RLS remains authoritative.
  const payload={company_id:w.company.id,name:$("name").value.trim(),phone:$("phone").value.trim()||null,email:$("email").value.trim()||null,address:$("address").value.trim()||null,notes:$("notes").value.trim()||null,credit_limit:Number($("creditLimit").value||0),updated_at:new Date().toISOString()};
  if(!payload.name||!Number.isFinite(payload.credit_limit)||payload.credit_limit<0)return notice("Enter a customer name and a valid non-negative credit limit.");
  const duplicate=customers.find(c=>c.id!==editing&&payload.phone&&String(c.phone||"").replace(/\s/g,"")===payload.phone.replace(/\s/g,""));
