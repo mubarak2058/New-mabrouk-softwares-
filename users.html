@@ -67,6 +67,7 @@ details summary{cursor:pointer;color:#9e0925}
   <h2>Create staff account</h2>
   <div class="grid">
    <div class="field"><label for="name">Full name</label><input id="name" autocomplete="name" placeholder="Staff member's full name"></div>
+   <div class="field"><label for="username">Username *</label><input id="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,29}" autocomplete="username" placeholder="e.g. cashier01"></div>
    <div class="field"><label for="email">Email address *</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
    <div class="field"><label for="role">Assign staff role</label><select id="role"><option value="cashier">Cashier</option><option value="stock_controller">Stock controller</option><option value="accountant">Accountant</option><option value="manager">Manager</option><option value="admin">Administrator</option></select></div>
    <div class="field"><label for="password">Initial password *</label><input id="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
@@ -140,14 +141,14 @@ function renderTeam(){
  $("rows").innerHTML=members.map(member=>{
   const profile=profileFor(member.user_id);
   const fallbackName="Staff member "+String(member.user_id||member.id).slice(0,8);
-  const identity="<b>"+escapeHtml(profile.full_name||profile.email||fallbackName)+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span>";
+  const identity="<b>"+escapeHtml(profile.full_name||profile.username||fallbackName)+"</b><br><span class='muted'>Username: "+escapeHtml(profile.username||"Not set")+" · "+escapeHtml(profile.email||"")+"</span>";
   if(member.role==="owner")return "<tr><td>"+identity+"</td><td>Owner</td><td>Protected</td><td><b>Full access</b></td></tr>";
   let controls="<span class='muted'>Only the Owner can change access.</span>";
   if(isOwner){
    const allowedCount=permissionCount(member.permissions);
    const groups=GROUPS.map(group=>"<div class='permission-group'><h4>"+escapeHtml(group.title)+"</h4>"+group.items.map(([key,label])=>"<label class='permission-item'><input type='checkbox' data-perm='"+key+"' data-member='"+member.id+"' "+(member.permissions?.[key]===true?"checked":"")+"><span>"+escapeHtml(label)+"</span></label>").join("")+"</div>").join("");
    const visibilityControls="<div class=\'permission-group\'><h4>Navigation visibility</h4><p class=\'muted\'>Choose which modules appear in this staff member\'s menu. Hiding a module also blocks opening its page directly. The related access permission must also be enabled.</p>"+VISIBILITY_ITEMS.map(([key,label])=>"<label class=\'permission-item\'><input type=\'checkbox\' data-visible=\'"+key+"\' data-member=\'"+member.id+"\' "+(member.permissions?.["visibility."+key]===true?"checked":"")+"><span>Show "+escapeHtml(label)+"</span></label>").join("")+"</div>";
-   controls="<div class='actions'><label for='role-"+member.id+"'><b>Assigned role:</b></label><select id='role-"+member.id+"' data-role='"+member.id+"'><option value='cashier' "+(member.role==="cashier"?"selected":"")+">Cashier</option><option value='stock_controller' "+(member.role==="stock_controller"?"selected":"")+">Stock controller</option><option value='accountant' "+(member.role==="accountant"?"selected":"")+">Accountant</option><option value='manager' "+(member.role==="manager"?"selected":"")+">Manager</option><option value='admin' "+(member.role==="admin"?"selected":"")+">Administrator</option></select><button class='btn alt' data-role-save='"+member.id+"'>Save role</button></div><details><summary><b>Set permissions</b> · "+allowedCount+" of "+ALL_KEYS.length+" allowed</summary><div class='permission-panel'><p class='muted'>Choose exactly what this staff member can use. Changes are not active until saved.</p><div class='permission-groups'>"+groups+visibilityControls+"</div><div class='actions'><button class='btn alt' data-allon='"+member.id+"'>Grant all</button><button class='btn alt' data-alloff='"+member.id+"'>Deny all</button><button class='btn' data-save='"+member.id+"'>Save permissions</button><span class='muted' data-permission-status='"+member.id+"'>Saved access: "+allowedCount+"/"+ALL_KEYS.length+"</span></div></div></details><div class='actions'><button class='btn "+(member.status==="active"?"danger":"alt")+"' data-toggle='"+member.id+"'>"+(member.status==="active"?"Suspend":"Activate")+"</button><button class='btn alt' data-remove='"+member.id+"'>Remove from company</button><button class='btn danger' data-delete-account='"+member.id+"'>Delete login</button></div>";
+   controls="<div class='actions'><label for='username-"+member.id+"'><b>Username:</b></label><input id='username-"+member.id+"' data-username-input='"+member.id+"' value='"+escapeHtml(profile.username||"")+"' minlength='3' maxlength='30' placeholder='Enter username' style='max-width:180px'><button class='btn alt' data-username-save='"+member.id+"'>Save username</button></div><div class='actions'><label for='role-"+member.id+"'><b>Assigned role:</b></label><select id='role-"+member.id+"' data-role='"+member.id+"'><option value='cashier' "+(member.role==="cashier"?"selected":"")+">Cashier</option><option value='stock_controller' "+(member.role==="stock_controller"?"selected":"")+">Stock controller</option><option value='accountant' "+(member.role==="accountant"?"selected":"")+">Accountant</option><option value='manager' "+(member.role==="manager"?"selected":"")+">Manager</option><option value='admin' "+(member.role==="admin"?"selected":"")+">Administrator</option></select><button class='btn alt' data-role-save='"+member.id+"'>Save role</button></div><details><summary><b>Set permissions</b> · "+allowedCount+" of "+ALL_KEYS.length+" allowed</summary><div class='permission-panel'><p class='muted'>Choose exactly what this staff member can use. Changes are not active until saved.</p><div class='permission-groups'>"+groups+visibilityControls+"</div><div class='actions'><button class='btn alt' data-allon='"+member.id+"'>Grant all</button><button class='btn alt' data-alloff='"+member.id+"'>Deny all</button><button class='btn' data-save='"+member.id+"'>Save permissions</button><span class='muted' data-permission-status='"+member.id+"'>Saved access: "+allowedCount+"/"+ALL_KEYS.length+"</span></div></div></details><div class='actions'><button class='btn "+(member.status==="active"?"danger":"alt")+"' data-toggle='"+member.id+"'>"+(member.status==="active"?"Suspend":"Activate")+"</button><button class='btn alt' data-remove='"+member.id+"'>Remove from company</button><button class='btn danger' data-delete-account='"+member.id+"'>Delete login</button></div>";
   }
   return "<tr><td>"+identity+"</td><td>"+escapeHtml(formatRole(member.role))+"</td><td>"+escapeHtml(member.status)+"</td><td>"+controls+"</td></tr>";
  }).join("")||"<tr><td colspan='4'>No team members found for this company.</td></tr>";
@@ -163,7 +164,7 @@ async function loadTeam(){
   let profileWarning=false;
   if(ids.length){
    try{
-    const profileResult=await timeout(supabase.from("profiles").select("id,full_name,email,phone").in("id",ids),"Staff profiles");
+    const profileResult=await timeout(supabase.from("profiles").select("id,full_name,email,phone,username").in("id",ids),"Staff profiles");
     if(profileResult.error)throw profileResult.error;
     profiles=profileResult.data||[];
     if(profiles.length<ids.length)profileWarning=true;
@@ -249,18 +250,20 @@ async function boot(){
 $("create").addEventListener("click",async()=>{
  if(myMembership?.role!=="owner")return setStatus("Only the Owner can create staff accounts.");
  const email=$("email").value.trim().toLowerCase();
+ const username=$("username").value.trim();
  const password=$("password").value;
  const passwordConfirm=$("passwordConfirm").value;
+ if(!username||!$("username").checkValidity())return setStatus("Enter a valid username (3–30 letters, numbers, dots, underscores or hyphens).");
  if(!email||!$("email").checkValidity())return setStatus("Enter a valid staff email address.");
  if(password.length<8)return setStatus("Use an initial password with at least 8 characters.");
  if(password.length>128)return setStatus("The initial password must not exceed 128 characters.");
  if(password!==passwordConfirm)return setStatus("The two passwords do not match.");
  const button=$("create");button.disabled=true;
  try{
-  const result=await timeout(supabase.functions.invoke("create-staff-account",{body:{company_id:company.id,email,full_name:$("name").value.trim(),role:$("role").value,password}}),"Create staff account");
+  const result=await timeout(supabase.functions.invoke("create-staff-account",{body:{company_id:company.id,email,username,full_name:$("name").value.trim(),role:$("role").value,password}}),"Create staff account");
   if(result.error)throw result.error;
   if(result.data?.error)throw new Error(result.data.error);
-  $("email").value="";$("name").value="";$("password").value="";$("passwordConfirm").value="";
+  $("email").value="";$("username").value="";$("name").value="";$("password").value="";$("passwordConfirm").value="";
   await loadTeam();
   setStatus(result.data?.message||"Staff account created. Share the initial password securely.",true);
  }catch(error){setStatus("Staff account was not created: "+(error.message||"Unknown error"));}
@@ -279,8 +282,21 @@ $("rows").addEventListener("click",async event=>{
  const denyButton=event.target.closest("[data-alloff]");
  const grantButton=event.target.closest("[data-allon]");
  const roleButton=event.target.closest("[data-role-save]");
+ const usernameButton=event.target.closest("[data-username-save]");
  if(myMembership?.role!=="owner")return;
  try{
+  if(usernameButton){
+   const member=members.find(item=>item.id===usernameButton.dataset.usernameSave);
+   if(!member||member.role==="owner")return;
+   const input=document.querySelector("[data-username-input='"+member.id+"']");
+   const username=(input?.value||"").trim();
+   if(!/^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/.test(username))return setStatus("Username must be 3–30 characters and use letters, numbers, dots, underscores or hyphens.");
+   usernameButton.disabled=true;
+   const result=await timeout(supabase.functions.invoke("update-staff-username",{body:{company_id:company.id,member_id:member.id,username}}),"Save staff username");
+   if(result.error)throw result.error;
+   if(result.data?.error)throw new Error(result.data.error);
+   await loadTeam();setStatus("Username updated successfully.",true);return;
+  }
   if(deleteButton){
    const member=members.find(item=>item.id===deleteButton.dataset.deleteAccount);
    if(!member||member.role==="owner")return;
