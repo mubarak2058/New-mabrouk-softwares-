@@ -64,9 +64,10 @@ $("form").onsubmit=async e=>{
  const btn=$("saveBtn");btn.disabled=true;
  try{
   const result=editing
-   ?await supabase.from("customers").update(payload).eq("id",editing).eq("company_id",w.company.id)
-   :await supabase.from("customers").insert({...payload,created_at:new Date().toISOString()});
+   ?await supabase.from("customers").update(payload).eq("id",editing).eq("company_id",w.company.id).select("id").maybeSingle()
+   :await supabase.from("customers").insert({...payload,created_at:new Date().toISOString()}).select("id").single();
   if(result.error)throw result.error;
+  if(!result.data?.id)throw new Error(editing?"Customer was not updated. The record may have changed or is no longer available.":"Customer was not created. Supabase did not confirm the saved record.");
   reset();
   try{await load();notice("Customer saved successfully to Supabase.",true)}
   catch(refreshError){notice("Customer was saved to Supabase, but the list could not refresh: "+refreshError.message,true)}
