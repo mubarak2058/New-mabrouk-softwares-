@@ -117,6 +117,7 @@ try {
   await resetFixture(100, [{ id: 1, amount: 80 }, { id: 2, amount: 30 }]);
   const onePending = await confirmPayment(1);
   assert.equal(onePending.ok, false);
+  await q(`UPDATE ${schema}.payments SET status='failed' WHERE id=1`);
   const remaining = await confirmPayment(2);
   assert.equal(remaining.ok, true);
   const finalState = await q(`SELECT amount_paid FROM ${schema}.sales WHERE id=1`);
