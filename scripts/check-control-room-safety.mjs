@@ -9,6 +9,8 @@ const control = read("control-room.html");
 const platform = read("platform-control-room.html");
 const auth = read("auth.js");
 const workspace = read("workspace.js");
+const index = read("index.html");
+const customers = read("customers.html");
 const pos = read("pos.html");
 const staffPage = read("users.html");
 const staffFunction = read("supabase/functions/create-staff-account/index.ts");
@@ -36,11 +38,13 @@ const checks = [
   ["Platform Control Room checks platform-owner status on the server", platform.includes('rpc("is_platform_admin")') && platform.includes('rpc("platform_company_overview")')],
   ["Company activation and suspension use the guarded database function", platform.includes('rpc("set_company_status"')],
   ["Page access is checked against active company membership permissions", auth.includes('from("company_memberships")') && auth.includes('activeMembership?.permissions?.[required]===true')],
-  ["Shared navigation supports a collapsible side menu and full-screen workspace", auth.includes("mtMenuToggle") && auth.includes("mtExpandToggle") && auth.includes("mtSideMenu")],
-  ["Side navigation stays available outside POS and can collapse for a full-width workspace", auth.includes('if(isPOS){') && auth.includes('document.documentElement.append(toggle,shade,drawer)') && auth.includes('left:8px!important;top:8px!important') && auth.includes('classList.toggle("mt-sidebar-collapsed")') && auth.includes('mt-expanded #mtMenuToggle{display:none!important}')],
+  ["Shared navigation keeps a persistent side menu and a separate POS layout", auth.includes("mtMenuToggle") && auth.includes("mtExpandToggle") && auth.includes("mtSideMenu") && auth.includes("if(isPOS){")],
+  ["Side navigation remains open on every non-POS page and does not close on navigation", auth.includes('if(isPOS){') && auth.includes('document.documentElement.classList.remove("mt-sidebar-collapsed","mt-expanded")') && auth.includes('html.mt-module-workspace #mtSideMenu{transform:none;') && auth.includes('drawer.classList.add("mt-open");shade.classList.remove("mt-open");')],
   ["POS does not receive the shared side-menu button or full-screen control", auth.includes('html.mt-pos-workspace #mtMenuToggle') && auth.includes('html.mt-pos-workspace #mtExpandToggle') && auth.includes('if(isPOS){')],
-  ["Responsive navigation switches to a drawer on smaller screens", auth.includes('window.matchMedia("(max-width:1100px)")') && auth.includes('html.mt-module-workspace #mtSideMenu.mt-open{transform:translateX(0)}')],
+  ["Responsive navigation stays pinned beside the page on smaller screens", auth.includes('window.matchMedia("(max-width:1100px)")') && auth.includes(':root{--mt-sidebar-width:clamp(144px,38vw,240px)}') && auth.includes('html.mt-module-workspace #mtSideMenu{width:var(--mt-sidebar-width)!important;max-width:var(--mt-sidebar-width)!important;transform:none!important}')],
   ["Workspace selection is restricted to the signed-in user's memberships", workspace.includes('eq("user_id",user.id)') && workspace.includes('eq("status","active")')],
+  ["Customers and Home select a populated workspace when the saved one is empty", workspace.includes("chooseWorkspaceCompany") && workspace.includes("companyActivityScore") && index.includes("chooseWorkspaceCompany(companies,saved)") && customers.includes("getWorkspace()")],
+  ["Customers displays an accurate Supabase connection state", customers.includes("☁ Supabase connected") && customers.includes("☁ Connection needs attention")],
   ["POS checkout uses the guarded atomic sale function", pos.includes('rpc("complete_pos_sale"')],
   ["POS product lookup supports name, SKU and barcode search", pos.includes('id="search"') && pos.includes('p.sku') && pos.includes('p.barcode')],
   ["Cart is displayed directly below product search", pos.indexOf('id="cart"') > pos.indexOf('id="search"') && pos.indexOf('id="cart"') < pos.indexOf('id="products"')],
