@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mabrouk-inline-js-"));
 const htmlFiles = [];
+const jsFiles = [];
 
 function walk(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -14,6 +15,7 @@ function walk(directory) {
     const full = path.join(directory, entry.name);
     if (entry.isDirectory()) walk(full);
     else if (entry.isFile() && full.toLowerCase().endsWith(".html")) htmlFiles.push(full);
+    else if (entry.isFile() && full.toLowerCase().endsWith(".js")) jsFiles.push(full);
   }
 }
 
@@ -51,7 +53,18 @@ try {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }
 
-console.log("Checked " + checked + " inline JavaScript blocks across " + htmlFiles.length + " HTML pages.");
+let externalChecked = 0;
+for (const file of jsFiles) {
+  try {
+    execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
+    externalChecked++;
+  } catch (error) {
+    const detail = error.stderr?.toString().trim() || error.message;
+    failures.push(path.relative(root, file) + " external JavaScript: " + detail);
+  }
+}
+
+console.log("Checked " + checked + " inline JavaScript blocks across " + htmlFiles.length + " HTML pages, plus " + externalChecked + " external JavaScript files.");
 if (failures.length) {
   console.error("Inline JavaScript syntax check failed:");
   for (const failure of failures) console.error(" - " + failure);
