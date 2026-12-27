@@ -123,11 +123,17 @@ Deno.serve(async (req: Request) => {
     }
 
     try {
-      const { error: profileError } = await admin.from("profiles").upsert({
+      // Do not erase a previously saved profile name when an existing staff
+      // account is added and the Owner leaves the optional name field blank.
+      const profileRecord: { id: string; email: string; full_name?: string } = {
         id: staffUser.id,
         email: staffUser.email || email,
-        full_name: fullName,
-      }, { onConflict: "id" });
+      };
+      if (fullName) profileRecord.full_name = fullName;
+      const { error: profileError } = await admin.from("profiles").upsert(
+        profileRecord,
+        { onConflict: "id" },
+      );
       if (profileError) throw profileError;
 
       const { error: addError } = await admin.from("company_memberships").insert({
