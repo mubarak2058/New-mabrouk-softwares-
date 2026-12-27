@@ -13,7 +13,7 @@
 
 - Supabase project: `MABROUK-TRADERS` (`tjbmhdyntlhynrymduta`), region `ap-south-1`.
 - Database: 23 public tables; Row Level Security is enabled on all 23.
-- Database migration history: all 42 applied migrations are tracked under `supabase/migrations/` using their original versions and names.
+- Database migration history: all 50 applied migrations are tracked under `supabase/migrations/` using their original versions and names.
 - Deployed Edge Functions: `create-staff-account`, `delete-staff-account`, `send-customer-messages`, `daraja-stk-push`, and `daraja-callback`. Their source files are stored under `supabase/functions/<function-name>/index.ts`.
 - Company data remains company-scoped through membership permissions and database policies. Do not disable RLS or run destructive database resets against this project.
 
@@ -44,7 +44,7 @@ The Node `server.js` file is a sandbox-only M-Pesa scaffold; it is not the live 
 - Pushes to `main` trigger the Cloudflare Worker deployment and the website quality-check workflow.
 - Run `npm test` locally to execute the POS/shared-module syntax checks, Control Room and permission safety checks, and HTML local-reference integrity checks.
 - Supabase Edge Function deployment is managed separately from the Cloudflare static-site workflow. Keep each function's source in its matching `supabase/functions/<name>/` folder.
-- Keep the 42 migration files in sync with the Supabase migration history. Do not rename applied migrations or create new files using timestamps that do not match the database migration ledger.
+- Keep the 50 migration files in sync with the Supabase migration history. Do not rename applied migrations or create new files using timestamps that do not match the database migration ledger.
 
 ## Security review notes
 
