@@ -82,8 +82,8 @@ details summary{cursor:pointer;color:#9e0925}
  </section>
  <section class="panel">
   <div class="panel-head"><div><h2 style="margin-bottom:5px">Live staff monitor</h2><p class="muted" style="margin:0">Shows active staff sessions from phones and computers. Refreshes automatically every 15 seconds.</p></div><div class="stat"><span>Online now</span><b id="presenceOnline">—</b></div></div>
-  <div class="tablewrap" style="margin-top:14px"><table style="min-width:760px"><thead><tr><th>Status</th><th>Staff member</th><th>Device</th><th>Active page</th><th>Session duration</th><th>Last seen</th></tr></thead><tbody id="presenceRows"><tr><td colspan="6">Loading staff activity…</td></tr></tbody></table></div>
-  <p class="muted">A staff member is online when their browser has checked in within the last 75 seconds. Closing a tab or losing connection may take up to 75 seconds to show as offline.</p>
+  <div class="tablewrap" style="margin-top:14px"><table style="min-width:420px"><thead><tr><th>Staff member</th><th>Connection</th></tr></thead><tbody id="presenceRows"><tr><td colspan="2">Checking staff connection…</td></tr></tbody></table></div>
+  <p class="muted">Only Online or Offline is shown. A missed connection check is treated as Offline; connection errors never grant permissions or access.</p>
  </section>
 </main>
 <script type="module">
@@ -184,38 +184,46 @@ async function loadTeam(){
   $("rows").innerHTML="<tr><td colspan='4'>"+escapeHtml(error.message||"Unable to load staff.")+"</td></tr>";
  }finally{teamBusy=false}
 }
-function durationLabel(ms){
- const seconds=Math.max(0,Math.floor(ms/1000));
- if(seconds<60)return seconds+" sec";
- const minutes=Math.floor(seconds/60);
- if(minutes<60)return minutes+" min";
- const hours=Math.floor(minutes/60);
- if(hours<24)return hours+" hr "+(minutes%60)+" min";
- return Math.floor(hours/24)+" day "+(hours%24)+" hr";
-}
 function renderPresence(rows){
  const now=Date.now();
- const activeIds=new Set(members.filter(member=>member.status==="active").map(member=>member.user_id));
- const visible=(rows||[]).filter(row=>activeIds.has(row.user_id));
- const online=visible.filter(row=>now-new Date(row.last_seen).getTime()<=75000);
- $("presenceOnline").textContent=String(new Set(online.map(row=>row.user_id)).size);
- $("presenceRows").innerHTML=visible.length?visible.map(row=>{
-  const profile=profileFor(row.user_id);
-  const isOnline=now-new Date(row.last_seen).getTime()<=75000;
-  return "<tr><td><span class='presence-status "+(isOnline?"online":"offline")+"'><span class='presence-dot "+(isOnline?"online":"offline")+"'></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td><td><b>"+escapeHtml(profile.full_name||profile.email||("Staff member "+String(row.user_id||"").slice(0,8)))+"</b><br><span class='muted'>"+escapeHtml(profile.email||"")+"</span></td><td>"+escapeHtml(row.device_label||"Unknown device")+"</td><td>"+escapeHtml(row.active_page||"Other")+"</td><td>"+durationLabel(now-new Date(row.session_started_at).getTime())+"</td><td>"+durationLabel(now-new Date(row.last_seen).getTime())+" ago</td></tr>";
- }).join(""):"<tr><td colspan='6'>No staff activity recorded in the last 24 hours.</td></tr>";
+ const activeMembers=members.filter(member=>member.status==="active");
+ const latestByUser=new Map();
+ for(const row of (rows||[])){
+  const previous=latestByUser.get(row.user_id);
+  if(!previous||new Date(row.last_seen).getTime()>new Date(previous.last_seen).getTime())latestByUser.set(row.user_id,row);
+ }
+ const onlineMembers=activeMembers.filter(member=>{
+  const record=latestByUser.get(member.user_id);
+  const seen=record?new Date(record.last_seen).getTime():0;
+  return Number.isFinite(seen)&&now-seen<=75000;
+ });
+ $("presenceOnline").textContent=String(onlineMembers.length);
+ $("presenceRows").innerHTML=activeMembers.length?activeMembers.map(member=>{
+  const profile=profileFor(member.user_id);
+  const record=latestByUser.get(member.user_id);
+  const seen=record?new Date(record.last_seen).getTime():0;
+  const isOnline=Number.isFinite(seen)&&seen>0&&now-seen<=75000;
+  const name=profile.full_name||profile.email||("Staff member "+String(member.user_id||"").slice(0,8));
+  return "<tr><td><b>"+escapeHtml(name)+"</b></td><td><span class='presence-status "+(isOnline?"online":"offline")+"'><span class='presence-dot "+(isOnline?"online":"offline")+"'></span>"+(isOnline?"ONLINE":"OFFLINE")+"</span></td></tr>";
+ }).join(""):"<tr><td colspan='2'>No active staff accounts.</td></tr>";
 }
 async function loadPresence(){
  if(presenceBusy||!company)return;
  presenceBusy=true;
  try{
   const since=new Date(Date.now()-24*60*60*1000).toISOString();
-  const result=await timeout(supabase.from("staff_presence").select("id,user_id,session_started_at,last_seen,active_page,device_label").eq("company_id",company.id).gt("last_seen",since).order("last_seen",{ascending:false}).limit(150),"Live staff monitor");
+  const result=await timeout(supabase.from("staff_presence").select("user_id,last_seen").eq("company_id",company.id).gt("last_seen",since).order("last_seen",{ascending:false}).limit(300),"Live staff monitor");
   if(result.error)throw result.error;
   renderPresence(result.data||[]);
  }catch(error){
-  $("presenceOnline").textContent="—";
-  $("presenceRows").innerHTML="<tr><td colspan='6'>Live monitoring is unavailable: "+escapeHtml(error.message||"Unable to load activity.")+"</td></tr>";
+  // Fail closed: a monitoring/permission error must never imply online access.
+  console.warn("Staff connection status unavailable; showing Offline:",error?.message||error);
+  $("presenceOnline").textContent="0";
+  $("presenceRows").innerHTML=members.filter(member=>member.status==="active").map(member=>{
+   const profile=profileFor(member.user_id);
+   const name=profile.full_name||profile.email||("Staff member "+String(member.user_id||"").slice(0,8));
+   return "<tr><td><b>"+escapeHtml(name)+"</b></td><td><span class='presence-status offline'><span class='presence-dot offline'></span>OFFLINE</span></td></tr>";
+  }).join("")||"<tr><td colspan='2'>No active staff accounts.</td></tr>";
  }finally{presenceBusy=false}
 }
 async function boot(){
