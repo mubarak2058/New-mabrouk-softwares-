@@ -5,7 +5,7 @@ async function refresh(){
  $("status").textContent="Loading Home dashboard…";
  const todayKey=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Nairobi"}).format(new Date());
  const requests=await Promise.all([
-  withTimeout(supabase.from("products").select("id,stock_qty,reorder_level").eq("company_id",currentCompany).eq("is_active",true),"Products"),
+  withTimeout(supabase.from("products").select("id,name,stock_qty,reorder_level").eq("company_id",currentCompany).eq("is_active",true),"Products"),
   withTimeout(supabase.from("customers").select("id").eq("company_id",currentCompany),"Customers"),
   withTimeout(supabase.from("sales").select("id,total,amount_paid,discount,sold_at,sale_status").eq("company_id",currentCompany).eq("sale_status","completed").order("sold_at",{ascending:false}).limit(2000),"Sales"),
   withTimeout(supabase.from("sales").select("id,invoice_number,customer_name,total,sold_at,sale_status").eq("company_id",currentCompany).eq("sale_status","completed").order("sold_at",{ascending:false}).limit(8),"Recent sales"),
@@ -24,7 +24,7 @@ async function refresh(){
  const grossProfit=itemResult.error?null:(itemResult.data||[]).reduce((a,x)=>a+Number(x.line_total||0)-Number(x.quantity||0)*Number(x.unit_cost||0),0)-todaySales.reduce((a,x)=>a+Number(x.discount||0),0);
  const expenseTotal=expenses.error?null:(expenses.data||[]).reduce((a,x)=>a+Number(x.amount||0),0);
  const credit=sales.reduce((a,x)=>a+Math.max(0,Number(x.total||0)-Number(x.amount_paid||0)),0);
- const low=productsData.filter(x=>Number(x.stock_qty)<=Number(x.reorder_level));
+ const low=productsData.filter(x=>Number(x.stock_qty)<5);
  const failedSms=outbox.error?null:(outbox.data||[]).filter(x=>x.status==="failed").length;
  const queued=outbox.error?null:(outbox.data||[]).filter(x=>x.status==="queued").length;
  $("products").textContent=p.error?"—":productsData.length;
@@ -43,7 +43,7 @@ async function refresh(){
  if(expenses.error)alerts.push("Expenses: "+expenses.error.message);
  if(outbox.error)alerts.push("SMS queue: "+outbox.error.message);
  if(itemResult.error)alerts.push("Profit calculation: "+itemResult.error.message);
- if(!p.error&&low.length)alerts.push("⚠️ "+low.length+" product(s) are at or below their reorder level.");
+ if(!p.error&&low.length)alerts.push("🚨 LOW STOCK: "+low.length+" product(s) have fewer than 5 units: "+low.map(x=>x.name+" ("+Number(x.stock_qty)+")").join(", ")+". Restock now.");
  if(!allSales.error&&credit>0)alerts.push("💳 Customer balances outstanding: "+money(credit)+".");
  if(!outbox.error&&failedSms)alerts.push("✉️ "+failedSms+" SMS message(s) failed. Open Messaging to review and retry.");
  if(queued)alerts.push("⏳ "+queued+" SMS message(s) are still queued.");
