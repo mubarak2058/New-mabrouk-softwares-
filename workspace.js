@@ -3,6 +3,45 @@ export { supabase };
 export const money = value => "KSh " + Number(value || 0).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
 export const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 let workspacePromise=null;
+
+// When an account has more than one company, keep the saved workspace if it
+// already contains records. Otherwise prefer the active company with real
+// operating data, so a newly-created empty workspace does not hide existing records.
+async function companyActivityScore(companyId) {
+  const tables = ["customers", "products", "sales", "purchases"];
+  const counts = await Promise.all(tables.map(async table => {
+    const { count, error } = await supabase
+      .from(table)
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", companyId);
+    return error ? 0 : Number(count || 0);
+  }));
+  return counts.reduce((total, count) => total + count, 0);
+}
+
+export async function chooseWorkspaceCompany(companies, savedId) {
+  const list = Array.isArray(companies) ? companies.filter(Boolean) : [];
+  if (!list.length) return null;
+  if (list.length === 1) return list[0];
+
+  const ranked = await Promise.all(list.map(async company => ({
+    company,
+    score: await companyActivityScore(company.id)
+  })));
+
+  const saved = ranked.find(item => item.company.id === savedId);
+  if (saved && saved.score > 0) return saved.company;
+
+  const best = ranked.slice().sort((a, b) =>
+    b.score - a.score ||
+    String(a.company.name || "").localeCompare(String(b.company.name || ""))
+  )[0];
+
+  if (best && best.score > 0) return best.company;
+  return saved?.company || list.slice().sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""))
+  )[0];
+}
 export async function getWorkspace() {
   if(workspacePromise)return workspacePromise;
   workspacePromise=(async()=>{
@@ -23,7 +62,7 @@ export async function getWorkspace() {
       .select("id,name,currency,phone,email,country,timezone,status").in("id",ids).eq("status","active").order("name");
     if(companyError)throw companyError;
     const saved=localStorage.getItem("mt_supabase_company");
-    const company=(companies||[]).find(c=>c.id===saved)||(companies||[])[0]||null;
+    const company=await chooseWorkspaceCompany(companies||[],saved);
     const member=company?memberships.find(m=>m.company_id===company.id):null;
     if(company)localStorage.setItem("mt_supabase_company",company.id);
     return {user,memberships,companies:companies||[],company,member};
