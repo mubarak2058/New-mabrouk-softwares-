@@ -7,13 +7,17 @@ function posIsOwner(){const memberships=Array.isArray(window.__mtMemberships)?wi
 function posStatus(message,loading=false){const raw=String(message||"");const technical=/(connecting to .*workspace|connected\. requesting products|products loaded:|loading customer and payment options|live stock refresh failed|connection is taking too long|supabase|realtime|channel error|sync(ing)?|network error|permission denied|row-level security|postgres|database error)/i.test(raw);if(!posIsOwner()&&technical){const el=$("status");if(el){el.textContent=/(connection is taking too long|network error|live stock refresh failed|database error|permission denied|row-level security)/i.test(raw)?"POS is temporarily unavailable. Please contact your manager.":"POS ready";el.style.display="block";}return;}showStatus("status",raw,loading);}
 let receiptCashier="";
 async function loadReceiptIdentity(){
+ const metadata=w?.user?.user_metadata||{};
+ const metadataUsername=metadata.username||metadata.user_name||metadata.preferred_username||"";
+ const metadataName=metadata.full_name||metadata.name||"";
  try{
   const {data,error}=await supabase.from("profiles").select("full_name").eq("id",w.user.id).maybeSingle();
   if(error)throw error;
-  receiptCashier=String(data?.full_name||w.user.user_metadata?.full_name||w.user.user_metadata?.name||(w.user.email||"").split("@")[0]||"Cashier").trim();
+  // Use the staff username/profile name only. Never print an email address on the receipt.
+  receiptCashier=String(metadataUsername||data?.full_name||metadataName||"Cashier").trim();
  }catch(error){
-  receiptCashier=String(w.user.user_metadata?.full_name||w.user.user_metadata?.name||(w.user.email||"").split("@")[0]||"Cashier").trim();
-  console.warn("Receipt cashier name could not be loaded:",error.message);
+  receiptCashier=String(metadataUsername||metadataName||"Cashier").trim();
+  console.warn("Receipt cashier username could not be loaded:",error.message);
  }
 }
 function receiptDocument(r){
