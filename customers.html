@@ -24,10 +24,10 @@
 <script type="module">
 import{getWorkspace,supabase,money,esc,nav}from"./workspace.js";
 const $=id=>document.getElementById(id);$("nav").innerHTML=nav("customers.html");
-let w=null,customers=[],customerSummaries=new Map(),profileSales=[],profilePayments=[],editing=null,channel=null,refreshTimer=null;
+let w=null,customers=[],customerSummaries=new Map(),profileSales=[],profilePayments=[],editing=null,channel=null,refreshTimer=null,loadSequence=0,reconnectTimer=null;
 const n=v=>Number(v||0),fmtDate=v=>v?new Date(v).toLocaleDateString("en-KE"):"—";
 const PAGE_SIZE=500;
-function notice(t,ok=false){$("status").textContent=t;$("status").className="notice"+(ok?" ok":"");const failed=/could not load|not saved|failed|error|connection issue/i.test(t);$("cloudStatus").textContent=ok?"☁ Supabase connected":failed?"☁ Connection needs attention":"☁ Connecting to Supabase…"}
+function setCloudState(text,kind=""){const el=$("cloudStatus");el.textContent=text;el.dataset.state=kind;el.title=kind==="bad"?"Live updates need a connection":kind==="ok"?"Supabase data and live updates are connected":"Connecting to Supabase";}function notice(t,ok=false){$("status").textContent=t;$("status").className="notice"+(ok?" ok":"");const failed=/could not load|not saved|failed|error|connection issue/i.test(t);if(ok)setCloudState("☁ Supabase connected","ok");else if(failed)setCloudState("☁ Connection needs attention","bad");else setCloudState("☁ Connecting to Supabase…","wait");}
 function summaryFor(customerId){return customerSummaries.get(customerId)||{}}
 function pendingFor(saleId){return profilePayments.filter(p=>p.sale_id===saleId&&p.status==="pending").reduce((a,p)=>a+n(p.amount),0)}
 function balanceFor(s){return Math.max(0,n(s.total)-n(s.amount_paid)-pendingFor(s.id))}
@@ -117,21 +117,49 @@ $("closeProfile").onclick=()=>$("profileModal").style.display="none";$("newBtn")
 $("exportBtn").onclick=()=>{const headers=["Customer","Phone","Email","Address","Credit Limit","Purchase Count","Total Spent","Outstanding Credit","Last Purchase"];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=customers.map(c=>{const x=summaryFor(c.id);return[c.name,c.phone,c.email,c.address,c.credit_limit,n(x.purchase_count),n(x.total_spent),n(x.outstanding_balance),x.last_purchase||""]});const csv="\uFEFF"+[headers,...rows].map(x=>x.map(cell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="MABROUK-TRADERS-customers-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url)};
 async function load(){
  if(!w?.company?.id)throw new Error("No active company is selected.");
- // Customer records are the primary data. Load and render them independently of optional sales summaries.
+ const sequence=++loadSequence;
+ // Customer records remain visible even if the optional sales summary is temporarily unavailable.
  const cRows=await fetchAllPages(()=>supabase.from("customers").select("*").eq("company_id",w.company.id).order("name").order("id"));
+ if(sequence!==loadSequence)return;
  customers=cRows;
  render();
  try{
   const sRows=await fetchAllPages(()=>supabase.rpc("customer_sales_summary",{p_company_id:w.company.id}));
+  if(sequence!==loadSequence)return;
   customerSummaries=new Map(sRows.map(x=>[x.customer_id,x]));
  }catch(summaryError){
-  console.warn("Customer sales summary unavailable; customer records are still loaded:",summaryError.message);
+  if(sequence!==loadSequence)return;
+  console.warn("Customer sales summary unavailable; customer records are still loaded:",summaryError);
   customerSummaries=new Map();
  }
- render();
+ if(sequence===loadSequence)render();
 }
-function subscribe(){if(channel)supabase.removeChannel(channel);channel=supabase.channel("customers-live-"+w.company.id).on("postgres_changes",{event:"*",schema:"public",table:"customers",filter:"company_id=eq."+w.company.id},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"sales",filter:"company_id=eq."+w.company.id},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"payments",filter:"company_id=eq."+w.company.id},()=>refresh()).subscribe()}
-function refresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>load().catch(e=>notice("Live customer refresh failed: "+e.message)),400)}
+async function subscribe(){
+ if(!w?.company?.id)return;
+ if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
+ const previous=channel;channel=null;
+ if(previous)await supabase.removeChannel(previous);
+ setCloudState("☁ Connecting live updates…","wait");
+ const next=supabase.channel("customers-live-"+w.company.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"customers",filter:"company_id=eq."+w.company.id},()=>refresh())
+  .on("postgres_changes",{event:"*",schema:"public",table:"sales",filter:"company_id=eq."+w.company.id},()=>refresh())
+  .on("postgres_changes",{event:"*",schema:"public",table:"payments",filter:"company_id=eq."+w.company.id},()=>refresh());
+ channel=next;
+ next.subscribe((status,error)=>{
+  if(channel!==next)return;
+  if(status==="SUBSCRIBED"){
+   setCloudState("☁ Supabase live","ok");
+   refresh();
+  }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+   console.warn("Customers live updates:",status,error||"No additional error details");
+   setCloudState("☁ Live updates reconnecting…","bad");
+   if(!reconnectTimer)reconnectTimer=setTimeout(()=>{reconnectTimer=null;if(navigator.onLine)subscribe().catch(e=>console.warn("Customers reconnect failed:",e));},6000);
+  }
+ });
+}
+function refresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>load().catch(e=>{console.error("Customer refresh failed:",e);notice("Live customer refresh failed: "+(e.message||"Please check your connection."))}),400)}
+window.addEventListener("offline",()=>setCloudState("☁ You are offline","bad"));
+window.addEventListener("online",()=>{if(w?.company?.id)subscribe().then(refresh).catch(e=>notice("Supabase reconnect failed: "+e.message));});
 try{w=await getWorkspace();if(!w.company){notice("No company workspace yet. Create your company from Home before adding customers.");$("rows").innerHTML="<tr><td colspan='7'>No company selected.</td></tr>"}else{await load();subscribe();notice("Customer records synced for "+w.company.name,true)}}catch(e){notice("Customers could not load: "+e.message)}
-window.addEventListener("pagehide",()=>{if(channel)supabase.removeChannel(channel);clearTimeout(refreshTimer)});
+window.addEventListener("pagehide",()=>{if(channel)supabase.removeChannel(channel);clearTimeout(refreshTimer);clearTimeout(reconnectTimer)});
 </script></body></html>
