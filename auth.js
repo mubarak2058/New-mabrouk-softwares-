@@ -127,7 +127,7 @@ if(session&&!isLogin){
     .table-wrap,.tableWrap,.tablewrap,.table-box,.table-container,[style*="overflow:auto"],[style*="overflow: auto"]{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
     .card,.panel,.stat,.mini,.form-box,.table-box,.modal,.modal-card,.modalCard{min-width:0;overflow-wrap:anywhere}
     .modal,.modal-card,.modalCard,.modal-content{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto}
-    #mtMenuToggle{position:fixed!important;left:264px!important;top:8px!important;right:auto!important;bottom:auto!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:42px!important;min-height:46px!important;padding:9px 8px!important;margin:0!important;border:2px solid #c90024!important;border-radius:0 10px 10px 0!important;background:#fff!important;color:#c90024!important;font-weight:900!important;font-size:13px!important;line-height:1.2;cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent;box-shadow:3px 3px 14px rgba(0,0,0,.18)!important;transform:none!important}
+    #mtMenuToggle{position:fixed!important;left:8px!important;top:8px!important;right:auto!important;bottom:auto!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:42px!important;min-height:46px!important;padding:9px 8px!important;margin:0!important;border:2px solid #c90024!important;border-radius:0 10px 10px 0!important;background:#fff!important;color:#c90024!important;font-weight:900!important;font-size:13px!important;line-height:1.2;cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent;box-shadow:3px 3px 14px rgba(0,0,0,.18)!important;transform:none!important}
     #mtMenuToggle span{writing-mode:vertical-rl;letter-spacing:.4px}
     html.mt-sidebar-collapsed #mtMenuToggle{left:8px!important;border-radius:10px!important}
     #mtExpandToggle{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 11px;margin:0 8px;border:1px solid #fff;border-radius:9px;background:#fff!important;color:#c90024!important;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -222,7 +222,7 @@ if(session&&!isLogin){
 
     const header=document.querySelector("header,.topbar,.top");
     if(header)header.insertBefore(expand,header.firstChild);
-    document.body.append(toggle,shade,drawer);
+    document.documentElement.append(toggle,shade,drawer);
 
     const closeDrawer=()=>{shade.classList.remove("mt-open");drawer.classList.remove("mt-open");};
     const updateToggle=()=>{
