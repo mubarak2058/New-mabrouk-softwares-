@@ -62,6 +62,8 @@ const checks = [
   ["Staff roles and individual permissions remain editable by the Owner", read("users.html").includes("data-role-save") && read("users.html").includes('rpc("update_company_member"')],
   ["The Owner sets and confirms the initial staff password", staffPage.includes('id="password"') && staffPage.includes('id="passwordConfirm"') && staffPage.includes('password!==passwordConfirm')],
   ["New staff passwords are created through Supabase Auth and are not stored in business rows", staffFunction.includes("admin.auth.admin.createUser") && staffFunction.includes("password: initialPassword") && staffFunction.includes("email_confirm: true")],
+  ["Staff login deletion refuses to remove accounts that belong to other companies", read("supabase/functions/delete-staff-account/index.ts").includes('.neq("company_id", company_id)') && read("supabase/functions/delete-staff-account/index.ts").includes("single-company staff screen cannot delete a shared login")],
+  ["Adding an existing staff login preserves its saved full name when the name field is blank", staffFunction.includes("if (fullName) profileRecord.full_name = fullName") && staffFunction.includes("profileRecord")],
   ["Records Vault backup includes company message history and duplicate M-Pesa alerts", recordsVault.includes("\"customer_message_outbox\"") && recordsVault.includes("\"mpesa_duplicate_alerts\"") && recordsVault.includes("backup_format_version:2")],
   ["Records Vault clearly states that its manual export is not an automatic backup or restore tool", recordsVault.includes("not an automatic scheduled backup or a restore tool")],
   ["Dashboard listens for live sales line-item changes", dashboard.includes('table:"sale_items"') && dashboard.includes("postgres_changes")],
