@@ -56,7 +56,7 @@ if(session&&!isLogin){
     activeMembership=(data||[]).find(m=>m.company_id===savedCompany)||(data||[])[0]||null;
     const required=pagePermission[page];
     const publicPages=new Set(["login.html","welcome.html","404.html"]);
-    const isOwner=["owner","admin"].includes(String(activeMembership?.role||"").toLowerCase());
+    const isOwner=String(activeMembership?.role||"").toLowerCase()==="owner";
     // Every staff role follows the exact permissions saved on its company membership.
     // Role names never silently remove a page that the Owner has explicitly allowed.
     const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&(isOwner||(activeMembership?.permissions?.[required]===true&&activeMembership?.permissions?.["visibility."+required]===true));
