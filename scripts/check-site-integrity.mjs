@@ -24,7 +24,7 @@ for (const file of htmlFiles) {
   for (const match of html.matchAll(pattern)) {
     const raw = match[2].trim();
     if (!raw || raw.startsWith("#") || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)) continue;
-    if (raw.includes("${") || raw.includes("{{")) continue;
+    if (raw.includes("${") || raw.includes("{{") || raw.includes("safeUrl(")) continue;
 
     const pathname = raw.split(/[?#]/, 1)[0];
     if (!pathname) continue;
