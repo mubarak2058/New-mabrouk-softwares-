@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node scripts/check-inline-scripts.mjs && node scripts/check-pos-module-syntax.mjs && node scripts/check-control-room-safety.mjs && node scripts/check-site-integrity.mjs && node scripts/check-transaction-safety.mjs && node scripts/check-payment-concurrency.mjs"
+    "test": "node scripts/check-inline-scripts.mjs && node scripts/check-pos-module-syntax.mjs && node scripts/check-control-room-safety.mjs && node scripts/check-cash-management.mjs && node scripts/check-site-integrity.mjs && node scripts/check-transaction-safety.mjs && node scripts/check-payment-concurrency.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",

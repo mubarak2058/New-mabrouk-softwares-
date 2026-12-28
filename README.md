@@ -12,14 +12,21 @@
 ## Live backend inventory
 
 - Supabase project: `MABROUK-TRADERS` (`tjbmhdyntlhynrymduta`), region `ap-south-1`.
-- Database: 23 public tables; Row Level Security is enabled on all 23.
+- Database: 25 public tables; Row Level Security is enabled on all 25.
 - Database migration history: all 50 applied migrations are tracked under `supabase/migrations/` using their original versions and names.
 - Deployed Edge Functions: `create-staff-account`, `delete-staff-account`, `send-customer-messages`, `daraja-stk-push`, and `daraja-callback`. Their source files are stored under `supabase/functions/<function-name>/index.ts`.
 - Company data remains company-scoped through membership permissions and database policies. Do not disable RLS or run destructive database resets against this project.
 
 ## Application areas
 
-Home dashboard and company selection; POS and receipts; inventory, purchases and suppliers; customers and credit; sales history and refunds; payments and M-Pesa verification; savings; expenses and discounts; reports; staff management; company settings; company Control Room; platform Control Room; customer messaging; records export; and synchronization diagnostics.
+Home dashboard and company selection; POS and receipts; inventory, purchases and suppliers; customers and credit; sales history and refunds; payments and M-Pesa verification; savings; expenses, cash till sessions and discounts; reports; staff management; company settings; company Control Room; platform Control Room; customer messaging; records export; and synchronization diagnostics.
+
+## Cash till controls
+
+- Cashiers can open one company-scoped till session at a time, record cash top-ups, cash drops and cash refunds, and close with a physical cash count.
+- Expected cash is calculated from the opening float, completed cash sales received by that cashier, completed cash supplier payments, cash expenses entered in Expenses, and manual till movements. Pending M-Pesa is excluded.
+- Cash refunds must be recorded as a cash-out movement because the refund ledger does not specify the refund payment channel. Do not enter the same cash expense both in Expenses and as a manual till movement.
+- Cash-payment and cash-expense writes are serialized against closing so transactions committed before the close are included in the reconciliation. Till sessions are cashier-scoped; separate branch tills are not yet implemented.
 
 ## Transaction controls
 
@@ -34,7 +41,7 @@ Cashier access is restricted to Home and POS at the page gate; database Row Leve
 - **Customer SMS:** `send-customer-messages` queues receipt messages and can send through Sozuri when its server-side secrets and approved sender are configured. Provider acceptance is not proof of handset delivery. Do not put Sozuri credentials in GitHub or browser JavaScript.
 - **Email:** account invitations and password resets use Supabase Auth email configuration. The customer compose flow may open the device's email application; this is separate from automated SMS.
 - **Offline operation:** an offline transaction queue and conflict-resolution workflow are not implemented. Do not process sales while offline.
-- **Branches/tills:** stock and permissions are company-scoped; separate branch-level tills and stock are not implemented.
+- **Branches:** separate branch-level stock and branch-level company reporting are not implemented. Cash till sessions are cashier-specific within a company.
 - **Backups:** Records Vault export is manual. Configure and test Supabase backups and restoration separately before relying on this system for disaster recovery.
 
 The Node `server.js` file is a sandbox-only M-Pesa scaffold; it is not the live Daraja runtime. The deployed Daraja integration lives in the Supabase Edge Functions.

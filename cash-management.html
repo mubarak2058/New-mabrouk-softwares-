@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style id="mt-access-gate">html:not(.mt-access-granted):not(.mt-public-page) body{visibility:hidden!important}html:not(.mt-access-granted):not(.mt-public-page){background:#fff}</style>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#c90024">
+  <title>Cash Management | MABROUK TRADER'S</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#faf8f8;color:#25181b;font:14px Arial,sans-serif}
+    .top{position:sticky;top:0;z-index:5;background:#c90024;color:#fff;padding:16px 20px;font-weight:900}
+    .wrap{max-width:1250px;margin:auto;padding:18px}nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+    nav a{color:#ad0020;text-decoration:none;font-weight:700;padding:8px;border-radius:6px}nav a[aria-current=page]{background:#ffe9ed}
+    .panel,.session{background:#fff;border:1px solid #eadfe1;border-radius:12px;padding:16px;margin:14px 0}
+    .panel h2,.session h2{margin:0 0 10px;font-size:17px}.muted{color:#776d6f;font-size:12px;line-height:1.55}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+    .field label{display:block;font-weight:700;font-size:12px;margin-bottom:6px}
+    .field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;background:#fff;font:inherit}
+    .btn{padding:11px 15px;background:#c90024;color:#fff;border:0;border-radius:8px;font-weight:800;cursor:pointer;min-height:42px}
+    .btn.alt{background:#fff;color:#a90020;border:1px solid #dfb9c0}.btn:disabled{opacity:.55;cursor:not-allowed}
+    .status{padding:12px;border-radius:8px;background:#fff0f2;margin:12px 0;color:#8f112b;border:1px solid #f2d0d7}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
+    .stat{background:#fff4f5;border:1px solid #f2dce0;border-radius:9px;padding:12px;min-width:0}
+    .stat span{display:block;color:#77666a;font-size:11px}.stat b{display:block;color:#b50022;font-size:18px;margin-top:6px;overflow-wrap:anywhere}
+    .session-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+    .pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800;background:#e9f7ed;color:#176b35}
+    .pill.closed{background:#eee;color:#555}.variance-short{color:#b00020}.variance-over{color:#16753a}
+    .close-form{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #eee}
+    .close-form .field{flex:1;min-width:150px}.empty{padding:20px;text-align:center;color:#776d6f;border:1px dashed #e6cbd0;border-radius:9px}
+    .help{border-left:4px solid #c90024;background:#fff;padding:12px 14px;border-radius:7px;line-height:1.6}
+    @media(max-width:750px){.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.wrap{padding:12px}}
+    @media(max-width:460px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.top{padding:14px}.close-form{display:grid;grid-template-columns:1fr}.session{padding:13px}}
+  </style>
+  <script type="module" src="./auth.js"></script>
+</head>
+<body>
+<header class="top">MABROUK TRADER'S · CASH MANAGEMENT</header>
+<main class="wrap">
+  <nav id="nav"></nav>
+  <h1>Cash till management</h1>
+  <p class="muted">Open a cashier session, record cash movements and reconcile the physical drawer when closing.</p>
+  <div class="status" id="status" role="status">Connecting to your company workspace…</div>
+
+  <section class="panel" id="openPanel" hidden>
+    <h2>Open a cash till</h2>
+    <p class="muted">Start a new cashier session with the cash physically in the drawer before trading begins.</p>
+    <form id="openForm">
+      <div class="grid">
+        <div class="field"><label for="tillLabel">Till name</label><input id="tillLabel" maxlength="40" value="TILL 1" required></div>
+        <div class="field"><label for="openingFloat">Opening float (KSh)</label><input id="openingFloat" type="number" min="0" step="0.01" value="0" required></div>
+        <div class="field"><label for="openingNote">Opening note</label><input id="openingNote" maxlength="250" placeholder="Optional"></div>
+      </div>
+      <button class="btn" id="openButton" type="submit">Open till</button>
+    </form>
+  </section>
+
+  <section class="panel" id="movementPanel" hidden>
+    <h2>Record a cash movement</h2>
+    <p class="muted">Use this for extra cash added to the drawer, a cash drop, a cash refund or another cash movement.</p>
+    <form id="movementForm">
+      <div class="grid">
+        <div class="field"><label for="direction">Movement</label><select id="direction"><option value="in">Cash in</option><option value="out">Cash out</option></select></div>
+        <div class="field"><label for="category">Reason</label><select id="category"><option value="cash_top_up">Float top-up</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="movementAmount">Amount (KSh)</label><input id="movementAmount" type="number" min="0.01" step="0.01" required></div>
+      </div>
+      <div class="field"><label for="movementDescription">Description / reference</label><input id="movementDescription" maxlength="250" placeholder="Optional note or approval reference"></div>
+      <button class="btn" id="movementButton" type="submit">Save cash movement</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="session-head"><div><h2>Cashier sessions</h2><p class="muted">Open shifts show a live expected-cash estimate. Closed shifts retain the final counted amount and variance.</p></div><button class="btn alt" id="refresh" type="button">Refresh</button></div>
+    <div id="sessions"><div class="empty">Loading cashier sessions…</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>How cash is reconciled</h2>
+    <div class="help">
+      Expected cash = opening float + completed cash sales + cash top-ups − cash supplier payments − cash expenses − cash drops/refunds/other cash-outs.
+      <p class="muted">Pending M-Pesa is not counted as cash. Cash expenses entered in the Expenses module with payment method Cash are deducted automatically—do not record the same expense again as a manual cash-out. Refunds do not currently store a refund payment method, so record an actual cash refund here as a cash-out.</p>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import{getWorkspace,supabase,money,esc,nav,showStatus}from"./workspace.js";
+const $=id=>document.getElementById(id);
+$("nav").innerHTML=nav("cash-management.html");
+let w=null,sessions=[],summaries=new Map(),busy=false;
+const role=()=>String(w?.member?.role||"").toLowerCase();
+const privileged=()=>["owner","admin"].includes(role());
+const has=key=>privileged()||w?.member?.permissions?.[key]===true;
+const when=value=>value?new Date(value).toLocaleString("en-KE",{timeZone:"Africa/Nairobi"}):"—";
+const number=value=>Number(value||0);
+function varianceLabel(value){
+ const n=number(value),cls=n<0?"variance-short":n>0?"variance-over":"";
+ const label=n<0?"Short":n>0?"Over":"Balanced";
+ return '<span class="'+cls+'">'+label+' · '+money(Math.abs(n))+'</span>';
+}
+function sessionCard(s){
+ const summary=summaries.get(s.id)||{};
+ const live=s.status==="open";
+ const expected=live?number(summary.expected_cash):number(s.expected_cash);
+ const opening=number(s.opening_float);
+ const sales=number(summary.sales_cash_in);
+ const suppliers=number(summary.supplier_cash_out);
+ const expenses=number(summary.expenses_cash_out);
+ const manualIn=number(summary.manual_cash_in);
+ const manualOut=number(summary.manual_cash_out);
+ const own=s.opened_by===w.user.id;
+ const canClose=has("pos.till.close")&&(own||has("pos.till.view_totals"));
+ const details=live
+  ? '<div class="stats"><div class="stat"><span>Opening float</span><b>'+money(opening)+'</b></div><div class="stat"><span>Cash sales</span><b>'+money(sales)+'</b></div><div class="stat"><span>Supplier cash paid</span><b>'+money(suppliers)+'</b></div><div class="stat"><span>Cash expenses</span><b>'+money(expenses)+'</b></div><div class="stat"><span>Manual cash in</span><b>'+money(manualIn)+'</b></div><div class="stat"><span>Manual cash out</span><b>'+money(manualOut)+'</b></div><div class="stat"><span>Expected in drawer</span><b>'+money(expected)+'</b></div></div>'
+  : '<div class="stats"><div class="stat"><span>Opening float</span><b>'+money(opening)+'</b></div><div class="stat"><span>Expected cash</span><b>'+money(expected)+'</b></div><div class="stat"><span>Counted cash</span><b>'+money(s.counted_cash)+'</b></div><div class="stat"><span>Variance</span><b>'+varianceLabel(s.variance)+'</b></div></div>';
+ const closeForm=live&&canClose
+  ? '<form class="close-form" data-close-session="'+esc(s.id)+'"><div class="field"><label>Physical cash counted (KSh)</label><input name="countedCash" type="number" min="0" step="0.01" required></div><div class="field"><label>Closing note</label><input name="closingNote" maxlength="250" placeholder="Optional"></div><button class="btn" type="submit">Close till</button></form>'
+  : "";
+ return '<article class="session"><div class="session-head"><div><h2>'+esc(s.till_label||"Cash till")+' · '+esc(s.opened_by_name||"Staff")+'</h2><p class="muted">Opened: '+when(s.opened_at)+(s.closed_at?' · Closed: '+when(s.closed_at):' · In progress')+'</p></div><span class="pill '+(live?'':'closed')+'">'+(live?'OPEN':'CLOSED')+'</span></div>'+details+closeForm+'</article>';
+}
+function render(){
+ const ownOpen=sessions.find(s=>s.status==="open"&&s.opened_by===w.user.id);
+ $("openPanel").hidden=!has("pos.till.open")||!!ownOpen;
+ $("movementPanel").hidden=!ownOpen||!has("pos.till.open");
+ $("sessions").innerHTML=sessions.length?sessions.map(sessionCard).join(""):'<div class="empty">No cash till sessions have been opened yet.</div>';
+ $("sessions").querySelectorAll("form[data-close-session]").forEach(form=>form.addEventListener("submit",closeSession));
+}
+async function load(){
+ if(!w?.company?.id)throw new Error("No active company workspace was found.");
+ const{data,error}=await supabase.from("cash_sessions")
+  .select("id,company_id,opened_by,opened_by_name,till_label,opening_float,opened_at,status,closed_at,closed_by,closed_by_name,counted_cash,expected_cash,variance,opening_note,closing_note")
+  .eq("company_id",w.company.id).order("opened_at",{ascending:false}).limit(60);
+ if(error)throw error;
+ sessions=data||[];
+ summaries=new Map();
+ const active=sessions.filter(s=>s.status==="open");
+ const results=await Promise.all(active.map(async s=>{
+  const{data,error}=await supabase.rpc("get_cash_session_summary",{p_company_id:w.company.id,p_session_id:s.id});
+  return{id:s.id,data,error};
+ }));
+ for(const item of results){if(!item.error&&item.data)summaries.set(item.id,item.data);}
+ render();
+ showStatus("status","Cash management connected · "+sessions.length+" cashier session(s) loaded.",true);
+}
+$("openForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(busy)return;busy=true;$("openButton").disabled=true;
+ try{
+  const{data,error}=await supabase.rpc("open_cash_session",{
+   p_company_id:w.company.id,
+   p_opening_float:number($("openingFloat").value),
+   p_till_label:$("tillLabel").value.trim()||"TILL 1",
+   p_notes:$("openingNote").value.trim()||null
+  });
+  if(error)throw error;
+  $("openingNote").value="";
+  showStatus("status","Cash till opened successfully.",true);
+  await load();
+ }catch(error){showStatus("status","Could not open till: "+(error.message||String(error)));}
+ finally{busy=false;$("openButton").disabled=false;}
+});
+function updateCategories(){
+ const options=$("direction").value==="in"
+  ? [['cash_top_up','Float top-up'],['other','Other']]
+  : [['cash_drop','Cash drop / bank deposit'],['refund','Cash refund'],['other','Other']];
+ $("category").innerHTML=options.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join("");
+}
+$("direction").addEventListener("change",updateCategories);
+$("movementForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(busy)return;busy=true;$("movementButton").disabled=true;
+ try{
+  const ownOpen=sessions.find(s=>s.status==="open"&&s.opened_by===w.user.id);
+  if(!ownOpen)throw new Error("Open your cash till first.");
+  const{error}=await supabase.rpc("record_cash_movement",{
+   p_company_id:w.company.id,p_session_id:ownOpen.id,
+   p_direction:$("direction").value,p_category:$("category").value,
+   p_amount:number($("movementAmount").value),
+   p_description:$("movementDescription").value.trim()||null
+  });
+  if(error)throw error;
+  $("movementAmount").value="";$("movementDescription").value="";
+  showStatus("status","Cash movement saved.",true);await load();
+ }catch(error){showStatus("status","Cash movement was not saved: "+(error.message||String(error)));}
+ finally{busy=false;$("movementButton").disabled=false;}
+});
+async function closeSession(event){
+ event.preventDefault();if(busy)return;busy=true;
+ const form=event.currentTarget,button=form.querySelector("button[type=submit]");
+ button.disabled=true;
+ try{
+  const{data,error}=await supabase.rpc("close_cash_session",{
+   p_company_id:w.company.id,p_session_id:form.dataset.closeSession,
+   p_counted_cash:number(form.elements.countedCash.value),
+   p_notes:form.elements.closingNote.value.trim()||null
+  });
+  if(error)throw error;
+  showStatus("status","Till closed. Expected "+money(data.expected_cash)+", counted "+money(data.counted_cash)+", variance "+money(data.variance)+".",true);
+  await load();
+ }catch(error){showStatus("status","Could not close till: "+(error.message||String(error)));}
+ finally{busy=false;button.disabled=false;}
+}
+$("refresh").addEventListener("click",()=>load().catch(error=>showStatus("status","Refresh failed: "+error.message)));
+try{
+ w=await getWorkspace();
+ if(!w.company)throw new Error("No active company is assigned to this account.");
+ updateCategories();await load();
+}catch(error){showStatus("status","Cash management could not load: "+(error.message||String(error)));}
+</script>
+</body>
+</html>

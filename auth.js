@@ -39,7 +39,7 @@ if(!session&&!isLogin) redirectLogin();
 const pagePermission={
   "index.html":null,"dashboard.html":"reports.read","holidays.html":"reports.read","pos.html":"pos.open","inventory.html":"stock.read",
   "stock-adjustments.html":"stock.write","purchases.html":"purchases.read","customers.html":"customers.read",
-  "sales.html":"sales.read","debts.html":"credit.read","expenses.html":"expenses.read",
+  "sales.html":"sales.read","debts.html":"credit.read","expenses.html":"expenses.read","cash-management.html":"cash.read",
   "discounts.html":"discounts.read","payments.html":"payments.read","payment-verification.html":"pos.mpesa.verify","transaction-verification.html":"pos.mpesa.verify",
   "returns.html":"refunds.read","savings.html":"savings.read","reports.html":"reports.read",
   "users.html":"users.read","settings.html":"settings.read","control-room.html":"control_room.manage",
@@ -101,7 +101,7 @@ if(session&&!isLogin){
     ["index.html","Home"],["dashboard.html","Dashboard"],["holidays.html","National Holidays"],["pos.html","POS"],
     ["inventory.html","Inventory"],["stock-adjustments.html","Stock Adjustments"],
     ["purchases.html","Purchases"],["customers.html","Customers"],["sales.html","Sales"],
-    ["debts.html","Debts"],["expenses.html","Expenses"],["discounts.html","Discounts"],
+    ["debts.html","Debts"],["expenses.html","Expenses"],["cash-management.html","Cash Management"],["discounts.html","Discounts"],
     ["payments.html","Payments"],["transaction-verification.html","Verify M-Pesa"],
     ["returns.html","Returns"],["savings.html","Savings"],["reports.html","Reports"],
     ["users.html","Staff Management"],["settings.html","Settings"],
