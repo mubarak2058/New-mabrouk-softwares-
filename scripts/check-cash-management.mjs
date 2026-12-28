@@ -2,8 +2,8 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 
 const read = (file) => fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
-const migration = read("supabase/migrations/20261228070000_cash_till_sessions_and_mpesa_scope_fix.sql");
-const hardening = read("supabase/migrations/20261228071000_harden_cash_session_owner_checks.sql");
+const migration = read("supabase/migrations/20261228023958_cash_till_sessions_and_mpesa_scope_fix.sql");
+const hardening = read("supabase/migrations/20261228024225_harden_cash_session_owner_checks.sql");
 const auth = read("auth.js");
 const workspace = read("workspace.js");
 const staff = read("users.html");
