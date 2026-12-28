@@ -21,7 +21,14 @@
 
 Home dashboard and company selection; POS and receipts; inventory, purchases and suppliers; customers and credit; sales history and refunds; payments and M-Pesa verification; savings; expenses, cash till sessions and discounts; reports; staff management; company settings; company Control Room; platform Control Room; customer messaging; records export; and synchronization diagnostics.
 
-## Cash till controls\n\n- Cashiers can open one company-scoped till session at a time, record cash top-ups, cash drops and cash refunds, and close with a physical cash count.\n- Expected cash is calculated from the opening float, completed cash sales received by that cashier, completed cash supplier payments, cash expenses entered in Expenses, and manual till movements. Pending M-Pesa is excluded.\n- Cash refunds must be recorded as a cash-out movement because the refund ledger does not specify the refund payment channel. Do not enter the same cash expense both in Expenses and as a manual till movement.\n- Cash-payment and cash-expense writes are serialized against closing so transactions committed before the close are included in the reconciliation. Till sessions are cashier-scoped; separate branch tills are not yet implemented.\n\n## Transaction controls
+## Cash till controls
+
+- Cashiers can open one company-scoped till session at a time, record cash top-ups, cash drops and cash refunds, and close with a physical cash count.
+- Expected cash is calculated from the opening float, completed cash sales received by that cashier, completed cash supplier payments, cash expenses entered in Expenses, and manual till movements. Pending M-Pesa is excluded.
+- Cash refunds must be recorded as a cash-out movement because the refund ledger does not specify the refund payment channel. Do not enter the same cash expense both in Expenses and as a manual till movement.
+- Cash-payment and cash-expense writes are serialized against closing so transactions committed before the close are included in the reconciliation. Till sessions are cashier-scoped; separate branch tills are not yet implemented.
+
+## Transaction controls
 
 Checkout, purchasing, stock adjustments, payment collection, M-Pesa verification, savings transactions and refunds use guarded PostgreSQL functions. They validate the signed-in user's company permissions and update related records transactionally. Pending M-Pesa payments remain separate from collected amounts until verified.
 
