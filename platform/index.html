@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c90024"><title>MABROUK SOFTWARES | Master Workspace</title>
+<style>
+:root{font-family:Inter,Arial,sans-serif;color:#24171a;background:#f7f7f8}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;background:#c90024;color:#fff;padding:12px 16px;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.ghost{background:#fff;color:#c90024;border:1px solid #efc8ce}.shell{min-height:100vh}.top{height:66px;background:#c90024;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px}.brand{font-size:19px;font-weight:900;letter-spacing:.2px}.top small{opacity:.85}.wrap{max-width:1180px;margin:auto;padding:26px 20px}.auth{max-width:440px;margin:8vh auto;background:#fff;border:1px solid #eee;border-radius:18px;padding:28px;box-shadow:0 14px 45px #25000d0b}.auth h1{margin:0 0 8px;font-size:26px}.muted{color:#766b6e}.field{display:grid;gap:7px;margin:15px 0}.field input,.field textarea,.field select{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;background:white}.auth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.notice{padding:12px;border-radius:10px;background:#fff2f3;color:#8e1026;margin-top:14px;display:none}.notice.show{display:block}.heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.heading h1{margin:0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}.card,.panel{background:white;border:1px solid #eee;border-radius:14px;padding:18px}.metric{font-size:28px;font-weight:850;color:#c90024;margin-top:8px}.panel{margin-top:18px}.panel h2{font-size:17px;margin:0 0 14px}.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.project{border:1px solid #eee;border-radius:12px;padding:16px}.project h3{margin:0 0 6px}.tag{display:inline-block;background:#fff0f2;color:#b00022;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:800}.project p{color:#71676a;line-height:1.5}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.empty{padding:26px;text-align:center;color:#756b6e;border:1px dashed #ddd;border-radius:12px}.small{font-size:12px;color:#766b6e}.hidden{display:none!important}@media(max-width:700px){.cards{grid-template-columns:1fr}.projects{grid-template-columns:1fr}.wrap{padding:18px 13px}.top{padding:0 14px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div><div class="brand">MABROUK SOFTWARES</div><small>Master workspace · Owner portal</small></div><div id="topUser" class="small"></div></header>
+<main class="wrap">
+<section id="authView" class="auth">
+<h1>Welcome back</h1><p class="muted">Sign in to your private software-management workspace.</p>
+<form id="authForm">
+<label class="field">Email address<input id="email" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+<label class="field">Password<input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+<div class="auth-actions"><button id="signIn" type="submit">Sign in</button><button id="signUp" class="ghost" type="button">Create owner account</button></div>
+</form><div id="authNotice" class="notice" role="status"></div>
+<p class="small">Your projects are private to your signed-in account. Use a strong, unique password.</p>
+</section>
+<section id="appView" class="hidden">
+<div class="heading"><div><h1>Master Control Room</h1><p class="muted">Your software portfolio, all in one place.</p></div><div class="row"><button id="refresh" class="ghost">Refresh</button><button id="signOut">Sign out</button></div></div>
+<div class="cards">
+<div class="card"><div class="muted">My projects</div><div class="metric" id="projectCount">0</div></div>
+<div class="card"><div class="muted">Active projects</div><div class="metric" id="activeCount">0</div></div>
+<div class="card"><div class="muted">Workspace status</div><div class="metric" style="font-size:20px">Protected</div><div class="small">Supabase authentication + row-level security</div></div>
+</div>
+<section class="panel"><div class="heading"><h2>Your software projects</h2><button id="newProject">+ Add project</button></div><div id="projectList" class="projects"><div class="empty">Loading your projects…</div></div></section>
+<section id="projectFormPanel" class="panel hidden"><h2 id="formTitle">Add a project</h2><form id="projectForm">
+<label class="field">Project name<input id="projectName" maxlength="160" required placeholder="e.g. MABROUK Inventory"></label>
+<label class="field">Description<textarea id="projectDescription" rows="3" placeholder="What does this software do?"></textarea></label>
+<div class="row"><label class="field" style="flex:1">Category<select id="projectCategory"><option>Software</option><option>Business</option><option>Education</option><option>Finance</option><option>Other</option></select></label><label class="field" style="flex:1">Status<select id="projectStatus"><option value="planning">Planning</option><option value="active">Active</option><option value="paused">Paused</option><option value="completed">Completed</option><option value="archived">Archived</option></select></label></div>
+<label class="field">Repository URL<input id="repoUrl" type="url" placeholder="https://github.com/..."></label>
+<label class="field">Live website URL<input id="liveUrl" type="url" placeholder="https://..."></label>
+<div class="row"><button type="submit" id="saveProject">Save project</button><button type="button" class="ghost" id="cancelProject">Cancel</button></div>
+</form><div id="projectNotice" class="notice"></div></section>
+</section>
+</main>
+</div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const SUPABASE_URL = "https://ueeyklijfjzjamypanxy.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KWki3QwVxPhhz4Gj-ZPySg_iX4ey8C1";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $ = id => document.getElementById(id);
+let editingId = null;
+function notice(id,msg){const el=$(id);el.textContent=msg;el.classList.add("show")}
+function clearNotice(id){$(id).classList.remove("show");$(id).textContent=""}
+function safeUrl(value){try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}}
+function showAuth(message=""){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("topUser").textContent="";if(message)notice("authNotice",message)}
+async function showApp(session){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("topUser").textContent=session.user.email||"Signed in";await loadProjects()}
+async function loadProjects(){
+ const host=$("projectList");host.innerHTML='<div class="empty">Loading projects…</div>';
+ const {data,error}=await supabase.from("projects").select("id,name,description,category,status,repository_url,live_url,updated_at").order("updated_at",{ascending:false});
+ if(error){host.innerHTML='<div class="empty">Could not load projects: '+escapeHtml(error.message)+'</div>';return}
+ $("projectCount").textContent=data.length;$("activeCount").textContent=data.filter(p=>p.status==="active").length;
+ if(!data.length){host.innerHTML='<div class="empty">No projects yet. Add your first software project to start building your portfolio.</div>';return}
+ host.innerHTML=data.map(p=>'<article class="project"><div class="row" style="justify-content:space-between"><span class="tag">'+escapeHtml(p.status)+'</span><span class="small">'+escapeHtml(p.category||"Software")+'</span></div><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description||"No description yet.")+'</p><div class="row">'+(safeUrl(p.repository_url)?'<a target="_blank" rel="noopener" href="'+safeUrl(p.repository_url)+'">Repository ↗</a>':"")+(safeUrl(p.live_url)?'<a target="_blank" rel="noopener" href="'+safeUrl(p.live_url)+'">Live site ↗</a>':"")+'</div><div class="row" style="margin-top:14px"><button class="ghost edit" data-id="'+p.id+'">Edit</button><span class="small">Updated '+new Date(p.updated_at).toLocaleDateString()+'</span></div></article>').join("");
+ host.querySelectorAll(".edit").forEach(b=>b.addEventListener("click",()=>editProject(data.find(p=>p.id===b.dataset.id))));
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function editProject(p){editingId=p.id;$("formTitle").textContent="Edit project";$("projectName").value=p.name;$("projectDescription").value=p.description||"";$("projectCategory").value=p.category||"Software";$("projectStatus").value=p.status;$("repoUrl").value=p.repository_url||"";$("liveUrl").value=p.live_url||"";$("projectFormPanel").classList.remove("hidden");$("projectFormPanel").scrollIntoView({behavior:"smooth"})}
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();clearNotice("authNotice");$("signIn").disabled=true;const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("signIn").disabled=false;if(error)return notice("authNotice",error.message);await showApp(data.session)});
+$("signUp").addEventListener("click",async()=>{clearNotice("authNotice");const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<8)return notice("authNotice","Enter your email and a password of at least 8 characters.");$("signUp").disabled=true;const {data,error}=await supabase.auth.signUp({email,password});$("signUp").disabled=false;if(error)return notice("authNotice",error.message);notice("authNotice",data.session?"Account created. You are signed in.":"Account created. Check your email to confirm, then sign in.");if(data.session)await showApp(data.session)});
+$("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();showAuth("You have signed out.")});
+$("refresh").addEventListener("click",loadProjects);
+$("newProject").addEventListener("click",()=>{editingId=null;$("projectForm").reset();$("formTitle").textContent="Add a project";clearNotice("projectNotice");$("projectFormPanel").classList.remove("hidden");$("projectFormPanel").scrollIntoView({behavior:"smooth"})});
+$("cancelProject").addEventListener("click",()=>$("projectFormPanel").classList.add("hidden"));
+$("projectForm").addEventListener("submit",async e=>{e.preventDefault();clearNotice("projectNotice");const name=$("projectName").value.trim();if(!name)return notice("projectNotice","Project name is required.");const payload={name,description:$("projectDescription").value.trim(),category:$("projectCategory").value,status:$("projectStatus").value,repository_url:$("repoUrl").value.trim()||null,live_url:$("liveUrl").value.trim()||null};for(const key of ["repository_url","live_url"]){if(payload[key]&&!safeUrl(payload[key]))return notice("projectNotice","Enter a valid http or https URL.")} $("saveProject").disabled=true;let result=editingId?await supabase.from("projects").update(payload).eq("id",editingId).select().single():await supabase.from("projects").insert(payload).select().single();$("saveProject").disabled=false;if(result.error)return notice("projectNotice",result.error.message);$("projectFormPanel").classList.add("hidden");await loadProjects()});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session)showApp(session);else showAuth()});
+const {data:{session}}=await supabase.auth.getSession();if(session)await showApp(session);else showAuth();
+</script>
+</body></html>
