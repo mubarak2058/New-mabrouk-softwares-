@@ -250,7 +250,7 @@ async function boot(){
 $("create").addEventListener("click",async()=>{
  if(myMembership?.role!=="owner")return setStatus("Only the Owner can create staff accounts.");
  const email=$("email").value.trim().toLowerCase();
- const username=$("username").value.trim();
+ const username=$("username").value.trim().replace(/\s+/g,".").toLowerCase();$("username").value=username;
  const password=$("password").value;
  const passwordConfirm=$("passwordConfirm").value;
  if(!username||!$("username").checkValidity())return setStatus("Enter a valid username (3–30 letters, numbers, dots, underscores or hyphens).");
@@ -266,7 +266,7 @@ $("create").addEventListener("click",async()=>{
   $("email").value="";$("username").value="";$("name").value="";$("password").value="";$("passwordConfirm").value="";
   await loadTeam();
   setStatus(result.data?.message||"Staff account created. Share the initial password securely.",true);
- }catch(error){setStatus("Staff account was not created: "+(error.message||"Unknown error"));}
+ }catch(error){let detail=error?.message||"Unknown error";try{const response=error?.context;if(response&&typeof response.clone==="function"){const payload=await response.clone().json();if(payload?.error)detail=payload.error;}}catch(_){}setStatus("Staff account was not created: "+detail);}
  finally{button.disabled=false;}
 });
 $("rows").addEventListener("change",event=>{
