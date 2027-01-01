@@ -54,12 +54,19 @@ if(session&&!isLogin){
     const savedCompany=localStorage.getItem("mt_supabase_company");
     window.__mtMemberships=data||[];
     activeMembership=(data||[]).find(m=>m.company_id===savedCompany)||(data||[])[0]||null;
+    // No active company membership means this account is no longer authorised.
+    // Do not allow even the Home dashboard to open for a removed or suspended user.
+    if(!(data||[]).length){
+      await supabase.auth.signOut({scope:"local"});
+      location.replace("./login.html?access=revoked");
+      throw new Error("No active company membership. Access revoked.");
+    }
     const required=pagePermission[page];
     const publicPages=new Set(["login.html","welcome.html","404.html"]);
     const isOwner=String(activeMembership?.role||"").toLowerCase()==="owner";
     // Every staff role follows the exact permissions saved on its company membership.
     // Role names never silently remove a page that the Owner has explicitly allowed.
-    const allowed=publicPages.has(page)||(page==="index.html"&&!!session)||!!activeMembership&&!!required&&(isOwner||(activeMembership?.permissions?.[required]===true&&activeMembership?.permissions?.["visibility."+required]===true));
+    const allowed=publicPages.has(page)||!!activeMembership&&page==="index.html"||!!activeMembership&&!!required&&(isOwner||(activeMembership?.permissions?.[required]===true&&activeMembership?.permissions?.["visibility."+required]===true));
     if(!allowed){document.documentElement.classList.add("mt-access-denied");location.replace("./login.html?access=denied");}
     // Apply the same permission check to every protected link and shortcut.
     mtCanOpen=href=>{const file=String(href||"").split("?")[0].split("#")[0].split("/").pop().toLowerCase();if(["login.html","welcome.html","404.html"].includes(file))return true;if(file==="index.html")return true;const permission=pagePermission[file];return !!activeMembership&&!!permission&&(isOwner||(activeMembership?.permissions?.[permission]===true&&activeMembership?.permissions?.["visibility."+permission]===true));};
@@ -77,6 +84,31 @@ if(session&&!isLogin){
 }
 if(session&&!isLogin&&activeMembership&&document.documentElement.classList.contains("mt-access-granted")){
   startStaffPresence(session,activeMembership);
+  // Re-check active membership while the page is open. Deletion/suspension
+  // removes access even if an old browser session or JWT is still cached.
+  let mtAccessCheckBusy=false;
+  const mtRecheckAccess=async()=>{
+    if(mtAccessCheckBusy)return;
+    mtAccessCheckBusy=true;
+    try{
+      const{data:{user:liveUser},error:authCheckError}=await supabase.auth.getUser();
+      if(authCheckError||!liveUser){await supabase.auth.signOut({scope:"local"});location.replace("./login.html?access=revoked");return;}
+      const{data:liveMemberships,error:membershipCheckError}=await supabase.from("company_memberships").select("id,company_id,status").eq("user_id",liveUser.id).eq("status","active");
+      if(membershipCheckError)throw membershipCheckError;
+      if(!Array.isArray(liveMemberships)||liveMemberships.length===0){
+        await supabase.auth.signOut({scope:"local"});
+        location.replace("./login.html?access=revoked");
+      }
+    }catch(error){
+      // Fail closed: if access cannot be verified, do not leave the protected
+      // workspace open on a potentially stale session.
+      console.warn("Live access verification failed:",error);
+      await supabase.auth.signOut({scope:"local"});
+      location.replace("./login.html?access=check-failed");
+    }finally{mtAccessCheckBusy=false;}
+  };
+  const mtAccessTimer=setInterval(mtRecheckAccess,20000);
+  window.addEventListener("pagehide",()=>clearInterval(mtAccessTimer),{once:true});
 }
 supabase.auth.onAuthStateChange((event,next)=>{
   if(!next&&!isLogin) redirectLogin();
